@@ -10,7 +10,7 @@ Warns when a single function runs past 30 lines of code, nudging long functions 
 {
   // ...
   'max-lines-per-function': [
-    'warn',
+    'error',
     {max: 30, skipBlankLines: true, skipComments: true},
   ],
   // ...

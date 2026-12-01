@@ -10,7 +10,7 @@ Prefers dot notation over bracket notation for properties that are valid identif
 {
   // ...
   'dot-notation': [
-    'warn',
+    'error',
     {allowKeywords: true, allowPattern: ''},
   ],
   // ...
