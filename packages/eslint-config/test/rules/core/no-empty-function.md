@@ -10,7 +10,7 @@ Warns on empty functions in plain JS files, which usually mean an unimplemented 
 {
   // ...
   'no-empty-function': [
-    'warn',
+    'error',
     {allow: []},
   ],
   // ...

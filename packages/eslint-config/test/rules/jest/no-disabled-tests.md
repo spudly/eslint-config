@@ -9,7 +9,7 @@ Warns on skipped or pending tests (test.skip, xit, empty bodies), so disabled co
 ```js
 {
   // ...
-  'jest/no-disabled-tests': 'warn',
+  'jest/no-disabled-tests': 'error',
   // ...
 }
 ```

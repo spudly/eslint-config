@@ -9,7 +9,7 @@ Forbids leaving tests commented out in a suite file; a test is either live or de
 ```js
 {
   // ...
-  'jest/no-commented-out-tests': 'warn',
+  'jest/no-commented-out-tests': 'error',
   // ...
 }
 ```

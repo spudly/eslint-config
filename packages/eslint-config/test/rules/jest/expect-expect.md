@@ -9,7 +9,7 @@ Requires every test to contain at least one expect, so a test that asserts nothi
 ```js
 {
   // ...
-  'jest/expect-expect': 'warn',
+  'jest/expect-expect': 'error',
   // ...
 }
 ```

@@ -543,24 +543,24 @@ How additions and promotions work:
   receive at `'warn'` severity (for example the TypeScript 7
   pending sets) do not count as warnings under this policy.
 
-### Current `'warn'` audit (2026-11-03)
+### Current `'warn'` audit (2026-12-01)
 
 Every rule currently shipped at `'warn'` in a composed export,
-with the date it was set to `'warn'` in this repo (git history:
-all six entered in the initial package PR #1, commit `eb38f08`,
-on 2026-10-24). None has been at `'warn'` for a month yet, so
-**no promotions are due as of 2026-11-03**; all six become due
-on 2026-11-24 and are picked up by the next monthly promotion
-run after that date.
+with the date it was set to `'warn'` in this repo. The six rules
+that entered in the initial package PR #1 (commit `eb38f08`,
+2026-10-24) — `max-lines-per-function`, `dot-notation` (JS
+files) and `no-empty-function` (JS files) in `base`, plus
+`jest/expect-expect`, `jest/no-commented-out-tests` and
+`jest/no-disabled-tests` in `jest` — passed their 2026-11-24
+promotion date and were **promoted to `'error'` on 2026-12-01**
+by the monthly promotion run. The rules still at `'warn'`:
 
-| Rule                           | Export | Warn since | Promote on/after |
-| ------------------------------ | ------ | ---------- | ---------------- |
-| `max-lines-per-function`       | `base` | 2026-10-24 | 2026-11-24       |
-| `dot-notation` (JS files)      | `base` | 2026-10-24 | 2026-11-24       |
-| `no-empty-function` (JS files) | `base` | 2026-10-24 | 2026-11-24       |
-| `jest/expect-expect`           | `jest` | 2026-10-24 | 2026-11-24       |
-| `jest/no-commented-out-tests`  | `jest` | 2026-10-24 | 2026-11-24       |
-| `jest/no-disabled-tests`       | `jest` | 2026-10-24 | 2026-11-24       |
+| Rule                                                | Export          | Warn since | Promote on/after |
+| --------------------------------------------------- | --------------- | ---------- | ---------------- |
+| `test-colocation/exact-base-name`                   | `base`          | 2026-11-07 | 2026-12-07       |
+| `jsx-no-literals/no-literals`                       | `react`         | 2026-11-07 | 2026-12-07       |
+| `no-page-styling/no-page-styling`                   | `noPageStyling` | 2026-11-21 | 2026-12-21       |
+| `no-source-reads-in-tests/no-source-reads-in-tests` | `jest`          | 2026-11-23 | 2026-12-23       |
 
 The `reactPending` export and `typescriptPendingIgnores` were
 checked as part of this audit: neither ships any rule at `'warn'`
