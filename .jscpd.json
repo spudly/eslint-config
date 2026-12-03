@@ -8,5 +8,6 @@
   "minLines": 5,
   "minTokens": 50,
   "path": ["packages/eslint-config/src"],
-  "reporters": ["console"]
+  "reporters": ["console"],
+  "threshold": 1
 }

@@ -90,12 +90,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
 
-  # jscpd copy-paste detection in WARN MODE (#48, Phase 1): findings are
-  # reported in the job summary, but the step always exits 0, this job is
-  # NOT in ci-gate's needs, and it is NOT a required status check —
-  # pre-existing duplication must never block a PR in this phase. Phase 3
-  # (enforce) sets a threshold in .jscpd.json and flips the always-zero
-  # exit once Stephen agrees the threshold.
+  # jscpd copy-paste detection in ENFORCE MODE (#72, Phase 3; #48 was
+  # Phase 1 warn mode): .jscpd.json now carries threshold: 1 (the
+  # design-system sibling's enforce threshold), the step exits with
+  # jscpd's own status, and this job IS in ci-gate's needs — duplication
+  # above 1% of scanned lines fails CI. Baseline at the flip (verified
+  # on main 9e25dc6): 0 clones / 0.00% duplicated lines, so there is no
+  # pre-existing backlog to burn down.
   # Scan scope (.jscpd.json): packages/eslint-config/src only, excluding the
   # vendored packages/eslint-config/src/react-native-plugin/** —
   # temporary vendored code with its own upstream, deleted wholesale
@@ -120,21 +121,21 @@ jobs:
       - run: npm ci
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: jscpd (warn mode — never fails this phase)
+      - name: jscpd (enforce mode — duplication above threshold fails)
         run: |
           set +e
           npm run jscpd 2>&1 | tee jscpd-report.txt
           code=${PIPESTATUS[0]}
           {
-            echo "## jscpd baseline (warn mode, #48 Phase 1)"
+            echo "## jscpd (enforce mode, #72 Phase 3; threshold 1%)"
             echo ""
-            echo "Raw jscpd exit code: $code (findings are expected in Phase 1; this job never fails)."
+            echo "Raw jscpd exit code: $code (non-zero above the .jscpd.json threshold — this job fails)."
             echo ""
             echo '```'
             cat jscpd-report.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          exit 0
+          exit "$code"
 
   # Always-reporting gate for branch protection: needs every job in
   # this workflow and reports whenever the workflow runs. It fails
@@ -146,7 +147,7 @@ jobs:
   # all (see the PR description).
   ci-gate:
     name: ci-gate
-    needs: [ci]
+    needs: [ci, jscpd]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
