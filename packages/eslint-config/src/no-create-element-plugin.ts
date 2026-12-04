@@ -257,25 +257,27 @@ const noCreateElementPlugin: ESLint.Plugin = {
           });
         }
         const inAllowedFunction = () =>
-          functionStack.some(frame => frame.name && allowFunctions.has(frame.name));
+          functionStack.some(
+            frame => frame.name && allowFunctions.has(frame.name),
+          );
         const paramShadowed = (name: string) =>
           functionStack.some(frame => frame.params.has(name));
 
         return {
-          Program: collectBindings,
-          FunctionDeclaration: pushFunction,
+          'Program': collectBindings,
+          'FunctionDeclaration': pushFunction,
           'FunctionDeclaration:exit'() {
             functionStack.pop();
           },
-          FunctionExpression: pushFunction,
+          'FunctionExpression': pushFunction,
           'FunctionExpression:exit'() {
             functionStack.pop();
           },
-          ArrowFunctionExpression: pushFunction,
+          'ArrowFunctionExpression': pushFunction,
           'ArrowFunctionExpression:exit'() {
             functionStack.pop();
           },
-          CallExpression(node: AstNode) {
+          'CallExpression'(node: AstNode) {
             if (inAllowedFunction()) return;
             const {callee} = node;
             if (callee.type === 'Identifier') {

@@ -28,8 +28,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'no-create-element':
-          noCreateElementPlugin as unknown as ESLint.Plugin,
+        'no-create-element': noCreateElementPlugin as unknown as ESLint.Plugin,
       },
       languageOptions: {
         parserOptions: {
@@ -150,8 +149,14 @@ test('no-create-element: non-React createElement identifiers are not flagged', (
     [],
   );
   // Member calls on other objects.
-  assert.deepEqual(messageIds(`export const el = document.createElement('div');`), []);
-  assert.deepEqual(messageIds(`export const el = renderer.createElement('div');`), []);
+  assert.deepEqual(
+    messageIds(`export const el = document.createElement('div');`),
+    [],
+  );
+  assert.deepEqual(
+    messageIds(`export const el = renderer.createElement('div');`),
+    [],
+  );
 });
 
 test('no-create-element: a shadowed React binding is not flagged', () => {
