@@ -85,7 +85,7 @@ below).
 | Export                     | Subpath                                 | Contents                                                                                                                                                                                                                                                                                                                                                                                                          | Source in Eciperay's config                               |
 | -------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `base`                     | `@spudly/eslint-config/base`            | Everything every repo shares: all 292 core ESLint rules explicitly configured; JS-file re-enables for rules superseded by @typescript-eslint; eslint-plugin-import-x and eslint-plugin-unicorn, every rule explicit; the `.cjs` CommonJS overrides; eslint-comments discipline (a reason is required on every inline disable); the `coverage-ignore/require-description` custom rule; eslint-config-prettier last | Sections 1, 1b, 3, 4, 4a, 10, 11, 12 (unicorn part), 13   |
-| `react`                    | `@spudly/eslint-config/react`           | eslint-plugin-react-hooks, every rule explicit: the classic rules at `error`, the react-hooks 7 additions held `off`; plus the ported `jsx-no-literals/no-literals` rule at `warn` (no hard-coded user-facing strings, issue #42). The `@eslint-react` rules moved to `reactPending` pending TS7 support (see below)                                                                                              | Sections 5 (react part), 8c, 12 (react-hooks part)        |
+| `react`                    | `@spudly/eslint-config/react`           | eslint-plugin-react-hooks, every rule explicit: the classic rules at `error`, the react-hooks 7 additions held `off`; plus the ported `jsx-no-literals/no-literals` rule at `warn` (no hard-coded user-facing strings, issue #42) and the `no-create-element/no-create-element` rule at `warn` (no building React elements without JSX, issue #75). The `@eslint-react` rules moved to `reactPending` pending TS7 support (see below)                                                                                              | Sections 5 (react part), 8c, 12 (react-hooks part)        |
 | `reactPending`             | `@spudly/eslint-config/react-pending`   | The full `@eslint-react` rule set, every rule explicit, preserved verbatim — **pending, composed nowhere yet**: @eslint-react's plugin chain crashes on load under TypeScript 7 (issue #8). **Subpath-only**, deliberately not exported from the package root, so root imports stay TS7-safe (see below)                                                                                                          | Sections 5 (react part), 8c                               |
 | `reactNative`              | `@spudly/eslint-config/react-native`    | The 7 react-native rules, **vendored** (see below): 5 on, 2 off, matching Eciperay severities                                                                                                                                                                                                                                                                                                                     | Section 5 (react-native part)                             |
 | `node`                     | `@spudly/eslint-config/node`            | eslint-plugin-n for server code, every rule explicit, plus the Oct 2026 additions held `off`. **Rules only — no `files:` globs**; the consuming repo attaches its own server paths (see Usage)                                                                                                                                                                                                                    | Sections 6, 12 (n part)                                   |
@@ -221,6 +221,26 @@ Hand-written rules live in this package:
   composes `react` across `src/` and exempts Storybook fixtures
   through its own `ignores`; the apps compose `react` on their UI
   code — the scoping lives with the consumer, not in this package.
+- **`no-create-element/no-create-element`** (part of `react`,
+  source `src/no-create-element-plugin.ts`, at `warn`) — component
+  code must be written in JSX (Stephen's directive, 2026-12-04,
+  reviewing design-system PR #1006; issue #75): building React
+  elements with `React.createElement` / `createElement` calls is
+  flagged. Only callees provably bound to React's `createElement`
+  are flagged — member calls on a `react` default/namespace
+  import, a `require('react')` binding, or the unbound global
+  `React` (unless a local declaration or parameter shadows it),
+  and bare calls to a named `createElement` import from `react`,
+  including aliases and destructured requires. Other libraries'
+  `createElement` factories, other objects' `createElement`
+  methods (`document.createElement`), and other React members
+  (`cloneElement`) are not flagged. Legitimate non-component uses
+  (test utilities, render helpers that cannot be JSX) are
+  exempted through the rule's options — `allowFiles` glob
+  patterns and `allowFunctions` names — never hard-coded paths in
+  this package; a consumer states its carve-out by overriding the
+  rule entry in its own config. Per the severity policy the rule
+  starts at `warn` and promotes to `error` on/after 2027-01-04.
 - **`no-page-styling/no-page-styling`** (standalone `noPageStyling`
   export, source `src/no-page-styling-plugin.ts`, at `warn`) —
   scoped files must not apply styling directly (design-system #119,
@@ -561,6 +581,7 @@ by the monthly promotion run. The rules still at `'warn'`:
 | `jsx-no-literals/no-literals`                       | `react`         | 2026-11-07 | 2026-12-07       |
 | `no-page-styling/no-page-styling`                   | `noPageStyling` | 2026-11-21 | 2026-12-21       |
 | `no-source-reads-in-tests/no-source-reads-in-tests` | `jest`          | 2026-11-23 | 2026-12-23       |
+| `no-create-element/no-create-element`               | `react`         | 2026-12-04 | 2027-01-04       |
 
 The `reactPending` export and `typescriptPendingIgnores` were
 checked as part of this audit: neither ships any rule at `'warn'`

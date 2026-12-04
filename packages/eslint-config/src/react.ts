@@ -2,6 +2,7 @@ import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import type {ESLint, Linter} from 'eslint';
 
 import {jsxNoLiterals} from './jsx-no-literals.js';
+import {noCreateElement} from './no-create-element.js';
 
 // eslint-plugin-react-hooks' own plugin type conflicts with ESLint's
 // Plugin type on its legacy `configs.flat` shape; the runtime object is
@@ -41,10 +42,10 @@ const reactHooks = reactHooksPlugin as unknown as ESLint.Plugin;
  * double-report the same patterns. The remaining react-hooks 7
  * additions are still 'off', awaiting individual evaluation.
  *
- * The final block is the ported jsx-no-literals rule (issue #42),
- * folded in from src/jsx-no-literals.ts: it is a local plugin with no
- * dependency chain, so it loads under TypeScript 7 today, unlike the
- * pending @eslint-react set.
+ * The final blocks are the local-plugin rules folded in from
+ * src/jsx-no-literals.ts (issue #42) and src/no-create-element.ts
+ * (issue #75): local plugins with no dependency chain, so they load
+ * under TypeScript 7 today, unlike the pending @eslint-react set.
  */
 export const react: Linter.Config[] = [
   {
@@ -97,6 +98,12 @@ export const react: Linter.Config[] = [
   // restricted attributes) at 'warn' per the severity policy; see
   // src/jsx-no-literals.ts for the configuration rationale.
   ...jsxNoLiterals,
+  // ─── no-create-element (issue #75) — local plugin, folded in ─────
+  // Bans building React elements with React.createElement /
+  // createElement calls (component code is written in JSX) at
+  // 'warn' per the severity policy; see src/no-create-element.ts
+  // for the configuration rationale and the options carve-outs.
+  ...noCreateElement,
 ];
 
 export default react;

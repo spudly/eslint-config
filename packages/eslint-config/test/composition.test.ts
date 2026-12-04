@@ -72,7 +72,7 @@ test('composition: each export registers the plugins its rules need', () => {
     jest: ['jest', 'no-source-reads-in-tests'],
     node: ['n'],
     noPageStyling: ['no-page-styling'],
-    react: ['jsx-no-literals', 'react-hooks'],
+    react: ['jsx-no-literals', 'no-create-element', 'react-hooks'],
     reactNative: ['react-native'],
     reactPending: ['@eslint-react'],
     tailwind: ['better-tailwindcss'],
