@@ -20,7 +20,7 @@ type Manifest = {
 };
 type Lockfile = {packages?: Record<string, {version?: string}>};
 
-function readJson(relativePath: string) {
+function readJson(relativePath: string): unknown {
   return JSON.parse(
     readFileSync(new URL(relativePath, import.meta.url), 'utf8'),
   );
@@ -140,8 +140,8 @@ test('the checker reports missing and out-of-range locked entries', () => {
 });
 
 test('every direct dependency locked version satisfies its spec', () => {
-  const manifest = readJson('../package.json');
+  const manifest = readJson('../package.json') as Manifest;
   // The lockfile lives at the monorepo root, above this package.
-  const lockfile = readJson('../../../package-lock.json');
+  const lockfile = readJson('../../../package-lock.json') as Lockfile;
   assert.deepEqual(staleEntries(manifest, lockfile), []);
 });

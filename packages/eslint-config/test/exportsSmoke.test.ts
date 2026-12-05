@@ -4,6 +4,7 @@ import {test} from 'node:test';
 import {URL} from 'node:url';
 
 import {ESLint} from 'eslint';
+import type {Linter} from 'eslint';
 
 // Consumer smoke (issue #3, Option A, airbnb requires.js style): every
 // public export — the root and each subpath in package.json — loads
@@ -31,23 +32,27 @@ const EXPORTS = {
   './typescript': '../dist/typescript.js',
 };
 
+type PackageJson = {exports?: Record<string, unknown>};
+
 const packageJson = JSON.parse(
   await readFile(new URL('../package.json', import.meta.url), 'utf8'),
-);
+) as PackageJson;
 
 test('smoke: the list covers every export declared in package.json', () => {
   assert.deepEqual(
     Object.keys(EXPORTS).sort(),
-    Object.keys(packageJson.exports).sort(),
+    Object.keys(packageJson.exports ?? {}).sort(),
   );
 });
 
 // Subpath modules default-export their config array; the root module
 // carries named exports only. Either way: a list of config arrays.
-async function loadConfigArrays(specifier: string) {
-  const mod = await import(specifier);
-  if (Array.isArray(mod.default)) return [mod.default];
-  return Object.values(mod).filter(value => Array.isArray(value));
+async function loadConfigArrays(specifier: string): Promise<Linter.Config[][]> {
+  const mod = (await import(specifier)) as Record<string, unknown>;
+  if (Array.isArray(mod.default)) return [mod.default] as Linter.Config[][];
+  return Object.values(mod).filter(value =>
+    Array.isArray(value),
+  ) as Linter.Config[][];
 }
 
 for (const [subpath, specifier] of Object.entries(EXPORTS)) {

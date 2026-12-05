@@ -42,7 +42,7 @@ function pluginNamespaces(blocks: readonly ConfigBlock[]) {
 }
 
 function severityOf(entry: unknown) {
-  const severity = Array.isArray(entry) ? entry[0] : entry;
+  const severity = Array.isArray(entry) ? (entry as unknown[])[0] : entry;
   if (severity === 2 || severity === 'error') return 'error';
   if (severity === 1 || severity === 'warn') return 'warn';
   return 'off';

@@ -84,7 +84,7 @@ const PROBES = {
 };
 
 function severityOf(value: unknown) {
-  const severity = Array.isArray(value) ? value[0] : value;
+  const severity = Array.isArray(value) ? (value as unknown[])[0] : value;
   const byNumber: Record<number, string> = {0: 'off', 1: 'warn', 2: 'error'};
   return (
     (typeof severity === 'number' ? byNumber[severity] : undefined) ?? severity
@@ -100,7 +100,8 @@ export async function loadEnabledRules() {
       overrideConfigFile: true,
     });
     for (const probe of PROBES[exportName as keyof typeof PROBES]) {
-      const config = await eslint.calculateConfigForFile(probe);
+      const config = (await eslint.calculateConfigForFile(probe)) as
+        {rules?: Record<string, unknown>} | undefined;
       for (const [ruleId, value] of Object.entries(config?.rules ?? {})) {
         if (severityOf(value) === 'off') continue;
         if (!enabled.has(ruleId)) enabled.set(ruleId, new Set<string>());
