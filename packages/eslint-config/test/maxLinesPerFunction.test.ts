@@ -5,7 +5,7 @@ import {Linter} from 'eslint';
 import type {ESLint, Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
-import maxLinesPerFunctionPlugin from '../dist/max-lines-per-function-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {base} from '../dist/index.js';
 
 // Behavior tests for the custom max-lines-per-function rule
@@ -19,7 +19,7 @@ import {base} from '../dist/index.js';
 // the FC-annotation cases can be expressed.
 const linter = new Linter();
 
-const CUSTOM_ID = 'max-lines-per-function/max-lines-per-function';
+const CUSTOM_ID = 'spudly/max-lines-per-function';
 const CORE_ID = 'max-lines-per-function';
 const OPTIONS = {max: 30, skipBlankLines: true, skipComments: true};
 
@@ -47,8 +47,7 @@ function findings(code: string, ruleId: string, filename = 'fixture.tsx') {
         ? {}
         : {
             plugins: {
-              'max-lines-per-function':
-                maxLinesPerFunctionPlugin as unknown as ESLint.Plugin,
+              spudly: spudlyPlugin as unknown as ESLint.Plugin,
             },
           }),
       rules: {[ruleId]: ['error', OPTIONS] as LinterTypes.RuleEntry},
@@ -183,7 +182,7 @@ test('max-lines-per-function: a nested long helper inside a component is still f
 
 test('max-lines-per-function: shipped base registers the custom rule at error and not the core rule', () => {
   const block = base.find(
-    candidate => candidate.plugins?.['max-lines-per-function'],
+    candidate => candidate.plugins?.spudly && candidate.rules?.[CUSTOM_ID],
   );
   assert.ok(block, 'base must carry the custom max-lines-per-function rule');
   assert.deepEqual(block.rules?.[CUSTOM_ID], ['error', OPTIONS]);

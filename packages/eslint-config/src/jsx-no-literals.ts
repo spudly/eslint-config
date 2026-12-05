@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import jsxNoLiteralsPlugin from './jsx-no-literals-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * No hard-coded user-facing strings (issue #42; design-system
@@ -14,9 +14,9 @@ import jsxNoLiteralsPlugin from './jsx-no-literals-plugin.js';
 export const jsxNoLiterals: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
-    plugins: {'jsx-no-literals': jsxNoLiteralsPlugin},
+    plugins: {spudly: spudlyPlugin},
     rules: {
-      'jsx-no-literals/no-literals': [
+      'spudly/no-literals': [
         'warn',
         {
           noStrings: true,

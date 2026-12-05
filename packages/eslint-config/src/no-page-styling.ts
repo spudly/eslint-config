@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import noPageStylingPlugin from './no-page-styling-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * No direct styling in scoped files: no Tamagui imports,
@@ -12,8 +12,8 @@ import noPageStylingPlugin from './no-page-styling-plugin.js';
  */
 const noPageStyling: Linter.Config[] = [
   {
-    plugins: {'no-page-styling': noPageStylingPlugin},
-    rules: {'no-page-styling/no-page-styling': 'warn'},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/no-page-styling': 'warn'},
   },
 ];
 

@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import oneComponentPerModulePlugin from './one-component-per-module-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * One component per module: a module exports at most one React
@@ -12,7 +12,7 @@ import oneComponentPerModulePlugin from './one-component-per-module-plugin.js';
 export const oneComponentPerModule: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
-    plugins: {'one-component-per-module': oneComponentPerModulePlugin},
-    rules: {'one-component-per-module/one-component-per-module': 'warn'},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/one-component-per-module': 'warn'},
   },
 ];

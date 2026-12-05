@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import coverageIgnorePlugin from './coverage-ignore-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * Coverage-ignore discipline: every `istanbul ignore` / `c8 ignore`
@@ -24,8 +24,8 @@ import coverageIgnorePlugin from './coverage-ignore-plugin.js';
  */
 const coverageIgnore: Linter.Config[] = [
   {
-    plugins: {'coverage-ignore': coverageIgnorePlugin},
-    rules: {'coverage-ignore/require-description': 'error'},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/require-description': 'error'},
   },
 ];
 

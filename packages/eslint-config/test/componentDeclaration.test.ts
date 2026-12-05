@@ -4,7 +4,7 @@ import {Linter} from 'eslint';
 import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
-import componentDeclarationPlugin from '../dist/component-declaration-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {react} from '../dist/index.js';
 
 import {test} from './nodeTest.ts';
@@ -28,7 +28,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'component-declaration': componentDeclarationPlugin,
+        spudly: spudlyPlugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,
@@ -38,7 +38,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
           ecmaFeatures: {jsx: true},
         },
       },
-      rules: {'component-declaration/component-declaration': ruleEntry},
+      rules: {'spudly/component-declaration': ruleEntry},
     },
   ];
 }
@@ -49,10 +49,7 @@ function messageIds(
 ): (string | undefined)[] {
   return linter
     .verify(code, configWith(ruleEntry), {filename: 'src/widgets/Example.tsx'})
-    .filter(
-      message =>
-        message.ruleId === 'component-declaration/component-declaration',
-    )
+    .filter(message => message.ruleId === 'spudly/component-declaration')
     .map(message => message.messageId);
 }
 
@@ -221,18 +218,13 @@ test('component-declaration: non-components are not flagged', () => {
 
 test('component-declaration: shipped react export registers the rule at warn and it fires', () => {
   const blocks = react.filter(
-    block =>
-      block.rules &&
-      'component-declaration/component-declaration' in block.rules,
+    block => block.rules && 'spudly/component-declaration' in block.rules,
   );
   assert.equal(blocks.length, 1);
   const [block] = blocks;
   assert.ok(block);
-  assert.equal(
-    block.rules?.['component-declaration/component-declaration'],
-    'warn',
-  );
-  assert.ok(block.plugins?.['component-declaration']);
+  assert.equal(block.rules?.['spudly/component-declaration'], 'warn');
+  assert.ok(block.plugins?.spudly);
   const messages = linter.verify(
     `export const GuestLead = ({name}) => <section>{name}</section>;`,
     [
@@ -249,7 +241,7 @@ test('component-declaration: shipped react export registers the rule at warn and
   assert.ok(
     messages.some(
       m =>
-        m.ruleId === 'component-declaration/component-declaration' &&
+        m.ruleId === 'spudly/component-declaration' &&
         m.messageId === 'missingFc',
     ),
   );

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {test} from './nodeTest.ts';
 import {SOURCE, colocationMessages} from './testColocationHarness.ts';
 
-// Integration tests for test-colocation/exact-base-name (issue #37):
+// Integration tests for spudly/exact-base-name (issue #37):
 // the linted test file itself — exact names pass, wrong case,
 // re-splits, and orphans fail. Companion-scan tests (steps files,
 // snapshots, exemptions) live in testColocationScan.test.ts.

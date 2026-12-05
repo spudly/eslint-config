@@ -41,7 +41,7 @@ const unicorn: Linter.Config[] = [
             // Colocated test companions (issue #37): the sanctioned
             // dotted infixes are part of the file's name, not a case
             // violation — the base name's case is policed exactly by
-            // test-colocation/exact-base-name.
+            // spudly/exact-base-name.
             /^.+\.(?:test|test\.e2e|stories)\.[^.]+$/u,
           ],
         },
