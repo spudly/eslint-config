@@ -49,10 +49,10 @@ function getStyleObjectFromExpression(
   const obj: Record<string, unknown> = {};
   let invalid = false;
   if (node.properties?.length) {
-    node.properties.forEach((p: AstNode) => {
-      if (!p.value || !p.key) return;
+    for (const p of node.properties as AstNode[]) {
+      if (!p.value || !p.key) continue;
       if (styleValueFromProperty(p, obj)) invalid = true;
-    });
+    }
   }
   return invalid ? {expression: obj, node} : undefined;
 }
@@ -85,9 +85,9 @@ function getColorLiteralsFromExpression(
   const obj: Record<string, unknown> = {};
   let invalid = false;
   if (node.properties?.length) {
-    node.properties.forEach((p: AstNode) => {
+    for (const p of node.properties as AstNode[]) {
       if (colorValueFromProperty(p, obj)) invalid = true;
-    });
+    }
   }
   return invalid ? {expression: obj, node} : undefined;
 }

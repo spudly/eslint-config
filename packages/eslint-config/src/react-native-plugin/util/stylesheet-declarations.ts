@@ -3,9 +3,8 @@ import type {AstNode} from './stylesheet-context.js';
 const getStyleSheetObjectNames = (
   settings: Record<string, unknown>,
 ): string[] =>
-  (settings['react-native/style-sheet-object-names'] as string[]) || [
-    'StyleSheet',
-  ];
+  (settings['react-native/style-sheet-object-names'] as
+    string[] | undefined) ?? ['StyleSheet'];
 
 function containsStyleSheetObject(
   node: AstNode,

@@ -22,11 +22,9 @@ function onCallExpression(
 ): void {
   if (!astHelpers.isStyleSheetDeclaration(node, context.settings)) return;
   const styles = astHelpers.getStyleDeclarations(node);
-  if (styles) {
-    for (const style of styles) {
-      const literals = astHelpers.collectColorLiterals(style.value, context);
-      styleSheets.addColorLiterals(literals);
-    }
+  for (const style of styles) {
+    const literals = astHelpers.collectColorLiterals(style.value, context);
+    styleSheets.addColorLiterals(literals);
   }
 }
 

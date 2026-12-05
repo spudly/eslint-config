@@ -16,13 +16,11 @@ export function reportStyles(
 ): void {
   if (!styles) return;
   for (const style of styles) {
-    if (style) {
-      const expression = inspect(style.expression);
-      context.report({
-        data: {expression},
-        message: template,
-        node: style.node,
-      });
-    }
+    const expression = inspect(style.expression);
+    context.report({
+      data: {expression},
+      message: template,
+      node: style.node,
+    });
   }
 }
