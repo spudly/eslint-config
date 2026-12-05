@@ -83,9 +83,9 @@ test('the export surface is exactly the small list Stephen approved', async () =
   assert.deepEqual(Object.keys(index).sort(), [
     'base',
     'jest',
+    'noClassnameOutsideComponents',
     'noDirectStacks',
     'noMarginSpacing',
-    'noClassnameOutsideComponents',
     'noPageStyling',
     'node',
     'react',
