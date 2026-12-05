@@ -19,8 +19,7 @@ function ruleIds(code: string, entry: unknown = 'warn', filename = 'x.ts') {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'max-comment-lines':
-          maxCommentLinesPlugin as unknown as ESLint.Plugin,
+        'max-comment-lines': maxCommentLinesPlugin as unknown as ESLint.Plugin,
       },
       rules: {[RULE_ID]: entry as LinterTypes.RuleEntry},
     },

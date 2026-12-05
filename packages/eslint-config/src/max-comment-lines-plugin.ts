@@ -54,9 +54,7 @@ const maxCommentLinesPlugin: ESLint.Plugin = {
             // count toward a run.
             // The generic SourceCode type does not expose getText,
             // so call it through this structural cast.
-            const textLines = (
-              sourceCode as unknown as {getText(): string}
-            )
+            const textLines = (sourceCode as unknown as {getText(): string})
               .getText()
               .split('\n');
             const isStandalone = (comment: Comment) => {
@@ -70,8 +68,7 @@ const maxCommentLinesPlugin: ESLint.Plugin = {
                 reportRun(run);
                 run = [];
                 if (!comment.loc) continue;
-                const count =
-                  comment.loc.end.line - comment.loc.start.line + 1;
+                const count = comment.loc.end.line - comment.loc.start.line + 1;
                 if (count > max) {
                   context.report({
                     loc: comment.loc,
