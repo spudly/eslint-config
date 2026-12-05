@@ -52,11 +52,13 @@ const maxCommentLinesPlugin: ESLint.Plugin = {
             // neither starts nor continues a run: only standalone
             // line comments (nothing but whitespace before them)
             // count toward a run.
-            // The generic SourceCode type does not expose the
-            // source text, so read it through this structural cast.
+            // The generic SourceCode type does not expose getText,
+            // so call it through this structural cast.
             const textLines = (
-              sourceCode as unknown as {text: string}
-            ).text.split('\n');
+              sourceCode as unknown as {getText(): string}
+            )
+              .getText()
+              .split('\n');
             const isStandalone = (comment: Comment) => {
               if (!comment.loc) return false;
               const line = textLines[comment.loc.start.line - 1] ?? '';

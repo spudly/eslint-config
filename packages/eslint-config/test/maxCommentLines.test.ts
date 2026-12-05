@@ -17,6 +17,7 @@ const RULE_ID = 'max-comment-lines/max-comment-lines';
 function ruleIds(code: string, entry: unknown = 'warn', filename = 'x.ts') {
   const config: LinterTypes.Config[] = [
     {
+      files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
         'max-comment-lines':
           maxCommentLinesPlugin as unknown as ESLint.Plugin,
@@ -36,7 +37,7 @@ function blockComment(lines: number, jsdoc = false) {
 }
 
 function lineRun(lines: number) {
-  return `${'// x\n'.repeat(lines)}const x = 1;\n`;
+  return `${'// x\n'.repeat(lines)}const z = 1;\n`;
 }
 
 test('max-comment-lines: a block comment over the default max is flagged', () => {
