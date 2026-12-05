@@ -7,7 +7,7 @@ import {
   isPascalCase,
   returnsJsx,
 } from './react-component-detection.js';
-import {nodeChild, stringProp} from './ast-node.js';
+import {nodeChild, nodeChildren, stringProp} from './ast-node.js';
 import type {AstNode} from './react-component-detection.js';
 
 /**
@@ -61,15 +61,15 @@ import type {AstNode} from './react-component-detection.js';
 type TypeDecl = {kind: 'alias' | 'interface'; node: AstNode};
 
 function typeArgumentsOf(node: AstNode): AstNode[] {
-  const args = (node?.typeArguments ?? node?.typeParameters) as
+  const args = (node.typeArguments ?? node.typeParameters) as
     AstNode | undefined;
   return (args?.params ?? []) as AstNode[];
 }
 
 function referenceName(node: AstNode): string | undefined {
-  const typeName = node?.typeName as AstNode;
+  const typeName = nodeChild(node, 'typeName');
   return typeName?.type === 'Identifier'
-    ? (typeName.name as string)
+    ? stringProp(typeName, 'name')
     : undefined;
 }
 
@@ -133,9 +133,9 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
             const start = (member.range as number[])[0] as number;
             if (reported.has(start) || hasTsdoc(member)) continue;
             reported.add(start);
-            const key = member.key as AstNode;
+            const key = nodeChild(member, 'key');
             const prop =
-              (key?.name as string | undefined) ??
+              (key ? stringProp(key, 'name') : undefined) ??
               String(key?.value ?? 'unknown');
             context.report({
               node: member,
@@ -151,7 +151,6 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
           followReference: boolean,
           seen: Set<string>,
         ) {
-          if (!typeNode) return;
           if (typeNode.type === 'TSTypeLiteral') {
             checkMembers((typeNode.members ?? []) as AstNode[], component);
             return;
@@ -172,10 +171,13 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
             const decl = typeDecls.get(name);
             if (!decl) return; // imported: checked in its own module
             if (decl.kind === 'interface') {
-              const body = decl.node.body as AstNode;
+              const body = nodeChild(decl.node, 'body');
               // Interface `extends` members are inherited: the
               // body alone is what this declaration declares.
-              checkMembers((body?.body ?? []) as AstNode[], component);
+              checkMembers(
+                body ? nodeChildren(body, 'body') : [],
+                component,
+              );
             } else {
               checkType(
                 decl.node.typeAnnotation as AstNode,
@@ -190,8 +192,12 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
         function checkFunction(fn: AstNode, name: string, owner: AstNode) {
           if (!isExported(owner, name)) return;
           const first = ((fn.params ?? []) as AstNode[])[0];
-          const annotation = first?.typeAnnotation as AstNode | undefined;
-          const propsType = annotation?.typeAnnotation as AstNode;
+          const annotation = first
+            ? nodeChild(first, 'typeAnnotation')
+            : undefined;
+          const propsType = annotation
+            ? nodeChild(annotation, 'typeAnnotation')
+            : undefined;
           if (propsType) checkType(propsType, name, true, new Set());
         }
 
@@ -206,9 +212,9 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
         function checkDeclarator(node: AstNode) {
           const {id, init} = node as unknown as {
             id: AstNode;
-            init: AstNode;
+            init: AstNode | null;
           };
-          if (id?.type !== 'Identifier' || !init) return;
+          if (id.type !== 'Identifier' || !init) return;
           const name = id.name as string;
           if (!isPascalCase(name)) return;
           const annotation = id.typeAnnotation as AstNode | undefined;

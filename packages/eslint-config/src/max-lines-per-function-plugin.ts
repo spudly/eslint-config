@@ -155,7 +155,7 @@ const maxLinesPerFunctionPlugin: ESLint.Plugin = {
       create(context) {
         const options = parseOptions(context.options[0]);
         const sourceCode = context.sourceCode as unknown as SourceCodeLike;
-        const lines = sourceCode.lines ?? [];
+        const lines = sourceCode.lines;
         const commentOnlyLines = options.skipComments
           ? commentOnlyLineNumbers(sourceCode)
           : null;
