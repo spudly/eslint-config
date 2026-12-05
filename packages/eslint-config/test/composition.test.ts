@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
+import type {Linter} from 'eslint';
+
 import {
   base,
   coverageIgnore,
@@ -26,8 +28,6 @@ import reactPending from '../dist/react-pending.js';
 // while these assertions change only when the composition itself
 // changes. Rule presence per se is covered by the behavior fixtures
 // and by check-rules; base.test.ts asserts the folded rule ids.
-
-import type {Linter} from 'eslint';
 
 type ConfigBlock = Linter.Config;
 
@@ -216,7 +216,7 @@ test('composition: base enables max-ternary-depth at warn (issue #100)', () => {
 test('composition: typescript is a real typescript-eslint section (issue #67)', () => {
   assert.ok(typescript.length > 0);
   const [block] = typescript;
-  assert.ok(block && block.plugins && '@typescript-eslint' in block.plugins);
+  assert.ok(block?.plugins && '@typescript-eslint' in block.plugins);
   assert.ok(
     block.languageOptions?.parser,
     'typescript section sets the parser',

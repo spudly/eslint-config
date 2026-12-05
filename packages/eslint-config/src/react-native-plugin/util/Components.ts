@@ -17,11 +17,11 @@ import type {Rule} from 'eslint';
 // alias is intentionally `any` (same as the untyped upstream source).
 type AstNode = any;
 
-interface ComponentEntry {
+type ComponentEntry = {
   confidence: number;
   node: AstNode;
   [key: string]: unknown;
-}
+};
 
 export type ComponentRule = (
   context: Rule.RuleContext,
@@ -34,7 +34,7 @@ export class Components {
   private list: Record<string, ComponentEntry> = {};
 
   private getId(node: AstNode): string {
-    return node && node.range.join(':');
+    return node?.range.join(':');
   }
 
   /**
@@ -48,17 +48,10 @@ export class Components {
   add(node: AstNode, confidence: number): void {
     const id = this.getId(node);
     if (this.list[id]) {
-      if (
-        confidence === 0 ||
-        (this.list[id] as ComponentEntry).confidence === 0
-      ) {
-        (this.list[id] as ComponentEntry).confidence = 0;
-      } else {
-        (this.list[id] as ComponentEntry).confidence = Math.max(
-          (this.list[id] as ComponentEntry).confidence,
-          confidence,
-        );
-      }
+      this.list[id].confidence =
+        confidence === 0 || this.list[id].confidence === 0
+          ? 0
+          : Math.max(this.list[id].confidence, confidence);
       return;
     }
     this.list[id] = {confidence, node};
@@ -195,7 +188,7 @@ function componentRule(
         sourceCode.getScope(node);
       while (scope) {
         const block = scope.block as unknown as AstNode;
-        const componentNode = block && block.parent && block.parent.parent;
+        const componentNode = block?.parent?.parent;
         if (componentNode && utils.isES5Component(componentNode)) {
           return componentNode;
         }
@@ -406,7 +399,7 @@ function componentRule(
       if (detection) {
         (detection as (n: AstNode) => void)(node);
       }
-      return original ? (original as (n: AstNode) => void)(node) : undefined;
+      original ? (original as (n: AstNode) => void)(node) : undefined;
     };
   }
   // Return the updated rule instructions

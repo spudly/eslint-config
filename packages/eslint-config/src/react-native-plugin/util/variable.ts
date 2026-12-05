@@ -32,7 +32,7 @@ export function markVariableAsUsed(
 
   // Special Node.js scope means we need to start one level deeper
   if (scope.type === 'global') {
-    while (scope.childScopes.length) {
+    while (scope.childScopes.length > 0) {
       [scope] = scope.childScopes as [Scope.Scope];
     }
   }
@@ -83,11 +83,11 @@ export function variablesInScope(
     scope = scope.upper as Scope.Scope;
     variables = scope.variables.concat(variables);
   }
-  if (scope.childScopes.length) {
+  if (scope.childScopes.length > 0) {
     variables = (scope.childScopes[0] as Scope.Scope).variables.concat(
       variables,
     );
-    if ((scope.childScopes[0] as Scope.Scope).childScopes.length) {
+    if ((scope.childScopes[0] as Scope.Scope).childScopes.length > 0) {
       variables = (
         (scope.childScopes[0] as Scope.Scope).childScopes[0] as Scope.Scope
       ).variables.concat(variables);

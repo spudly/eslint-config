@@ -124,7 +124,7 @@ function globToRegExp(glob: string): RegExp {
     } else if (char === '?') {
       pattern += '[^/]';
     } else {
-      pattern += char.replaceAll(/[.+^${}()|[\]\\]/gu, '\\$&');
+      pattern += char.replaceAll(/[.+^${}()|[\]\\]/gu, String.raw`\$&`);
     }
   }
   return new RegExp(`^${pattern}$`, 'u');
@@ -327,7 +327,7 @@ const noCreateElementPlugin: ESLint.Plugin = {
               (rawStatement.type === 'ExportNamedDeclaration' ||
                 rawStatement.type === 'ExportDefaultDeclaration') &&
               rawStatement.declaration
-                ? (rawStatement.declaration as AstNode)
+                ? rawStatement.declaration
                 : rawStatement;
             if (statement.type === 'ImportDeclaration') {
               collectFromImport(statement);
@@ -370,7 +370,7 @@ const noCreateElementPlugin: ESLint.Plugin = {
         // allowFunctions carve-out and the parameter-shadow guard.
         const functionStack: {name?: string; params: Set<string>}[] = [];
         function pushFunction(node: AstNode) {
-          const parent = node.parent as AstNode;
+          const parent = node.parent;
           const name =
             (node.id?.name as string | undefined) ??
             (parent?.type === 'VariableDeclarator' &&

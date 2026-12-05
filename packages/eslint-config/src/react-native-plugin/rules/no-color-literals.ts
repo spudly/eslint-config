@@ -5,6 +5,7 @@
  * @author Aaron Greenwald
  */
 import {inspect} from 'node:util';
+
 import type {Rule} from 'eslint';
 
 import {Components} from '../util/Components.js';
@@ -21,7 +22,7 @@ const create = Components.detect(context => {
     colorLiterals: {expression: unknown; node: AstNode}[] | undefined,
   ): void {
     if (colorLiterals) {
-      colorLiterals.forEach(style => {
+      for (const style of colorLiterals) {
         if (style) {
           const expression = inspect(style.expression);
           context.report({
@@ -30,7 +31,7 @@ const create = Components.detect(context => {
             node: style.node,
           });
         }
-      });
+      }
     }
   }
 
@@ -40,13 +41,13 @@ const create = Components.detect(context => {
         const styles = astHelpers.getStyleDeclarations(node);
 
         if (styles) {
-          styles.forEach(style => {
+          for (const style of styles) {
             const literals = astHelpers.collectColorLiterals(
               style.value,
               context,
             );
             styleSheets.addColorLiterals(literals);
-          });
+          }
         }
       }
     },
@@ -58,7 +59,9 @@ const create = Components.detect(context => {
       }
     },
 
-    'Program:exit': () => reportColorLiterals(styleSheets.getColorLiterals()),
+    'Program:exit': () => {
+      reportColorLiterals(styleSheets.getColorLiterals());
+    },
   };
 });
 

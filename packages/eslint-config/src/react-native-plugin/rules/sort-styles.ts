@@ -86,7 +86,7 @@ const rule: Rule.RuleModule = {
                   if (item !== sortedArray[i]) {
                     return fixer.replaceText(
                       item,
-                      sourceCode.getText(sortedArray[i] as AstNode),
+                      sourceCode.getText(sortedArray[i]),
                     );
                   }
                   return null;
@@ -105,8 +105,8 @@ const rule: Rule.RuleModule = {
       node: AstNode,
     ): void {
       for (let i = 1; i < array.length; i += 1) {
-        const previous = array[i - 1] as AstNode;
-        const current = array[i] as AstNode;
+        const previous = array[i - 1];
+        const current = array[i];
 
         if (previous.type !== 'Property' || current.type !== 'Property') {
           return;
@@ -138,25 +138,25 @@ const rule: Rule.RuleModule = {
         const classDefinitionsChunks = getStyleDeclarationsChunks(node);
 
         if (!ignoreClassNames) {
-          classDefinitionsChunks.forEach(classDefinitions => {
+          for (const classDefinitions of classDefinitionsChunks) {
             checkIsSorted(classDefinitions, 'class names', node);
-          });
+          }
         }
 
         if (ignoreStyleProperties) return;
 
-        classDefinitionsChunks.forEach(classDefinitions => {
-          classDefinitions.forEach(classDefinition => {
+        for (const classDefinitions of classDefinitionsChunks) {
+          for (const classDefinition of classDefinitions) {
             const styleProperties = classDefinition.value.properties;
             if (!styleProperties || styleProperties.length < 2) {
-              return;
+              continue;
             }
             const stylePropertyChunks = getPropertiesChunks(styleProperties);
-            stylePropertyChunks.forEach(stylePropertyChunk => {
+            for (const stylePropertyChunk of stylePropertyChunks) {
               checkIsSorted(stylePropertyChunk, 'style properties', node);
-            });
-          });
-        });
+            }
+          }
+        }
       },
     };
   },

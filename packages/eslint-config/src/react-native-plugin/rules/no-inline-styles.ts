@@ -5,6 +5,7 @@
  * @author Aaron Greenwald
  */
 import {inspect} from 'node:util';
+
 import type {Rule} from 'eslint';
 
 import {Components} from '../util/Components.js';
@@ -21,7 +22,7 @@ const create = Components.detect(context => {
     inlineStyles: {expression: unknown; node: AstNode}[] | undefined,
   ): void {
     if (inlineStyles) {
-      inlineStyles.forEach(style => {
+      for (const style of inlineStyles) {
         if (style) {
           const expression = inspect(style.expression);
           context.report({
@@ -30,7 +31,7 @@ const create = Components.detect(context => {
             node: style.node,
           });
         }
-      });
+      }
     }
   }
 
@@ -45,8 +46,9 @@ const create = Components.detect(context => {
       }
     },
 
-    'Program:exit': () =>
-      reportInlineStyles(styleSheets.getObjectExpressions()),
+    'Program:exit': () => {
+      reportInlineStyles(styleSheets.getObjectExpressions());
+    },
   };
 });
 

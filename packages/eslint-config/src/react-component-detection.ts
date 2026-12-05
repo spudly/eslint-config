@@ -39,12 +39,11 @@ function containsJsx(node: AstNode): boolean {
   if (FUNCTION_TYPES.has(node.type as string)) return false;
   for (const key of Object.keys(node)) {
     if (key === 'parent') continue;
-    const value = node[key] as AstNode;
+    const value = node[key];
     if (Array.isArray(value)) {
       if (value.some(item => containsJsx(item))) return true;
-    } else if (value && typeof value.type === 'string') {
-      if (containsJsx(value)) return true;
-    }
+    } else if (value && typeof value.type === 'string' && containsJsx(value))
+      return true;
   }
   return false;
 }
@@ -59,7 +58,7 @@ export function returnsJsx(fn: AstNode): boolean {
   // walk stops at nested function boundaries.
   const stack: AstNode[] = [...(fn.body.body as AstNode[])];
   while (stack.length > 0) {
-    const node = stack.pop() as AstNode;
+    const node = stack.pop();
     if (!node || typeof node.type !== 'string') continue;
     if (node.type === 'ReturnStatement') {
       if (containsJsx(node.argument)) return true;
@@ -68,7 +67,7 @@ export function returnsJsx(fn: AstNode): boolean {
     if (FUNCTION_TYPES.has(node.type as string)) continue;
     for (const key of Object.keys(node)) {
       if (key === 'parent') continue;
-      const value = node[key] as AstNode;
+      const value = node[key];
       if (Array.isArray(value)) stack.push(...value);
       else if (value && typeof value.type === 'string') stack.push(value);
     }
@@ -78,13 +77,13 @@ export function returnsJsx(fn: AstNode): boolean {
 
 /** The annotation's type name path, e.g. ['FC'] or ['React', 'FC']. */
 export function annotationPath(annotation: AstNode): string[] | undefined {
-  const typeNode = annotation?.typeAnnotation as AstNode;
+  const typeNode = annotation?.typeAnnotation;
   if (typeNode?.type !== 'TSTypeReference') return undefined;
   const parts: string[] = [];
-  let current = typeNode.typeName as AstNode;
+  let current = typeNode.typeName;
   while (current?.type === 'TSQualifiedName') {
     parts.unshift(current.right.name as string);
-    current = current.left as AstNode;
+    current = current.left;
   }
   if (current?.type === 'Identifier') parts.unshift(current.name as string);
   return parts.length > 0 ? parts : undefined;

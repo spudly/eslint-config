@@ -176,7 +176,7 @@ function normalizeConfig(config: RawConfig): Config {
             name: elementName,
             allowElement: !!rawElementConfig.allowElement,
             applyToNestedElements:
-              typeof rawElementConfig.applyToNestedElements === 'undefined' ||
+              rawElementConfig.applyToNestedElements === undefined ||
               !!rawElementConfig.applyToNestedElements,
           };
           return [[elementName, override] as [string, OverrideConfig]];
@@ -235,10 +235,8 @@ const jsxNoLiteralsRule: Rule.RuleModule = {
      * Supports nested MemberExpressions, i.e. `require('foo').nested`.
      */
     function isRequireStatement(node: AstNode): boolean {
-      if (node.type === 'CallExpression') {
-        if (node.callee.type === 'Identifier') {
-          return node.callee.name === 'require';
-        }
+      if (node.type === 'CallExpression' && node.callee.type === 'Identifier') {
+        return node.callee.name === 'require';
       }
       if (node.type === 'MemberExpression') {
         return isRequireStatement(node.object);
@@ -283,7 +281,7 @@ const jsxNoLiteralsRule: Rule.RuleModule = {
             }
           }
 
-          const nameFragment = nameFragments[nameFragments.length - 1];
+          const nameFragment = nameFragments.at(-1);
           if (nameFragment) {
             return {name: nameFragment, compoundName: nameFragments.join('.')};
           }
@@ -357,12 +355,9 @@ const jsxNoLiteralsRule: Rule.RuleModule = {
         !reIsWhiteSpace.test(node.value) &&
         standardJSXNodeParentTypes.has(parent.type)
       ) {
-        if (resolvedConfig.noAttributeStrings) {
-          isStandardJSXNode =
-            parent.type === 'JSXAttribute' || parent.type === 'JSXElement';
-        } else {
-          isStandardJSXNode = parent.type !== 'JSXAttribute';
-        }
+        isStandardJSXNode = resolvedConfig.noAttributeStrings
+          ? parent.type === 'JSXAttribute' || parent.type === 'JSXElement'
+          : parent.type !== 'JSXAttribute';
       }
 
       if (resolvedConfig.noStrings) {
@@ -382,7 +377,7 @@ const jsxNoLiteralsRule: Rule.RuleModule = {
       }
 
       const allAncestorElements = getJSXElementAncestors(node);
-      if (!allAncestorElements.length) {
+      if (allAncestorElements.length === 0) {
         return undefined;
       }
 
@@ -396,10 +391,11 @@ const jsxNoLiteralsRule: Rule.RuleModule = {
             ? config.elementOverrides[ancestor.compoundName] || ancestorElements
             : ancestorElements;
 
-          if (ancestorConfig) {
-            if (isClosestJSXAncestor || ancestorConfig.applyToNestedElements) {
-              return ancestorConfig;
-            }
+          if (
+            ancestorConfig &&
+            (isClosestJSXAncestor || ancestorConfig.applyToNestedElements)
+          ) {
+            return ancestorConfig;
           }
         }
       }

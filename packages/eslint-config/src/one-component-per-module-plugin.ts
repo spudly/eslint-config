@@ -113,7 +113,7 @@ function baseClassName(superClass: AstNode): string | undefined {
 }
 
 function isClassComponent(node: AstNode): boolean {
-  const name = baseClassName(node.superClass as AstNode);
+  const name = baseClassName(node.superClass);
   return name !== undefined && COMPONENT_BASE_CLASSES.has(name);
 }
 
@@ -172,7 +172,7 @@ function componentOfDefinition(
       init.type === 'FunctionExpression'
     ) {
       const declaredComponent = id.typeAnnotation
-        ? isFcAnnotation(id.typeAnnotation as AstNode)
+        ? isFcAnnotation(id.typeAnnotation)
         : false;
       return declaredComponent || returnsJsx(init) ? {name} : null;
     }
@@ -289,7 +289,7 @@ const oneComponentPerModulePlugin: ESLint.Plugin = {
                 // nothing here — barrel modules pass.
                 if (statement.source) continue;
                 if (statement.declaration) {
-                  const declaration = statement.declaration as AstNode;
+                  const declaration = statement.declaration;
                   if (declaration.type === 'VariableDeclaration') {
                     for (const declarator of declaration.declarations as AstNode[]) {
                       record(declarator);
@@ -310,7 +310,7 @@ const oneComponentPerModulePlugin: ESLint.Plugin = {
                 continue;
               }
               if (statement.type === 'ExportDefaultDeclaration') {
-                const declaration = statement.declaration as AstNode;
+                const declaration = statement.declaration;
                 if (declaration.type === 'Identifier') {
                   const definition = localComponents.get(
                     declaration.name as string,

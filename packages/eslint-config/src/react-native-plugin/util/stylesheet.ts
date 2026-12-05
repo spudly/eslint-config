@@ -13,10 +13,10 @@ import type {Rule} from 'eslint';
 // alias is intentionally `any` (same as the untyped upstream source).
 type AstNode = any;
 
-interface StyleExpression {
+type StyleExpression = {
   expression: Record<string, unknown>;
   node: AstNode;
-}
+};
 
 /**
  * StyleSheets represents the StyleSheets found in the source code.
@@ -49,9 +49,9 @@ export class StyleSheets {
     const styleSheetProperty = nameSplit[1];
 
     if (this.styleSheets[styleSheetName]) {
-      this.styleSheets[styleSheetName] = (
-        this.styleSheets[styleSheetName] as AstNode[]
-      ).filter(property => property.key.name !== styleSheetProperty);
+      this.styleSheets[styleSheetName] = this.styleSheets[
+        styleSheetName
+      ].filter(property => property.key.name !== styleSheetProperty);
     }
   }
 
@@ -112,9 +112,7 @@ export const astHelpers = {
     return Boolean(
       node &&
       node.type === 'CallExpression' &&
-      node.callee &&
-      node.callee.object &&
-      node.callee.object.name &&
+      node.callee?.object?.name &&
       objectNames.includes(node.callee.object.name),
     );
   },
@@ -141,7 +139,7 @@ export const astHelpers = {
   },
 
   getStyleSheetName(node: AstNode): string | undefined {
-    if (node && node.parent && node.parent.id) {
+    if (node?.parent?.id) {
       return node.parent.id.name;
     }
     return undefined;
@@ -151,9 +149,7 @@ export const astHelpers = {
     if (
       node &&
       node.type === 'CallExpression' &&
-      node.arguments &&
-      node.arguments[0] &&
-      node.arguments[0].properties
+      node.arguments?.[0]?.properties
     ) {
       return node.arguments[0].properties.filter(
         (property: AstNode) => property.type === 'Property',
@@ -167,9 +163,7 @@ export const astHelpers = {
     if (
       node &&
       node.type === 'CallExpression' &&
-      node.arguments &&
-      node.arguments[0] &&
-      node.arguments[0].properties
+      node.arguments?.[0]?.properties
     ) {
       const {properties} = node.arguments[0];
 
@@ -178,12 +172,12 @@ export const astHelpers = {
       for (const property of properties) {
         if (property.type === 'Property') {
           chunk.push(property);
-        } else if (chunk.length) {
+        } else if (chunk.length > 0) {
           result.push(chunk);
           chunk = [];
         }
       }
-      if (chunk.length) {
+      if (chunk.length > 0) {
         result.push(chunk);
       }
       return result;
@@ -198,12 +192,12 @@ export const astHelpers = {
     for (const property of properties) {
       if (property.type === 'Property') {
         chunk.push(property);
-      } else if (chunk.length) {
+      } else if (chunk.length > 0) {
         result.push(chunk);
         chunk = [];
       }
     }
-    if (chunk.length) {
+    if (chunk.length > 0) {
       result.push(chunk);
     }
     return result;
@@ -237,7 +231,7 @@ export const astHelpers = {
   },
 
   getStylePropertyIdentifier(node: AstNode): string {
-    if (node && node.key) {
+    if (node?.key) {
       return astHelpers.getExpressionIdentifier(node.key);
     }
     return '';
@@ -246,9 +240,7 @@ export const astHelpers = {
   isStyleAttribute(node: AstNode): boolean {
     return Boolean(
       node.type === 'JSXAttribute' &&
-      node.name &&
-      node.name.name &&
-      node.name.name.toLowerCase().includes('style'),
+      node.name?.name?.toLowerCase().includes('style'),
     );
   },
 
@@ -264,7 +256,7 @@ export const astHelpers = {
         styleReferenceContainers,
       );
     }
-    if (node && node.expression) {
+    if (node?.expression) {
       return astHelpers.getStyleObjectExpressionFromNode(node.expression);
     }
 
@@ -299,22 +291,22 @@ export const astHelpers = {
     nodes: AstNode[],
   ): StyleExpression[] {
     let objectExpressions: StyleExpression[] = [];
-    nodes.forEach(node => {
+    for (const node of nodes) {
       objectExpressions = objectExpressions.concat(
         astHelpers.getStyleObjectExpressionFromNode(node),
       );
-    });
+    }
 
     return objectExpressions;
   },
 
   collectColorLiteralsFromContainers(nodes: AstNode[]): StyleExpression[] {
     let colorLiterals: StyleExpression[] = [];
-    nodes.forEach(node => {
+    for (const node of nodes) {
       colorLiterals = colorLiterals.concat(
         astHelpers.getColorLiteralsFromNode(node),
       );
-    });
+    }
 
     return colorLiterals;
   },
@@ -438,7 +430,7 @@ export const astHelpers = {
   getStyleObjectFromExpression(node: AstNode): StyleExpression | undefined {
     const obj: Record<string, unknown> = {};
     let invalid = false;
-    if (node.properties && node.properties.length) {
+    if (node.properties?.length) {
       node.properties.forEach((p: AstNode) => {
         if (!p.value || !p.key) {
           return;
@@ -478,13 +470,9 @@ export const astHelpers = {
   getColorLiteralsFromExpression(node: AstNode): StyleExpression | undefined {
     const obj: Record<string, unknown> = {};
     let invalid = false;
-    if (node.properties && node.properties.length) {
+    if (node.properties?.length) {
       node.properties.forEach((p: AstNode) => {
-        if (
-          p.key &&
-          p.key.name &&
-          p.key.name.toLowerCase().indexOf('color') !== -1
-        ) {
+        if (p.key?.name?.toLowerCase().includes('color')) {
           if (p.value.type === 'Literal') {
             invalid = true;
             obj[p.key.name] = p.value.value;
@@ -505,14 +493,14 @@ export const astHelpers = {
   },
 
   getObjectName(node: AstNode): string | undefined {
-    if (node && node.object && node.object.name) {
+    if (node?.object?.name) {
       return node.object.name;
     }
     return undefined;
   },
 
   getPropertyName(node: AstNode): string | undefined {
-    if (node && node.property && node.property.name) {
+    if (node?.property?.name) {
       return node.property.name;
     }
     return undefined;
@@ -537,11 +525,11 @@ export const astHelpers = {
   },
 
   isEitherShortHand(property1: string, property2: string): boolean {
-    const shorthands = ['margin', 'padding', 'border', 'flex'];
-    if (shorthands.includes(property1)) {
+    const shorthands = new Set(['margin', 'padding', 'border', 'flex']);
+    if (shorthands.has(property1)) {
       return property2.startsWith(property1);
     }
-    if (shorthands.includes(property2)) {
+    if (shorthands.has(property2)) {
       return property1.startsWith(property2);
     }
     return false;

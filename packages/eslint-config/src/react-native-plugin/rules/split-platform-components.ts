@@ -14,10 +14,10 @@ import type {Rule} from 'eslint';
 // alias is intentionally `any` (same as the untyped upstream source).
 type AstNode = any;
 
-interface SplitPlatformOptions {
+type SplitPlatformOptions = {
   androidPathRegex?: string;
   iosPathRegex?: string;
-}
+};
 
 const rule: Rule.RuleModule = {
   create(context) {
@@ -27,14 +27,12 @@ const rule: Rule.RuleModule = {
     const iosMessage = 'IOS components should be placed in ios files';
     const conflictMessage = "IOS and Android components can't be mixed";
     const options = context.options[0] as SplitPlatformOptions | undefined;
-    const iosPathRegex =
-      options && options.iosPathRegex
-        ? new RegExp(options.iosPathRegex)
-        : /\.ios\.[j|t]sx?$/;
-    const androidPathRegex =
-      options && options.androidPathRegex
-        ? new RegExp(options.androidPathRegex)
-        : /\.android\.[j|t]sx?$/;
+    const iosPathRegex = options?.iosPathRegex
+      ? new RegExp(options.iosPathRegex)
+      : /\.ios\.[j|t]sx?$/;
+    const androidPathRegex = options?.androidPathRegex
+      ? new RegExp(options.androidPathRegex)
+      : /\.android\.[j|t]sx?$/;
 
     function getName(node: AstNode): string | undefined {
       if (node.type === 'Property') {
@@ -50,7 +48,7 @@ const rule: Rule.RuleModule = {
     function hasNodeWithName(nodes: AstNode[], name: string): boolean {
       return nodes.some(node => {
         const nodeName = getName(node);
-        return nodeName && nodeName.includes(name);
+        return nodeName?.includes(name);
       });
     }
 
@@ -59,7 +57,7 @@ const rule: Rule.RuleModule = {
         hasNodeWithName(components, 'IOS') &&
         hasNodeWithName(components, 'Android');
 
-      components.forEach(node => {
+      for (const node of components) {
         const propName = getName(node) as string;
 
         if (propName.includes('IOS') && !filename.match(iosPathRegex)) {
@@ -75,7 +73,7 @@ const rule: Rule.RuleModule = {
             node,
           });
         }
-      });
+      }
     }
 
     return {

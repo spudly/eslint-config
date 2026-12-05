@@ -277,7 +277,7 @@ const noSourceReadsInTestsPlugin: ESLint.Plugin = {
             functionStack.pop();
           },
           'ArrowFunctionExpression'(node: AstNode) {
-            const parent = node.parent as AstNode;
+            const parent = node.parent;
             const name =
               parent?.type === 'VariableDeclarator' &&
               parent.id.type === 'Identifier'

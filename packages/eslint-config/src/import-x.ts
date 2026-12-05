@@ -20,7 +20,7 @@ const importX: Linter.Config[] = [
     settings: {
       // react-native/index.js ships Flow-typed source that the TypeScript parser
       // cannot handle. Tell import-x to skip it rather than attempting to parse it.
-      'import-x/ignore': ['node_modules/react-native/.*\\.js$'],
+      'import-x/ignore': [String.raw`node_modules/react-native/.*\.js$`],
     },
     rules: {
       'import-x/consistent-type-specifier-style': 'off', // verbatimModuleSyntax in tsconfig handles type imports

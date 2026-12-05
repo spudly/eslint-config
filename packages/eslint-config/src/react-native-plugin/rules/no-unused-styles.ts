@@ -18,9 +18,9 @@ const create = Components.detect((context, components) => {
   const styleReferences = new Set<string>();
 
   function reportUnusedStyles(unusedStyles: Record<string, AstNode[]>): void {
-    Object.keys(unusedStyles).forEach(key => {
+    for (const key of Object.keys(unusedStyles)) {
       const styles = unusedStyles[key] as AstNode[];
-      styles.forEach(node => {
+      for (const node of styles) {
         const message = [
           'Unused style detected: ',
           key,
@@ -29,8 +29,8 @@ const create = Components.detect((context, components) => {
         ].join('');
 
         context.report({message, node});
-      });
-    });
+      }
+    }
   }
 
   return {
@@ -56,9 +56,9 @@ const create = Components.detect((context, components) => {
     'Program:exit': () => {
       const list = components.all();
       if (Object.keys(list).length > 0) {
-        styleReferences.forEach(reference => {
+        for (const reference of styleReferences) {
           styleSheets.markAsUsed(reference);
-        });
+        }
         reportUnusedStyles(styleSheets.getUnusedReferences());
       }
     },

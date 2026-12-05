@@ -79,7 +79,7 @@ const rule: Rule.RuleModule = {
     ].concat(skippedElements);
 
     const hasOnlyLineBreak = (value: string): boolean =>
-      /^[\r\n\t\f\v]+$/.test(value.replace(/ /g, ''));
+      /^[\r\n\t\f\v]+$/.test(value.replaceAll(' ', ''));
 
     const getValidation = (node: AstNode): boolean =>
       !hasAllowedParent(node.parent, allowedElements);

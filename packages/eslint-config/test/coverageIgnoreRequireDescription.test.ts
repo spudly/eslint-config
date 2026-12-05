@@ -17,11 +17,14 @@ const runRuleOnComments = (comments: TestComment[]) => {
   const reports: {messageId: string | undefined}[] = [];
   const rule = coverageIgnorePlugin.rules?.['require-description'];
   if (!rule) throw new Error('coverage-ignore rule missing');
-  const listeners = rule.create({
+  const context = {
     report: (descriptor: {messageId?: string}) => {
       reports.push({messageId: descriptor.messageId});
     },
-  } as never);
+  };
+  const listeners = rule.create(
+    context as unknown as Parameters<typeof rule.create>[0],
+  );
   const program = listeners.Program as unknown as (node: {
     comments: unknown[];
   }) => void;
