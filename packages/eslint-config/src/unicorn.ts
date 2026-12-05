@@ -10,7 +10,7 @@ import type {Linter} from 'eslint';
  * lint behavior exactly). Every rule is explicitly configured with its
  * rationale inline.
  */
-export const unicorn: Linter.Config[] = [
+const unicorn: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,js,jsx,cjs,mjs}'],
     plugins: {unicorn: unicornPlugin},

@@ -382,7 +382,7 @@ const eslintComments: Linter.Config[] = [
  * import-x/unicorn), eslint-comments, coverage-ignore,
  * max-comment-lines, and Prettier last.
  */
-export const base: Linter.Config[] = [
+const base: Linter.Config[] = [
   ...baseCore,
   ...importX,
   ...unicorn,

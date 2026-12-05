@@ -13,7 +13,7 @@ import type {Linter} from 'eslint';
  * globs (Stephen, 2026-10-24). That override belongs in Eciperay's
  * own config.
  */
-export const importX: Linter.Config[] = [
+const importX: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,js,jsx,cjs,mjs}'],
     plugins: {'import-x': importXPlugin},

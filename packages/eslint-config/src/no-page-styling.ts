@@ -38,7 +38,7 @@ import noPageStylingPlugin from './no-page-styling-plugin.js';
  * starts at 'warn' and promotes to 'error' after one month —
  * promote on/after 2026-12-21 by the monthly promotion task).
  */
-export const noPageStyling: Linter.Config[] = [
+const noPageStyling: Linter.Config[] = [
   {
     plugins: {'no-page-styling': noPageStylingPlugin},
     rules: {'no-page-styling/no-page-styling': 'warn'},

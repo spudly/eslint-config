@@ -14,7 +14,7 @@ import coverageIgnorePlugin from './coverage-ignore-plugin.js';
  * Eciperay. Folded into the `base` export (Stephen, 2026-10-24) — not
  * a standalone export.
  */
-export const coverageIgnore: Linter.Config[] = [
+const coverageIgnore: Linter.Config[] = [
   {
     plugins: {'coverage-ignore': coverageIgnorePlugin},
     rules: {'coverage-ignore/require-description': 'error'},

@@ -45,7 +45,7 @@ import tseslint from 'typescript-eslint';
  * consumers whose layout needs it override `tsconfigRootDir` in a
  * local block.
  */
-export const typescript: Linter.Config[] = [
+const typescript: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,mts,cts}'],
     plugins: {'@typescript-eslint': tseslint.plugin},

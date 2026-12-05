@@ -108,7 +108,7 @@ import type {Linter} from 'eslint';
  * consumers can override exhaustive-deps to 'warn' for web code the
  * way Eciperay did.
  */
-export const reactPending: Linter.Config[] = [
+const reactPending: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
     plugins: {

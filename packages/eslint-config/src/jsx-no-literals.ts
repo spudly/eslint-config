@@ -47,5 +47,3 @@ export const jsxNoLiterals: Linter.Config[] = [
     },
   },
 ];
-
-export default jsxNoLiterals;

@@ -13,7 +13,7 @@ import reactNativePlugin from './react-native-plugin/index.js';
  * src/react-native-plugin/. Severities match Eciperay exactly: five
  * rules on, two off with their rationales.
  */
-export const reactNative: Linter.Config[] = [
+const reactNative: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
     plugins: {'react-native': reactNativePlugin},

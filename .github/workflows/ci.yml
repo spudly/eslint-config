@@ -50,12 +50,12 @@ jobs:
       - run: npm run lint
       - run: npm run prettier:check
 
-  # Knip dead-code detection in WARN MODE (#47, Phase 1): findings are
-  # reported as annotations and in the job summary, but the step always
-  # exits 0, this job is NOT in ci-gate's needs, and it is NOT a required
-  # status check — pre-existing dead code must never block a PR in this
-  # phase. Phase 3 (enforce) flips the always-zero exit once the
-  # baseline is burned down.
+  # Knip dead-code detection in ENFORCE MODE (#96, Phase 3; #47 was
+  # Phase 1 warn mode): the step exits with knip's own status and this
+  # job IS in ci-gate's needs — a dead-code finding fails CI. The
+  # Phase 1 baseline (31 findings on main 2a98bf2) was burned down in
+  # the #96 PR itself; knip now reports zero findings and zero
+  # configuration hints, with no backlog held back by ignores.
   knip:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -74,21 +74,21 @@ jobs:
       - run: npm ci
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Knip (warn mode — never fails this phase)
+      - name: Knip (enforce mode — findings fail)
         run: |
           set +e
           npm run knip -- --reporter github-actions 2>&1 | tee knip-report.txt
           code=${PIPESTATUS[0]}
           {
-            echo "## Knip baseline (warn mode, #47 Phase 1)"
+            echo "## Knip (enforce mode, #96 Phase 3)"
             echo ""
-            echo "Raw knip exit code: $code (findings are expected in Phase 1; this job never fails)."
+            echo "Raw knip exit code: $code (non-zero on any finding — this job fails)."
             echo ""
             echo '```'
             cat knip-report.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          exit 0
+          exit "$code"
 
   # jscpd copy-paste detection in ENFORCE MODE (#72, Phase 3; #48 was
   # Phase 1 warn mode): .jscpd.json now carries threshold: 1 (the
@@ -147,7 +147,7 @@ jobs:
   # all (see the PR description).
   ci-gate:
     name: ci-gate
-    needs: [ci, jscpd]
+    needs: [ci, knip, jscpd]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

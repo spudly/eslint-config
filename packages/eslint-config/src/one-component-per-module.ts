@@ -53,5 +53,3 @@ export const oneComponentPerModule: Linter.Config[] = [
     rules: {'one-component-per-module/one-component-per-module': 'warn'},
   },
 ];
-
-export default oneComponentPerModule;

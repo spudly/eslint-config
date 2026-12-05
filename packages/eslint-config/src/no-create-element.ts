@@ -42,5 +42,3 @@ export const noCreateElement: Linter.Config[] = [
     rules: {'no-create-element/no-create-element': 'warn'},
   },
 ];
-
-export default noCreateElement;
