@@ -193,8 +193,8 @@ test(
       assert.equal(line('SECTION_HAS_PLUGIN'), 'true', stdout);
       assert.equal(
         line('SECTION_FLOATING'),
-        '"error"',
-        `typescript section must carry the type-aware rules at their ported severities:\n${stdout}`,
+        '["warn",{"ignoreVoid":false}]',
+        `typescript section must carry no-floating-promises at its #86 ramp severity (warn, ignoreVoid: false):\n${stdout}`,
       );
       assert.equal(line('LEGACY_IGNORES_OK'), 'true', stdout);
       const tsFile = stdout
