@@ -1,13 +1,55 @@
 import type {ESLint} from 'eslint';
 
+import {
+  isFcAnnotation,
+  isPascalCase,
+  returnsJsx,
+} from './react-component-detection.js';
+import type {AstNode as SharedAstNode} from './react-component-detection.js';
+
 /**
  * The `no-create-element` plugin — a hand-written rule for this
  * package (issue #75). Stephen's directive (2026-12-04, reviewing
  * design-system PR #1006): component code is written in JSX, not
- * assembled with `React.createElement` / `createElement` calls.
+ * assembled with `React.createElement` / `createElement` calls,
+ * and not invoked as plain functions either.
  *
- * What the rule flags — calls that build a React element without
- * JSX, where the callee provably resolves to React's
+ * What the rule flags, first — direct function-call invocation
+ * of a component (added after Stephen's review of the first cut
+ * of this rule caught that the #1006 code never called
+ * `createElement` at all — it invoked components as plain
+ * functions inside JSX: `{RecipeRailSection(props)}`,
+ * `{variant === "guest" ? GuestLead(props) : SignedInLead(props)}`):
+ *
+ * 1. A `CallExpression` whose callee is an IMPORTED PascalCase
+ *    identifier (named or default import, destructured or plain
+ *    `require`, or `import = require(...)`) from any module
+ *    other than `react`. The defensible line drawn here:
+ *    imported PascalCase identifiers are treated as components
+ *    when called directly — in this codebase's conventions a
+ *    PascalCase import IS a component (the #1006 pattern: all
+ *    three callees were imported page-section components), and
+ *    invoking one as a function bypasses React's rendering
+ *    (hooks rules, keys, reconciliation) exactly like the JSX
+ *    it replaces. There is no syntactic evidence available to
+ *    this rule that an imported PascalCase binding is NOT a
+ *    component, so the call is flagged and the allowFiles /
+ *    allowFunctions carve-outs are the escape hatch.
+ * 2. A `CallExpression` whose callee is a LOCALLY declared
+ *    PascalCase binding that is a component per the shared
+ *    detection in `src/react-component-detection.ts`: a function
+ *    declaration or arrow/function expression whose own body
+ *    returns JSX, a declarator annotated `FC<...>` /
+ *    `React.FC<...>`, or a declarator wrapping such a function
+ *    in a call (`memo(...)` / `forwardRef(...)`). Local bindings
+ *    get the stricter test because their bodies are visible:
+ *    a local PascalCase factory or formatter that never returns
+ *    JSX is NOT a component and is never flagged, and neither
+ *    is a PascalCase class (classes are invoked with `new`,
+ *    which is not a `CallExpression` anyway).
+ *
+ * What the rule flags, second — calls that build a React element
+ * without JSX, where the callee provably resolves to React's
  * `createElement`:
  *
  * 1. Member calls on a binding of the `react` module: the default
@@ -31,7 +73,14 @@ import type {ESLint} from 'eslint';
  * from `react` (another library's factory, a local helper),
  * member calls on any other object (`document.createElement`,
  * a renderer's `createElement`), and `cloneElement` or other
- * React members — only element creation is in scope.
+ * React members — only element creation is in scope. For the
+ * direct-invocation detection: ordinary lowercase function calls
+ * and hooks (`useX` — lowercase by convention, never PascalCase)
+ * are never flagged, member callees (`ns.Component(...)`) are
+ * out of scope, a call shadowed by a same-named function
+ * parameter is left alone, and PascalCase bindings imported
+ * from `react` itself (`React`, `Component`) are not treated
+ * as page components.
  *
  * Carve-outs live in the rule's OPTIONS, never in hard-coded
  * paths (issue #75):
@@ -51,7 +100,7 @@ import type {ESLint} from 'eslint';
 
 // AST nodes are handled structurally, as in the other local
 // plugins, so this alias is intentionally `any`.
-type AstNode = any;
+type AstNode = SharedAstNode;
 
 type RuleOptions = {
   allowFiles?: string[];
@@ -113,11 +162,13 @@ const noCreateElementPlugin: ESLint.Plugin = {
         type: 'suggestion',
         docs: {
           description:
-            'Component code must be written in JSX: do not build React elements with React.createElement / createElement calls.',
+            'Component code must be written in JSX: do not build React elements with React.createElement / createElement calls, and do not invoke components as plain functions.',
         },
         messages: {
           createElement:
             "Do not build React elements with '{{name}}' — write the element in JSX instead. If this call site legitimately cannot be JSX, exempt it through the rule's allowFiles / allowFunctions options.",
+          directComponentCall:
+            "Do not invoke the component '{{name}}' as a function — render it in JSX instead (for example, <{{name}} {...props} />). If this call site legitimately cannot be JSX, exempt it through the rule's allowFiles / allowFunctions options.",
         },
         schema: [
           {
@@ -158,6 +209,46 @@ const noCreateElementPlugin: ESLint.Plugin = {
         // Names declared locally from anything OTHER than `react`:
         // such a declaration shadows the UMD-global fallback.
         const shadowed = new Set<string>();
+        // PascalCase bindings imported from a module other than
+        // `react` (named/default import, require, import-equals):
+        // treated as components when called directly — see the
+        // header comment for the line drawn here.
+        const importedComponents = new Set<string>();
+        // PascalCase bindings declared in this module that are
+        // components per the shared detection (returns JSX, or
+        // FC-typed, or a call wrapping a JSX-returning function).
+        const localComponents = new Set<string>();
+
+        /** Does a declarator's initializer define a component? */
+        function collectComponentDeclarator(node: AstNode) {
+          const {id, init} = node as {id: AstNode; init: AstNode};
+          if (id?.type !== 'Identifier' || !init) return;
+          const name = id.name as string;
+          if (!isPascalCase(name)) return;
+          if (
+            init.type === 'ArrowFunctionExpression' ||
+            init.type === 'FunctionExpression'
+          ) {
+            if (
+              (id.typeAnnotation && isFcAnnotation(id.typeAnnotation)) ||
+              returnsJsx(init)
+            ) {
+              localComponents.add(name);
+            }
+            return;
+          }
+          if (init.type === 'CallExpression') {
+            // A call wrapping a JSX-returning function
+            // (`memo(() => <div />)`, `forwardRef(...)`).
+            const wrapsComponent = (init.arguments as AstNode[]).some(
+              argument =>
+                (argument?.type === 'ArrowFunctionExpression' ||
+                  argument?.type === 'FunctionExpression') &&
+                returnsJsx(argument),
+            );
+            if (wrapsComponent) localComponents.add(name);
+          }
+        }
 
         function collectFromImport(node: AstNode) {
           const fromReact = node.source.value === 'react';
@@ -165,6 +256,13 @@ const noCreateElementPlugin: ESLint.Plugin = {
             const local = specifier.local.name as string;
             if (!fromReact) {
               shadowed.add(local);
+              if (
+                (specifier.type === 'ImportSpecifier' ||
+                  specifier.type === 'ImportDefaultSpecifier') &&
+                isPascalCase(local)
+              ) {
+                importedComponents.add(local);
+              }
             } else if (
               specifier.type === 'ImportDefaultSpecifier' ||
               specifier.type === 'ImportNamespaceSpecifier'
@@ -184,8 +282,18 @@ const noCreateElementPlugin: ESLint.Plugin = {
           const source = requireSource(node.init);
           const {id} = node;
           if (id.type === 'Identifier') {
-            if (source === 'react') reactObjects.add(id.name as string);
-            else shadowed.add(id.name as string);
+            if (source === 'react') {
+              reactObjects.add(id.name as string);
+            } else {
+              shadowed.add(id.name as string);
+              // `const Foo = require('./Foo')`: an imported
+              // PascalCase binding, treated as a component when
+              // called directly (header comment).
+              if (source !== undefined && isPascalCase(id.name as string)) {
+                importedComponents.add(id.name as string);
+              }
+            }
+            collectComponentDeclarator(node);
             return;
           }
           if (id.type === 'ObjectPattern') {
@@ -201,13 +309,26 @@ const noCreateElementPlugin: ESLint.Plugin = {
                 createElementFns.add(localName);
               } else if (source !== 'react') {
                 shadowed.add(localName);
+                // `const {Foo} = require('./components')`.
+                if (source !== undefined && isPascalCase(localName)) {
+                  importedComponents.add(localName);
+                }
               }
             }
           }
         }
 
         function collectBindings(program: AstNode) {
-          for (const statement of program.body as AstNode[]) {
+          for (const rawStatement of program.body as AstNode[]) {
+            // Components are usually exported; unwrap
+            // `export const Foo = ...` / `export function Foo()`
+            // to the declaration they carry.
+            const statement =
+              (rawStatement.type === 'ExportNamedDeclaration' ||
+                rawStatement.type === 'ExportDefaultDeclaration') &&
+              rawStatement.declaration
+                ? (rawStatement.declaration as AstNode)
+                : rawStatement;
             if (statement.type === 'ImportDeclaration') {
               collectFromImport(statement);
             } else if (statement.type === 'VariableDeclaration') {
@@ -218,6 +339,15 @@ const noCreateElementPlugin: ESLint.Plugin = {
               statement.type === 'FunctionDeclaration' &&
               statement.id
             ) {
+              const name = statement.id.name as string;
+              shadowed.add(name);
+              if (isPascalCase(name) && returnsJsx(statement)) {
+                localComponents.add(name);
+              }
+            } else if (statement.type === 'ClassDeclaration' && statement.id) {
+              // A class shadows the UMD global like any other
+              // local declaration, but is never a component for
+              // direct-call purposes (see the header comment).
               shadowed.add(statement.id.name as string);
             } else if (
               statement.type === 'TSImportEqualsDeclaration' &&
@@ -228,6 +358,9 @@ const noCreateElementPlugin: ESLint.Plugin = {
                 reactObjects.add(statement.id.name as string);
               } else {
                 shadowed.add(statement.id.name as string);
+                if (isPascalCase(statement.id.name as string)) {
+                  importedComponents.add(statement.id.name as string);
+                }
               }
             }
           }
@@ -281,14 +414,28 @@ const noCreateElementPlugin: ESLint.Plugin = {
             if (inAllowedFunction()) return;
             const {callee} = node;
             if (callee.type === 'Identifier') {
-              if (
-                createElementFns.has(callee.name as string) &&
-                !paramShadowed(callee.name as string)
-              ) {
+              const name = callee.name as string;
+              if (createElementFns.has(name) && !paramShadowed(name)) {
                 context.report({
                   node,
                   messageId: 'createElement',
-                  data: {name: callee.name as string},
+                  data: {name},
+                });
+                return;
+              }
+              // Direct function-call invocation of a component:
+              // an imported PascalCase binding, or a local
+              // PascalCase binding the shared detection proved
+              // is a component — called instead of rendered.
+              if (
+                isPascalCase(name) &&
+                !paramShadowed(name) &&
+                (importedComponents.has(name) || localComponents.has(name))
+              ) {
+                context.report({
+                  node,
+                  messageId: 'directComponentCall',
+                  data: {name},
                 });
               }
               return;

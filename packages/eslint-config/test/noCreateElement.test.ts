@@ -3,6 +3,7 @@ import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 import type {ESLint, Linter as LinterTypes} from 'eslint';
+import tseslint from 'typescript-eslint';
 
 import {react} from '../dist/index.js';
 import noCreateElementPlugin from '../dist/no-create-element-plugin.js';
@@ -10,14 +11,19 @@ import noCreateElementPlugin from '../dist/no-create-element-plugin.js';
 // Behavior tests for the no-create-element rule (issue #75;
 // Stephen's directive, 2026-12-04): component code is written in
 // JSX, not assembled with React.createElement / createElement
-// calls. Only callees provably bound to React's createElement are
-// flagged — the false-positive guards (unrelated createElement
+// calls and not invoked as plain functions. For createElement,
+// only callees provably bound to React's createElement are
+// flagged; for direct invocation, imported PascalCase bindings
+// are treated as components, while local PascalCase bindings
+// must be components per the shared detection (returns JSX or
+// FC-typed). The false-positive guards (unrelated createElement
 // identifiers, other objects' createElement methods, shadowed
-// React bindings) are tested as first-class cases.
+// React bindings, lowercase helpers, hooks, PascalCase
+// factories/classes) are tested as first-class cases.
 //
-// Driven through ESLint's Linter on plain-JS snippets: the rule
-// operates purely on import/require bindings and call
-// expressions, so JS snippets exercise it fully.
+// Driven through ESLint's Linter on plain-JS snippets, except
+// the FC-annotation cases, which need the typescript-eslint
+// parser (mirroring componentDeclaration.test.ts).
 const linter = new Linter();
 
 type RuleOptions = {allowFiles?: string[]; allowFunctions?: string[]};
@@ -49,6 +55,38 @@ function messageIds(
 ): (string | undefined)[] {
   return linter
     .verify(code, configWith(ruleEntry), {filename})
+    .map(message => message.messageId);
+}
+
+function tsConfigWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
+  return [
+    {
+      files: ['**/*.{ts,tsx,jsx}'],
+      plugins: {
+        'no-create-element': noCreateElementPlugin as unknown as ESLint.Plugin,
+      },
+      languageOptions: {
+        parser: tseslint.parser as unknown as LinterTypes.Parser,
+        parserOptions: {
+          ecmaVersion: 2022,
+          sourceType: 'module',
+          ecmaFeatures: {jsx: true},
+        },
+      },
+      rules: {'no-create-element/no-create-element': ruleEntry},
+    },
+  ];
+}
+
+function tsMessageIds(
+  code: string,
+  ruleEntry: RuleEntry = 'warn',
+): (string | undefined)[] {
+  return linter
+    .verify(code, tsConfigWith(ruleEntry), {
+      filename: 'src/widgets/Example.tsx',
+    })
+    .filter(message => message.ruleId === 'no-create-element/no-create-element')
     .map(message => message.messageId);
 }
 
@@ -213,6 +251,196 @@ test('no-create-element: allowFiles exempts matching files entirely', () => {
     messageIds(code, relativeEntry, 'repo/src/test-utils.tsx'),
     [],
   );
+});
+
+test('no-create-element: imported components called directly are flagged (the #1006 shapes)', () => {
+  // design-system PR #1006: an imported page-section component
+  // invoked with a props argument instead of rendered.
+  assert.deepEqual(
+    messageIds(
+      [
+        `import {RecipeRailSection} from './RecipeRailSection';`,
+        `export const page = RecipeRailSection(props);`,
+      ].join('\n'),
+    ),
+    ['directComponentCall'],
+  );
+  // design-system PR #1006: a ternary of two component calls.
+  assert.deepEqual(
+    messageIds(
+      [
+        `import {GuestLead} from './GuestLead';`,
+        `import {SignedInLead} from './SignedInLead';`,
+        `export const lead = variant === "guest" ? GuestLead(props) : SignedInLead(props);`,
+      ].join('\n'),
+    ),
+    ['directComponentCall', 'directComponentCall'],
+  );
+  // A default-imported component, and a require-bound one.
+  assert.deepEqual(
+    messageIds(
+      [
+        `import FeaturesSection from './FeaturesSection';`,
+        `export const page = FeaturesSection(props);`,
+      ].join('\n'),
+    ),
+    ['directComponentCall'],
+  );
+  assert.deepEqual(
+    messageIds(
+      [
+        `const {HeroSection} = require('./HeroSection');`,
+        `export const page = HeroSection(props);`,
+      ].join('\n'),
+    ),
+    ['directComponentCall'],
+  );
+});
+
+test('no-create-element: locally declared components called directly are flagged', () => {
+  // A function declaration whose body returns JSX.
+  assert.deepEqual(
+    messageIds(
+      [
+        `function Badge() { return <span>x</span>; }`,
+        `export const el = Badge();`,
+      ].join('\n'),
+    ),
+    ['directComponentCall'],
+  );
+  // An arrow component returning JSX, exported.
+  assert.deepEqual(
+    messageIds(
+      [
+        `export const Badge = () => <span>x</span>;`,
+        `export const el = Badge();`,
+      ].join('\n'),
+    ),
+    ['directComponentCall'],
+  );
+  // A memo-wrapped component.
+  assert.deepEqual(
+    messageIds(
+      [
+        `import {memo} from 'react';`,
+        `export const Badge = memo(() => <span>x</span>);`,
+        `export const el = Badge();`,
+      ].join('\n'),
+    ),
+    ['directComponentCall'],
+  );
+});
+
+test('no-create-element: FC-typed local components called directly are flagged', () => {
+  // The FC annotation makes the declarator a component by
+  // declaration, whatever its body returns.
+  assert.deepEqual(
+    tsMessageIds(
+      [
+        `import type {FC} from 'react';`,
+        `type BadgeProps = {label: string};`,
+        `export const Badge: FC<BadgeProps> = () => null;`,
+        `export const el = Badge({label: 'x'});`,
+      ].join('\n'),
+    ),
+    ['directComponentCall'],
+  );
+});
+
+test('no-create-element: direct-call false-positive guards', () => {
+  // Ordinary lowercase helper calls, imported and local.
+  assert.deepEqual(
+    messageIds(
+      [
+        `import {formatPrice} from './format';`,
+        `function helper() { return 1; }`,
+        `export const out = formatPrice(helper());`,
+      ].join('\n'),
+    ),
+    [],
+  );
+  // Hooks: PascalCase detection never applies to useX names.
+  assert.deepEqual(
+    messageIds(
+      [
+        `import {useQuery} from './hooks';`,
+        `function useLocal() { return 1; }`,
+        `export const out = useQuery(useLocal());`,
+      ].join('\n'),
+    ),
+    [],
+  );
+  // Local PascalCase factories that never return JSX.
+  assert.deepEqual(
+    messageIds(
+      [
+        `const CreateStore = () => ({get: () => 1});`,
+        `function MakeWidget() { return {render: () => null}; }`,
+        `export const out = [CreateStore(), MakeWidget()];`,
+      ].join('\n'),
+    ),
+    [],
+  );
+  // PascalCase classes: invoked with `new` (not a call), and a
+  // bare call on the class binding is not a component call.
+  assert.deepEqual(
+    messageIds(
+      [
+        `class WidgetFactory { make() { return {}; } }`,
+        `export const factory = new WidgetFactory();`,
+      ].join('\n'),
+    ),
+    [],
+  );
+  assert.deepEqual(
+    messageIds(
+      [
+        `import {WidgetFactory} from './WidgetFactory';`,
+        `export const factory = new WidgetFactory();`,
+      ].join('\n'),
+    ),
+    [],
+  );
+  // React's own PascalCase bindings are not page components.
+  assert.deepEqual(
+    messageIds(`import React from 'react';\nexport const out = React;`),
+    [],
+  );
+  // An imported component rendered in JSX, or only referenced,
+  // is not a direct call.
+  assert.deepEqual(
+    messageIds(
+      [
+        `import {GuestLead} from './GuestLead';`,
+        `export const page = <GuestLead {...props} />;`,
+        `export const alias = GuestLead;`,
+      ].join('\n'),
+    ),
+    [],
+  );
+  // A same-named function parameter shadows the import.
+  assert.deepEqual(
+    messageIds(
+      [
+        `import {GuestLead} from './GuestLead';`,
+        `function render(GuestLead) { return GuestLead(props); }`,
+        `export const out = render;`,
+      ].join('\n'),
+    ),
+    [],
+  );
+});
+
+test('no-create-element: allowFunctions and allowFiles exempt direct component calls too', () => {
+  const fnEntry: RuleEntry = ['warn', {allowFunctions: ['renderSection']}];
+  const code = [
+    `import {RecipeRailSection} from './RecipeRailSection';`,
+    `function renderSection() { return RecipeRailSection(props); }`,
+    `export const page = RecipeRailSection(props);`,
+  ].join('\n');
+  assert.deepEqual(messageIds(code, fnEntry), ['directComponentCall']);
+  const fileEntry: RuleEntry = ['warn', {allowFiles: ['**/test-utils.tsx']}];
+  assert.deepEqual(messageIds(code, fileEntry, 'src/test-utils.tsx'), []);
 });
 
 test('no-create-element: shipped react export registers the rule at warn and it fires', () => {
