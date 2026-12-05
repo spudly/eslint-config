@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {mkdir, mkdtemp, readdir, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {test} from 'node:test';
 import {promisify} from 'node:util';
+
+import {test} from './nodeTest.ts';
 
 const run = promisify(execFile);
 const SUBPATHS = [
@@ -17,25 +18,15 @@ const SUBPATHS = [
 ];
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
-// Side-by-side consumer fixture (issues #8 and #67). The shape under
-// test (Stephen's 2026-11-24 / 2026-11-27 direction): the consumer's
-// resolvable `typescript` IS @typescript/typescript6 for the lint
-// runtime — typescript-eslint's `typescript <6.1.0` peer cap (and
-// @eslint-react's ts-api-utils chain) is satisfied by TS 6 — while
+// Side-by-side consumer fixture (issues #8 and #67). The shape
+// under test: the consumer's resolvable `typescript` IS
+// @typescript/typescript6 for the lint runtime — typescript-eslint's
+// `typescript <6.1.0` peer cap is satisfied by TS 6 — while
 // TypeScript 7 stays installed under the `typescript7` alias and
-// compilation/typecheck runs its compiler by path. npm `overrides`
-// cannot substitute a peer dependency (verified empirically for
-// issue #8), so the top-level alias is the working shape.
-//
-// Until issue #67 this file also carried a plain-typescript@7
-// consumer test. That shape is no longer installable at all: the
-// restored `typescript` section makes typescript-eslint a dependency
-// of this package, and its TS <6.1 peer conflicts with a consumer's
-// plain typescript@7 (npm ERESOLVE). The side-by-side shape is now
-// THE consumer setup for this package — the changeset and README
-// flag that adoption step — so the plain-TS7 test was replaced by
-// the side-by-side typescript proof below. The reactPending
-// side-by-side proof is unchanged.
+// compilation runs its compiler by path. npm `overrides` cannot
+// substitute a peer dependency, so the top-level alias is the
+// working shape. The plain-typescript@7 shape is no longer
+// installable (peer conflict, npm ERESOLVE), so it has no test here.
 
 async function pack(scratch: string) {
   await run(
@@ -76,7 +67,7 @@ async function installSideBySide(consumer: string, tarball: string) {
     {cwd: consumer, timeout: 600_000},
   );
   assert.ok(
-    !/ERESOLVE|Could not resolve|peer dep|invalid:/i.test(stderr ?? ''),
+    !/ERESOLVE|Could not resolve|peer dep|invalid:/i.test(stderr),
     `side-by-side install must have no peer warnings:\n${stderr}`,
   );
 }
@@ -237,7 +228,7 @@ test(
   },
 );
 
-// Side-by-side consumer (issue #8, Stephen's 2026-11-24 direction):
+// Side-by-side consumer (issue #8):
 // reactPending loads and its rules fire in the same shape, and the
 // TS 7 compiler is still runnable via its alias bin.
 const SIDE_BY_SIDE_RUNNER = `

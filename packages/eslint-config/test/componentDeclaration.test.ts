@@ -1,24 +1,23 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
 import componentDeclarationPlugin from '../dist/component-declaration-plugin.js';
 import {react} from '../dist/index.js';
 
-// Behavior tests for the component-declaration rule (issue #76;
-// Stephen's directive, 2026-12-04): React function components
-// must be const arrow functions typed with FC<Props> — no
-// `function` declarations for components, no untyped arrow
-// components.
+import {test} from './nodeTest.ts';
+
+// Behavior tests for the component-declaration rule (issue #76):
+// React function components must be const arrow functions typed
+// with FC<Props> — no `function` declarations for components, no
+// untyped arrow components.
 //
-// Driven through ESLint's Linter with the typescript-eslint
-// parser (no type information / project service — the rule is
-// purely syntactic): the canonical form carries a TypeScript
-// type annotation, so the plain-JS parser used by the sibling
-// rules' tests cannot parse the snippets here.
+// Driven through ESLint's Linter with the typescript-eslint parser
+// (no type information — the rule is purely syntactic): the
+// canonical form carries a type annotation, so the plain-JS parser
+// used by the sibling rules' tests cannot parse the snippets here.
 const linter = new Linter();
 
 type RuleOptions = {onlyExported?: boolean};
@@ -29,8 +28,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'component-declaration':
-          componentDeclarationPlugin as unknown as ESLint.Plugin,
+        'component-declaration': componentDeclarationPlugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,

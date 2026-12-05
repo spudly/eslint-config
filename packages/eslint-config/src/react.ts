@@ -13,45 +13,12 @@ import {oneComponentPerModule} from './one-component-per-module.js';
 const reactHooks = reactHooksPlugin as unknown as ESLint.Plugin;
 
 /**
- * React rules that load TODAY under TypeScript 7: eslint-plugin-react-hooks
- * only.
- *
- * The @eslint-react rule set that used to sit alongside the hooks
- * rules here is held in the pending export (src/react-pending.ts,
- * `@spudly/eslint-config/react-pending`) because @eslint-react's
- * plugin chain — eslint-plugin-react-x importing ts-api-utils, which
- * reads `ts.TypeFlags` at module init — crashes on load for any
- * consumer whose resolvable TypeScript is 7.x (issue #8). Stephen's
- * decision (2026-10-24) gives it the typescript-eslint treatment:
- * disabled until an upstream release adds TypeScript 7 compatibility,
- * then restored by composition — the pending block folds back into
- * this file and the full React rule set returns. The pending file
- * carries the full @eslint-react configuration and its migration
- * documentation, preserved verbatim.
- *
- * What remains here is ported from sections 5 and 12 of Eciperay's
- * eslint.config.ts: the two classic hooks rules as 'error' (the app
- * section's severity; the web section 8c used 'warn' for
- * exhaustive-deps — consumers can override per file set, as before),
- * plus the react-hooks 7 (React Compiler) rule set held 'off',
- * which preserves prior lint behavior exactly. The Compiler
- * diagnostics that also exist in @eslint-react were evaluated in
- * issue #4 (2026-10-24): the @eslint-react versions in
- * src/react-pending.ts are the chosen single source for them, so
- * their react-hooks duplicates below (static-components, use-memo,
- * immutability, globals, refs, set-state-in-effect, error-boundaries,
- * purity, set-state-in-render, unsupported-syntax) stay 'off' by
- * decision, not undecided — enabling both namespaces would
- * double-report the same patterns. The remaining react-hooks 7
- * additions are still 'off', awaiting individual evaluation.
- *
- * The final blocks are the local-plugin rules folded in from
- * src/jsx-no-literals.ts (issue #42), src/no-create-element.ts
- * (issue #75), src/component-declaration.ts (issue #76), and
- * src/one-component-per-module.ts (issue #77), and
- * src/component-props-tsdoc.ts (issue #95): local plugins with
- * no dependency chain, so they load under TypeScript 7 today,
- * unlike the pending @eslint-react set.
+ * React rules that load TODAY under TypeScript 7: react-hooks only,
+ * plus the local-plugin rules with no dependency chain. The
+ * @eslint-react set is held in src/react-pending.ts because its
+ * plugin chain crashes on load under TypeScript 7 (issue #8); the
+ * react-hooks Compiler duplicates of its diagnostics stay 'off' so
+ * nothing double-reports. Long form: docs/react-native-rationale.md.
  */
 const react: Linter.Config[] = [
   {

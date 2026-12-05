@@ -1,23 +1,13 @@
 #!/usr/bin/env node
 /**
- * runTests — the `npm test` entry point.
+ * runTests — the `npm test` entry point: no build step for tests;
+ * tsx runs them straight from test/*.test.ts source.
  *
- * The package is TypeScript source (Stephen's direction on PRs
- * #51/#53): tsx runs the tests straight from test/*.test.ts. The
- * published package is tsc-built (prepack emits dist/), so only
- * the tests run from source. The
- * test-file selection (top level
- * of test/, sorted) is reproduced with readdir so it is identical on
- * every platform.
- *
- * A local run passes --test-concurrency=2 (Stephen's direction,
- * 2026-11-10: the node --test default oversubscribes constrained
- * environments); when the CI environment variable is set, the flag is
- * omitted and CI keeps its default parallelism.
- *
- * tsx is invoked as its JavaScript entry point under the current
- * node (process.execPath), which sidesteps the node_modules/.bin
- * shim on every platform. Exit codes propagate.
+ * A local run passes --test-concurrency=2 because the node --test
+ * default oversubscribes constrained environments; CI keeps its
+ * default parallelism. Test selection, tsx invocation, and exit-code
+ * details: see the eslint-config package's docs/config-rationale.md,
+ * "Test-runner scripts" (the rationale is shared across packages).
  */
 import {spawnSync} from 'node:child_process';
 import {existsSync, readdirSync} from 'node:fs';

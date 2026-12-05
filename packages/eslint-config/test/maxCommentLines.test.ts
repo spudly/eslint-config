@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 
 import maxCommentLinesPlugin from '../dist/max-comment-lines-plugin.js';
 import {base} from '../dist/index.js';
+
+import {test} from './nodeTest.ts';
 
 // Behavior tests for the max-comment-lines rule (issue #84): block
 // comments are measured by their source span, and a run of
@@ -19,7 +20,7 @@ function ruleIds(code: string, entry: unknown = 'warn', filename = 'x.ts') {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'max-comment-lines': maxCommentLinesPlugin as unknown as ESLint.Plugin,
+        'max-comment-lines': maxCommentLinesPlugin,
       },
       rules: {[RULE_ID]: entry as LinterTypes.RuleEntry},
     },
