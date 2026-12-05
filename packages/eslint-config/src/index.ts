@@ -17,6 +17,7 @@
  *   jest,
  *   node,
  *   noDirectStacks,
+ *   noMarginSpacing,
  *   noPageStyling,
  *   react,
  *   reactNative,
@@ -33,6 +34,12 @@
  *   ...node.map(block => ({
  *     ...block,
  *     files: ['packages/server/**', 'packages/mcp-server/**'],
+ *   })),
+ *   // `noMarginSpacing` is the same shape: attach the component
+ *   // directories whose files must not carry margin spacing.
+ *   ...noMarginSpacing.map(block => ({
+ *     ...block,
+ *     files: ['src/widgets/**', 'src/views/**', 'src/pages/**'],
  *   })),
  *   // `noPageStyling` carries no paths either: attach the
  *   // directories whose files must not style directly.
@@ -67,6 +74,7 @@ export {default as base} from './base.js';
 export {default as jest} from './jest.js';
 export {default as node} from './node.js';
 export {default as noDirectStacks} from './no-direct-stacks.js';
+export {default as noMarginSpacing} from './no-margin-spacing.js';
 export {default as noPageStyling} from './no-page-styling.js';
 export {default as react} from './react.js';
 export {default as reactNative} from './react-native.js';

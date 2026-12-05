@@ -27,6 +27,7 @@ import {
   jest,
   node,
   noDirectStacks,
+  noMarginSpacing,
   noPageStyling,
   react,
   reactNative,
@@ -39,6 +40,7 @@ export const EXPORTS = {
   jest,
   node,
   noDirectStacks,
+  noMarginSpacing,
   noPageStyling,
   react,
   reactNative,
@@ -79,6 +81,7 @@ const PROBES = {
   // consumers attach their own page/view globs (see the README).
   // Same rules-only shape as noPageStyling below.
   noDirectStacks: ['fixture.js'],
+  noMarginSpacing: ['fixture.js'],
   noPageStyling: ['fixture.js'],
   react: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],
   reactNative: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],

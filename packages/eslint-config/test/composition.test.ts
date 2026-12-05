@@ -6,6 +6,7 @@ import {
   jest,
   node,
   noDirectStacks,
+  noMarginSpacing,
   noPageStyling,
   react,
   reactNative,
@@ -79,6 +80,7 @@ test('composition: each export registers the plugins its rules need', () => {
     jest: ['jest', 'no-source-reads-in-tests'],
     node: ['n'],
     noDirectStacks: ['no-direct-stacks'],
+    noMarginSpacing: ['no-margin-spacing'],
     noPageStyling: ['no-page-styling'],
     react: [
       'component-declaration',
@@ -97,6 +99,7 @@ test('composition: each export registers the plugins its rules need', () => {
     jest,
     node,
     noDirectStacks,
+    noMarginSpacing,
     noPageStyling,
     react,
     reactNative,
@@ -118,6 +121,7 @@ test('composition: base does not absorb the opt-in or scoped groups', () => {
     'jest',
     'n',
     'no-direct-stacks',
+    'no-margin-spacing',
     'no-page-styling',
     'react-hooks',
     'react-native',
@@ -154,6 +158,11 @@ test('composition: noDirectStacks enables no-direct-stacks at warn (issue #89)',
     effectiveSeverity(noDirectStacks, 'no-direct-stacks/no-direct-stacks'),
     'warn',
     'no-direct-stacks starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
+test('composition: noMarginSpacing enables no-margin-spacing at warn (issue #90)', () => {
+  assert.equal(
+    effectiveSeverity(noMarginSpacing, 'no-margin-spacing/no-margin-spacing'),
+    'warn',
+    'no-margin-spacing starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
   );
 });
 

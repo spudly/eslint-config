@@ -80,6 +80,7 @@ const EXPORTS = [
   'jest',
   'node',
   'noDirectStacks',
+  'noMarginSpacing',
   'noPageStyling',
   'react',
   'reactNative',
