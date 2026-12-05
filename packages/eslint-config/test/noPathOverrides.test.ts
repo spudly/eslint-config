@@ -3,8 +3,12 @@ import {test} from 'node:test';
 
 import {
   base,
+  coverageIgnore,
   jest,
   node,
+  noDirectStacks,
+  noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -45,8 +49,12 @@ function layoutSegments(pattern: string) {
 // TypeScript 7 (issue #8), and folds back into `react` at restore.
 const allExports = {
   base,
+  coverageIgnore,
   jest,
   node,
+  noDirectStacks,
+  noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -76,7 +84,11 @@ test('the export surface is exactly the small list Stephen approved', async () =
   const index = await import('../dist/index.js');
   assert.deepEqual(Object.keys(index).sort(), [
     'base',
+    'coverageIgnore',
     'jest',
+    'noClassnameOutsideComponents',
+    'noDirectStacks',
+    'noMarginSpacing',
     'noPageStyling',
     'node',
     'react',

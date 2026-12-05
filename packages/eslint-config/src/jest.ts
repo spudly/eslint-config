@@ -59,6 +59,7 @@ const jest: Linter.Config[] = [
       // relax line-length limits for test files (tests are naturally verbose)
       'max-lines': 'off',
       'max-lines-per-function': 'off',
+      'max-lines-per-function/max-lines-per-function': 'off',
       'no-restricted-syntax': 'off', // mock classes and test doubles are acceptable
       'unicorn/consistent-function-scoping': 'off', // test helpers nested in describe are fine
       'no-empty-function': 'off', // jest mock implementations may intentionally be empty

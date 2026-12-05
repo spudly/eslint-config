@@ -3,8 +3,12 @@ import {test} from 'node:test';
 
 import {
   base,
+  coverageIgnore,
   jest,
   node,
+  noDirectStacks,
+  noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -73,13 +77,19 @@ test('composition: each export registers the plugins its rules need', () => {
       'eslint-comments',
       'import-x',
       'max-comment-lines',
+      'max-ternary-depth',
       'unicorn',
     ],
+    coverageIgnore: ['coverage-ignore'],
     jest: ['jest', 'no-source-reads-in-tests'],
     node: ['n'],
+    noDirectStacks: ['no-direct-stacks'],
+    noMarginSpacing: ['no-margin-spacing'],
+    noClassnameOutsideComponents: ['no-classname-outside-components'],
     noPageStyling: ['no-page-styling'],
     react: [
       'component-declaration',
+      'component-props-tsdoc',
       'jsx-no-literals',
       'no-create-element',
       'one-component-per-module',
@@ -92,8 +102,12 @@ test('composition: each export registers the plugins its rules need', () => {
   };
   const byName = {
     base,
+    coverageIgnore,
     jest,
     node,
+    noDirectStacks,
+    noMarginSpacing,
+    noClassnameOutsideComponents,
     noPageStyling,
     react,
     reactNative,
@@ -114,6 +128,9 @@ test('composition: base does not absorb the opt-in or scoped groups', () => {
   for (const plugin of [
     'jest',
     'n',
+    'no-direct-stacks',
+    'no-margin-spacing',
+    'no-classname-outside-components',
     'no-page-styling',
     'react-hooks',
     'react-native',
@@ -145,6 +162,33 @@ test('composition: base enables core new-cap at warn (issue #82)', () => {
   );
 });
 
+test('composition: noDirectStacks enables no-direct-stacks at warn (issue #89)', () => {
+  assert.equal(
+    effectiveSeverity(noDirectStacks, 'no-direct-stacks/no-direct-stacks'),
+    'warn',
+    'no-direct-stacks starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
+  );
+});
+
+test('composition: noMarginSpacing enables no-margin-spacing at warn (issue #90)', () => {
+  assert.equal(
+    effectiveSeverity(noMarginSpacing, 'no-margin-spacing/no-margin-spacing'),
+    'warn',
+    'no-margin-spacing starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
+  );
+});
+
+test('composition: noClassnameOutsideComponents enables its rule at warn (issue #93)', () => {
+  assert.equal(
+    effectiveSeverity(
+      noClassnameOutsideComponents,
+      'no-classname-outside-components/no-classname-outside-components',
+    ),
+    'warn',
+    'no-classname-outside-components starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
+  );
+});
+
 test('composition: base enables max-comment-lines at warn (issue #84)', () => {
   assert.equal(
     effectiveSeverity(base, 'max-comment-lines/max-comment-lines'),
@@ -158,6 +202,14 @@ test('composition: base enables core no-void at warn (issue #86)', () => {
     effectiveSeverity(base, 'no-void'),
     'warn',
     'no-void starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
+  );
+});
+
+test('composition: base enables max-ternary-depth at warn (issue #100)', () => {
+  assert.equal(
+    effectiveSeverity(base, 'max-ternary-depth/max-ternary-depth'),
+    'warn',
+    'max-ternary-depth starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
   );
 });
 

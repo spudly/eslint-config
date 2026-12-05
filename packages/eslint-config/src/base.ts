@@ -6,6 +6,8 @@ import type {Linter} from 'eslint';
 import coverageIgnore from './coverage-ignore.js';
 import importX from './import-x.js';
 import maxCommentLines from './max-comment-lines.js';
+import maxLinesPerFunction from './max-lines-per-function.js';
+import maxTernaryDepth from './max-ternary-depth.js';
 import testColocation from './test-colocation.js';
 import unicorn from './unicorn.js';
 
@@ -55,12 +57,11 @@ const baseCore: Linter.Config[] = [
         'error',
         {max: 150, skipBlankLines: true, skipComments: true},
       ],
-      // warn since 2026-10-24; promoted to 'error' 2026-12-01
-      // (issue #27 severity policy, monthly promotion run)
-      'max-lines-per-function': [
-        'error',
-        {max: 30, skipBlankLines: true, skipComments: true},
-      ],
+      // Superseded by the custom max-lines-per-function/
+      // max-lines-per-function rule (issue #97), which keeps this
+      // limit and counting for non-component functions and exempts
+      // React components; the core rule has no such exemption.
+      'max-lines-per-function': 'off',
       'no-console': 'error',
       'no-restricted-syntax': [
         'error',
@@ -334,6 +335,7 @@ const baseCore: Linter.Config[] = [
     rules: {
       'max-lines': 'off',
       'max-lines-per-function': 'off',
+      'max-lines-per-function/max-lines-per-function': 'off',
     },
   },
 ];
@@ -380,7 +382,8 @@ const eslintComments: Linter.Config[] = [
  * The shared base, composed in the order Stephen's export surface
  * promises: core, import-x, unicorn, CommonJS overrides (after
  * import-x/unicorn), eslint-comments, coverage-ignore,
- * max-comment-lines, and Prettier last.
+ * max-comment-lines, max-lines-per-function, max-ternary-depth, and
+ * Prettier last.
  */
 const base: Linter.Config[] = [
   ...baseCore,
@@ -391,6 +394,8 @@ const base: Linter.Config[] = [
   ...coverageIgnore,
   ...testColocation,
   ...maxCommentLines,
+  ...maxLinesPerFunction,
+  ...maxTernaryDepth,
   // --- 13. Prettier -- last, disables formatting conflicts ---
   prettier,
 ];

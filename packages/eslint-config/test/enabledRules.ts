@@ -24,8 +24,12 @@ import {ESLint} from 'eslint';
 
 import {
   base,
+  coverageIgnore,
   jest,
   node,
+  noDirectStacks,
+  noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -35,8 +39,12 @@ import reactPending from '../dist/react-pending.js';
 
 export const EXPORTS = {
   base,
+  coverageIgnore,
   jest,
   node,
+  noDirectStacks,
+  noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -53,6 +61,7 @@ const PROBES = {
     'fixture.cjs',
     'fixture.mjs',
   ],
+  coverageIgnore: ['fixture.ts', 'fixture.js'],
   jest: [
     'fixture.test.ts',
     'fixture.test.js',
@@ -75,6 +84,10 @@ const PROBES = {
   // Rules-only export like `node`: as shipped it carries no `files:`
   // globs, so only ESLint's default-matched extensions enumerate it;
   // consumers attach their own page/view globs (see the README).
+  // Same rules-only shape as noPageStyling below.
+  noDirectStacks: ['fixture.js'],
+  noMarginSpacing: ['fixture.js'],
+  noClassnameOutsideComponents: ['fixture.js'],
   noPageStyling: ['fixture.js'],
   react: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],
   reactNative: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],

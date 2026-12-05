@@ -4,7 +4,8 @@ import {test} from 'node:test';
 import {Linter} from 'eslint';
 
 import coverageIgnorePlugin from '../dist/coverage-ignore-plugin.js';
-import {base} from '../dist/index.js';
+import coverageIgnoreSubpath from '../dist/coverage-ignore.js';
+import {base, coverageIgnore} from '../dist/index.js';
 
 // Ported from Eciperay's eslint-rules/coverage-ignore-require-description
 // .test.ts, adapted to this package's node:test harness: the rule is
@@ -64,7 +65,8 @@ test('coverage-ignore (ported): skips comments without a source location', () =>
 });
 
 // Linter-API tests through `base`, which the coverage-ignore section
-// folded into (Stephen, 2026-10-24 — no longer a standalone export).
+// folded into (Stephen, 2026-10-24; also a standalone export since
+// issue #92 — see the standalone tests below).
 const linter = new Linter();
 
 function ruleIds(code: string, filename = 'x.js') {
@@ -91,4 +93,36 @@ test('coverageIgnore (in base): ignore comments with a `-- reason` pass', () => 
     '/* istanbul ignore next -- branch is defensive */\nconst x = 1;\nexport default x;\n',
   );
   assert.ok(!ids.includes('coverage-ignore/require-description'));
+});
+
+// Standalone-export tests (issue #92): Eciperay consumes this rule as
+// its own section 10 block, not through `base`, so the rule must be
+// consumable on its own — root named export and subpath default
+// export are the same config.
+test('coverageIgnore (standalone): root and subpath exports are the same config', () => {
+  assert.equal(coverageIgnore, coverageIgnoreSubpath);
+});
+
+test('coverageIgnore (standalone): fires without base composed', () => {
+  const ids = linter
+    .verify(
+      '/* istanbul ignore next */\nconst x = 1;\nexport default x;\n',
+      [...coverageIgnore],
+      {filename: 'x.js'},
+    )
+    .map(m => m.ruleId);
+  assert.ok(ids.includes('coverage-ignore/require-description'));
+});
+
+test('coverageIgnore (standalone): is set at error, matching Eciperay section 10', () => {
+  assert.deepEqual(
+    coverageIgnore.map(
+      block => block.rules?.['coverage-ignore/require-description'],
+    ),
+    ['error'],
+  );
+});
+
+test('coverageIgnore (standalone): carries no files glob', () => {
+  assert.ok(coverageIgnore.every(block => !('files' in block)));
 });

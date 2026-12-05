@@ -1,8 +1,10 @@
 import type {ESLint} from 'eslint';
 
 import {
+  addExportedSpecifiers,
   annotationPath,
   hasTypeParameters,
+  isExportedDeclaration,
   isFcAnnotation,
   isPascalCase,
   returnsJsx,
@@ -108,20 +110,7 @@ const componentDeclarationPlugin: ESLint.Plugin = {
         const exportedNames = new Set<string>();
 
         function isExported(node: AstNode, name: string): boolean {
-          // A function declaration's parent is the export node
-          // itself; a variable declarator's parent is its
-          // VariableDeclaration, whose parent is the export node.
-          const parent = node.parent as AstNode;
-          const grandparent = parent?.parent as AstNode | undefined;
-          if (
-            parent?.type === 'ExportNamedDeclaration' ||
-            parent?.type === 'ExportDefaultDeclaration' ||
-            grandparent?.type === 'ExportNamedDeclaration' ||
-            grandparent?.type === 'ExportDefaultDeclaration'
-          ) {
-            return true;
-          }
-          return exportedNames.has(name);
+          return isExportedDeclaration(node, name, exportedNames);
         }
 
         function checkFunctionDeclaration(node: AstNode) {
@@ -184,12 +173,7 @@ const componentDeclarationPlugin: ESLint.Plugin = {
         return {
           Program(node: AstNode) {
             for (const statement of node.body as AstNode[]) {
-              if (statement.type !== 'ExportNamedDeclaration') continue;
-              for (const specifier of (statement.specifiers ??
-                []) as AstNode[]) {
-                const local = specifier.local?.name as string | undefined;
-                if (local) exportedNames.add(local);
-              }
+              addExportedSpecifiers(statement, exportedNames);
             }
           },
           FunctionDeclaration: checkFunctionDeclaration,
