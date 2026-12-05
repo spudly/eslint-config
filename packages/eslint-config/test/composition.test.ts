@@ -131,6 +131,14 @@ test('composition: pending split — react ships hooks only, @eslint-react stays
   );
 });
 
+test('composition: base enables core new-cap at warn (issue #82)', () => {
+  assert.equal(
+    effectiveSeverity(base, 'new-cap'),
+    'warn',
+    'new-cap starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
+  );
+});
+
 test('composition: typescript is a real typescript-eslint section (issue #67)', () => {
   assert.ok(typescript.length > 0);
   const [block] = typescript;

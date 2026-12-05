@@ -28,7 +28,8 @@ import {GuestLead, RecipeRailSection, SignedInLead} from './sections';
 export const el = React.createElement('div', null);
 
 export const rail = RecipeRailSection(props);
-export const lead = variant === 'guest' ? GuestLead(props) : SignedInLead(props);
+export const lead =
+  variant === 'guest' ? GuestLead(props) : SignedInLead(props);
 
 const LocalBadge = () => <span>Local</span>;
 export const localEl = LocalBadge(props);
