@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 
 import {Linter} from 'eslint';
-import type {ESLint} from 'eslint';
 
 import spudlyPlugin from '../dist/spudly-plugin.js';
 import {react} from '../dist/index.js';
