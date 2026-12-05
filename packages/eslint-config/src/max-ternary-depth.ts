@@ -11,7 +11,7 @@ import maxTernaryDepthPlugin from './max-ternary-depth-plugin.js';
  * precedent) — not a standalone export. Severity: 'warn' (issue
  * #27 policy; promotes to 'error' on/after 2027-01-04).
  */
-export const maxTernaryDepth: Linter.Config[] = [
+const maxTernaryDepth: Linter.Config[] = [
   {
     plugins: {'max-ternary-depth': maxTernaryDepthPlugin},
     rules: {'max-ternary-depth/max-ternary-depth': ['warn', {max: 2}]},
