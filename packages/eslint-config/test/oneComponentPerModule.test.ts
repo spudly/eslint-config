@@ -259,7 +259,7 @@ test('one-component-per-module: shipped react export registers the rule at warn 
   const [block] = blocks;
   assert.ok(block);
   assert.equal(block.rules?.['spudly/one-component-per-module'], 'warn');
-  assert.ok(block.plugins?.['spudly']);
+  assert.ok(block.plugins?.spudly);
   const messages = linter.verify(
     [
       `export const GuestLead = () => <section />;`,

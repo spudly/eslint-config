@@ -103,7 +103,7 @@ test('max-comment-lines: shipped base export registers the rule at warn and it f
   );
   assert.ok(block, 'base must carry the max-comment-lines rule');
   assert.deepEqual(block.rules?.[RULE_ID], ['warn', {max: 10}]);
-  assert.ok(block.plugins?.['spudly']);
+  assert.ok(block.plugins?.spudly);
   const ids = linter
     .verify(blockComment(11), [...base], {filename: 'x.ts'})
     .map(message => message.ruleId);

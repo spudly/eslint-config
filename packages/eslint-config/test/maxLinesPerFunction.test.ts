@@ -182,7 +182,7 @@ test('max-lines-per-function: a nested long helper inside a component is still f
 
 test('max-lines-per-function: shipped base registers the custom rule at error and not the core rule', () => {
   const block = base.find(
-    candidate => candidate.plugins?.['spudly'] && candidate.rules?.[CUSTOM_ID],
+    candidate => candidate.plugins?.spudly && candidate.rules?.[CUSTOM_ID],
   );
   assert.ok(block, 'base must carry the custom max-lines-per-function rule');
   assert.deepEqual(block.rules?.[CUSTOM_ID], ['error', OPTIONS]);

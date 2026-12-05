@@ -32,7 +32,7 @@ function withOptions(options: Record<string, unknown>): Linter.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        spudly: spudlyPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin,
       },
       rules: {'spudly/no-literals': ['error', options]},
     },

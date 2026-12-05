@@ -137,7 +137,7 @@ test('no-source-reads-in-tests: shipped jest export registers the rule at warn f
   const [block] = blocks;
   assert.ok(block);
   assert.equal(block.rules?.['spudly/no-source-reads-in-tests'], 'warn');
-  assert.ok(block.plugins?.['spudly']);
+  assert.ok(block.plugins?.spudly);
   assert.ok((block.files ?? []).some(glob => glob.includes('*.test.')));
   // And it fires through the shipped jest export on a test file.
   const messages = linter.verify(

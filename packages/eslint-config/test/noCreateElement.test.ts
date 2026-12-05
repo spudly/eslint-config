@@ -445,7 +445,7 @@ test('no-create-element: shipped react export registers the rule at warn and it 
   const [block] = blocks;
   assert.ok(block);
   assert.equal(block.rules?.['spudly/no-create-element'], 'warn');
-  assert.ok(block.plugins?.['spudly']);
+  assert.ok(block.plugins?.spudly);
   const messages = linter.verify(
     `import React from 'react';\nexport const el = React.createElement('div', null);`,
     [

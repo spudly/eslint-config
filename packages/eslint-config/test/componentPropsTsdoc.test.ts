@@ -220,7 +220,7 @@ test('component-props-tsdoc: shipped react export registers the rule at warn and
   const [block] = blocks;
   assert.ok(block);
   assert.equal(block.rules?.[RULE_ID], 'warn');
-  assert.ok(block.plugins?.['spudly']);
+  assert.ok(block.plugins?.spudly);
   const messages = linter.verify(
     [
       `type BadgeProps = {label: string};`,
