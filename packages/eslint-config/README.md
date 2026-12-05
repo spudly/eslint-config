@@ -38,6 +38,7 @@ import {
   jest,
   node,
   noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -61,6 +62,13 @@ export default [
   ...noMarginSpacing.map(block => ({
     ...block,
     files: ['src/widgets/**/*.tsx', 'src/views/**/*.tsx', 'src/pages/**/*.tsx'],
+  })),
+  // `noClassnameOutsideComponents` is rules-only too: attach the
+  // non-component directories whose files must not set `className`.
+  ...noClassnameOutsideComponents.map(block => ({
+    ...block,
+    files: ['packages/app/src/**/*.tsx', 'packages/web/src/**/*.tsx'],
+    ignores: ['**/src/components/**', '**/*.test.tsx'],
   })),
   // `noPageStyling` is rules-only too: attach the directories whose
   // files must not style directly (pages/views, or app source).
@@ -113,6 +121,7 @@ below).
 | `tailwind`                 | `@spudly/eslint-config/tailwind`          | eslint-plugin-better-tailwindcss (pinned 4.5.0, the version the source config was tuned against)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Sections 8, 8a                                            |
 | `typescript`               | `@spudly/eslint-config/typescript`        | The real typescript-eslint section: parser (`projectService`) + every `@typescript-eslint/*` rule explicitly configured, restored under the side-by-side TS6/TS7 shape (issue #67, see below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Section 2                                                 |
 | `typescriptPendingIgnores` | `@spudly/eslint-config/typescript`        | Global ignores for `*.ts`/`*.tsx`/`*.mts`/`*.cts` — **legacy/interim**, kept only for consumers not yet on the side-by-side shape (see below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Top-of-file ignores block                                 |
+| `noClassnameOutsideComponents` | `@spudly/eslint-config/no-classname-outside-components` | The ported `no-classname-outside-components/no-classname-outside-components` rule at `warn` (no `className` outside reusable components in scoped files, issue #93). **Rules only — no `files:` globs**; the consuming repo attaches its own non-component paths and states its component/test carve-outs as its own `ignores:` (see Usage and Custom rules)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Section 10a                                               |
 
 ### Which repos use which subsets (planned adoption)
 
@@ -402,16 +411,26 @@ Hand-written rules live in this package:
   `package.json`), declaration files (`.d.ts`), and built `dist/`
   output are not flagged.
 
-The other rule — Eciperay's section 10a
-`no-classname-outside-components` — was ported here briefly and then
-**removed at Stephen's direction (2026-10-24)**. Its intent is that
-page components must not apply styling directly (they should be
-composed of subcomponents that own the styling), and since all page
-components now live in `@spudly/ui`, the rule belongs in the design
-system, re-implemented there against `className`, the `style` prop,
-and Tamagui styling props. Tracked in
-[spudly/design-system#119](https://github.com/spudly/design-system/issues/119).
-Eciperay keeps its local section 10a copy until that rule exists.
+- **`no-classname-outside-components/no-classname-outside-components`**
+  (standalone `noClassnameOutsideComponents` export, source
+  `src/no-classname-outside-components-plugin.ts`, at `warn`) —
+  scoped files must not set `className`: styling belongs inside
+  reusable components, and code outside them composes those
+  components instead of applying classes directly (promoted here
+  by issue #93 from Eciperay's local
+  `eslint-rules/no-classname-outside-components.ts`, section 10a
+  of its eslint.config.ts). The local rule gated itself on the
+  filename (app/web source only, `src/components` and test files
+  exempt); that gating bakes in Eciperay's layout, so in the
+  shared shape it moves to the consumer's config — Eciperay keeps
+  its section 10a block shape, attaching its app/web TSX globs as
+  `files:` and its components/test carve-outs as `ignores:`, and
+  overrides the severity to `error` there, so its observable
+  behavior is unchanged. (An earlier port of this rule was removed
+  on 2026-10-24 in favor of a design-system home under
+  design-system #119; issue #93 reverses that placement and makes
+  this package the rule's home.) Per the severity policy the rule
+  starts at `warn` and promotes to `error` on/after 2027-01-05.
 
 ## TypeScript: the restored section and the side-by-side setup
 
@@ -723,6 +742,7 @@ by the monthly promotion run. The rules still at `'warn'`:
 | `no-void`                                           | `base`            | 2026-12-05 | 2027-01-04       |
 | `@typescript-eslint/no-floating-promises`           | `typescript`      | 2026-12-05 | 2027-01-04       |
 | `max-ternary-depth/max-ternary-depth`               | `base`            | 2026-12-05 | 2027-01-04       |
+| `no-classname-outside-components/no-classname-outside-components` | `noClassnameOutsideComponents` | 2026-12-05 | 2027-01-05       |
 
 The `reactPending` export and `typescriptPendingIgnores` were
 checked as part of this audit: neither ships any rule at `'warn'`

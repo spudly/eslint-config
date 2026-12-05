@@ -7,6 +7,7 @@ import {
   node,
   noDirectStacks,
   noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -82,6 +83,7 @@ test('composition: each export registers the plugins its rules need', () => {
     node: ['n'],
     noDirectStacks: ['no-direct-stacks'],
     noMarginSpacing: ['no-margin-spacing'],
+    noClassnameOutsideComponents: ['no-classname-outside-components'],
     noPageStyling: ['no-page-styling'],
     react: [
       'component-declaration',
@@ -101,6 +103,7 @@ test('composition: each export registers the plugins its rules need', () => {
     node,
     noDirectStacks,
     noMarginSpacing,
+    noClassnameOutsideComponents,
     noPageStyling,
     react,
     reactNative,
@@ -123,6 +126,7 @@ test('composition: base does not absorb the opt-in or scoped groups', () => {
     'n',
     'no-direct-stacks',
     'no-margin-spacing',
+    'no-classname-outside-components',
     'no-page-styling',
     'react-hooks',
     'react-native',
@@ -167,6 +171,14 @@ test('composition: noMarginSpacing enables no-margin-spacing at warn (issue #90)
     effectiveSeverity(noMarginSpacing, 'no-margin-spacing/no-margin-spacing'),
     'warn',
     'no-margin-spacing starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
+test('composition: noClassnameOutsideComponents enables its rule at warn (issue #93)', () => {
+  assert.equal(
+    effectiveSeverity(
+      noClassnameOutsideComponents,
+      'no-classname-outside-components/no-classname-outside-components',
+    ),
+    'warn',
+    'no-classname-outside-components starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
   );
 });
 

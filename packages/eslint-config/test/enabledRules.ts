@@ -28,6 +28,7 @@ import {
   node,
   noDirectStacks,
   noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -41,6 +42,7 @@ export const EXPORTS = {
   node,
   noDirectStacks,
   noMarginSpacing,
+  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -82,6 +84,7 @@ const PROBES = {
   // Same rules-only shape as noPageStyling below.
   noDirectStacks: ['fixture.js'],
   noMarginSpacing: ['fixture.js'],
+  noClassnameOutsideComponents: ['fixture.js'],
   noPageStyling: ['fixture.js'],
   react: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],
   reactNative: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],

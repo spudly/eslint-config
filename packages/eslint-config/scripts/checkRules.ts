@@ -81,6 +81,7 @@ const EXPORTS = [
   'node',
   'noDirectStacks',
   'noMarginSpacing',
+  'noClassnameOutsideComponents',
   'noPageStyling',
   'react',
   'reactNative',
