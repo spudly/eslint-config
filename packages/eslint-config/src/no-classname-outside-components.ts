@@ -43,12 +43,10 @@ import noClassnameOutsideComponentsPlugin from './no-classname-outside-component
 export const noClassnameOutsideComponents: Linter.Config[] = [
   {
     plugins: {
-      'no-classname-outside-components':
-        noClassnameOutsideComponentsPlugin,
+      'no-classname-outside-components': noClassnameOutsideComponentsPlugin,
     },
     rules: {
-      'no-classname-outside-components/no-classname-outside-components':
-        'warn',
+      'no-classname-outside-components/no-classname-outside-components': 'warn',
     },
   },
 ];

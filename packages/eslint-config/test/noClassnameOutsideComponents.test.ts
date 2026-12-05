@@ -36,16 +36,18 @@ function messageIds(
   config: LinterTypes.Config[],
   filename = 'packages/web/src/pages/HomePage.tsx',
 ) {
-  return linter
-    .verify(code, [jsxLang, ...config], {filename})
-    // A file the consumer scope excludes (an `ignores:` carve-out
-    // or a path outside `files:`) matches no config block, so the
-    // Linter returns a synthetic ruleId-null "No matching
-    // configuration found" notice instead of linting it. Under
-    // the CLI such a file is simply not linted — zero reports —
-    // so drop ruleId-null notices and keep only rule reports.
-    .filter(m => m.ruleId != null)
-    .map(m => m.messageId);
+  return (
+    linter
+      .verify(code, [jsxLang, ...config], {filename})
+      // A file the consumer scope excludes (an `ignores:` carve-out
+      // or a path outside `files:`) matches no config block, so the
+      // Linter returns a synthetic ruleId-null "No matching
+      // configuration found" notice instead of linting it. Under
+      // the CLI such a file is simply not linted — zero reports —
+      // so drop ruleId-null notices and keep only rule reports.
+      .filter(m => m.ruleId != null)
+      .map(m => m.messageId)
+  );
 }
 
 function withSeverity(severity: 'error' | 'warn'): LinterTypes.Config[] {
@@ -86,10 +88,7 @@ test('no-classname-outside-components: className is banned on any element', () =
 
 test('no-classname-outside-components: every className in a tree is reported', () => {
   assert.deepEqual(
-    messageIds(
-      `<div className="a"><span className="b" /></div>`,
-      atError,
-    ),
+    messageIds(`<div className="a"><span className="b" /></div>`, atError),
     ['forbidden', 'forbidden'],
   );
 });
@@ -98,10 +97,7 @@ test('no-classname-outside-components: other attributes are untouched', () => {
   assert.deepEqual(messageIds(`<div style={{color: "red"}} />`, atError), []);
   assert.deepEqual(messageIds(`<div id="main" title="Home" />`, atError), []);
   assert.deepEqual(messageIds(`<div />`, atError), []);
-  assert.deepEqual(
-    messageIds(`<PageTitle title="Home" />`, atError),
-    [],
-  );
+  assert.deepEqual(messageIds(`<PageTitle title="Home" />`, atError), []);
 });
 
 // Eciperay's section 10a block shape, sourcing the rule from the
@@ -120,10 +116,9 @@ const eciperayConsumed: LinterTypes.Config[] = [
 ];
 
 test('no-classname-outside-components: forbids className in pages and screens (Eciperay cases)', () => {
-  assert.deepEqual(
-    messageIds(`<div className="x" />`, eciperayConsumed),
-    ['forbidden'],
-  );
+  assert.deepEqual(messageIds(`<div className="x" />`, eciperayConsumed), [
+    'forbidden',
+  ]);
   assert.deepEqual(
     messageIds(
       `<View className="x" />`,
@@ -181,8 +176,7 @@ test('no-classname-outside-components: shipped severity is warn, with no baked-i
   assert.ok(block);
   assert.ok(!('files' in block), 'the fragment must not bake in file globs');
   assert.deepEqual(block.rules, {
-    'no-classname-outside-components/no-classname-outside-components':
-      'warn',
+    'no-classname-outside-components/no-classname-outside-components': 'warn',
   });
   // Linting through the shipped fragment requires a consumer's
   // `files:` glob before ESLint matches .tsx files (the `node`
