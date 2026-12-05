@@ -101,3 +101,39 @@ export function isFcAnnotation(annotation: AstNode): boolean {
 export function hasTypeParameters(fn: AstNode): boolean {
   return Boolean(fn.typeParameters ?? fn.typeParams);
 }
+
+/**
+ * Whether a declaration is exported — directly, as the parent (or
+ * grandparent, for a declarator inside its declaration) export
+ * node, or through a specifier list collected by
+ * `addExportedSpecifiers`.
+ */
+export function isExportedDeclaration(
+  node: AstNode,
+  name: string,
+  exportedNames: ReadonlySet<string>,
+): boolean {
+  const parent = node.parent as AstNode;
+  const grandparent = parent?.parent as AstNode | undefined;
+  if (
+    parent?.type === 'ExportNamedDeclaration' ||
+    parent?.type === 'ExportDefaultDeclaration' ||
+    grandparent?.type === 'ExportNamedDeclaration' ||
+    grandparent?.type === 'ExportDefaultDeclaration'
+  ) {
+    return true;
+  }
+  return exportedNames.has(name);
+}
+
+/** Collect the local names a statement exports through a specifier list. */
+export function addExportedSpecifiers(
+  statement: AstNode,
+  exportedNames: Set<string>,
+): void {
+  if (statement.type !== 'ExportNamedDeclaration') return;
+  for (const specifier of (statement.specifiers ?? []) as AstNode[]) {
+    const local = specifier.local?.name as string | undefined;
+    if (local) exportedNames.add(local);
+  }
+}

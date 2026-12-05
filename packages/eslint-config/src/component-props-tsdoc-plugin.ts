@@ -1,6 +1,8 @@
 import type {ESLint} from 'eslint';
 
 import {
+  addExportedSpecifiers,
+  isExportedDeclaration,
   isFcAnnotation,
   isPascalCase,
   returnsJsx,
@@ -110,17 +112,7 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
         const reported = new Set<number>();
 
         function isExported(node: AstNode, name: string): boolean {
-          const parent = node.parent as AstNode;
-          const grandparent = parent?.parent as AstNode | undefined;
-          if (
-            parent?.type === 'ExportNamedDeclaration' ||
-            parent?.type === 'ExportDefaultDeclaration' ||
-            grandparent?.type === 'ExportNamedDeclaration' ||
-            grandparent?.type === 'ExportDefaultDeclaration'
-          ) {
-            return true;
-          }
-          return exportedNames.has(name);
+          return isExportedDeclaration(node, name, exportedNames);
         }
 
         function hasTsdoc(member: AstNode): boolean {
@@ -260,12 +252,7 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
                   node: decl,
                 });
               }
-              if (statement.type !== 'ExportNamedDeclaration') continue;
-              for (const specifier of (statement.specifiers ??
-                []) as AstNode[]) {
-                const local = specifier.local?.name as string | undefined;
-                if (local) exportedNames.add(local);
-              }
+              addExportedSpecifiers(statement, exportedNames);
             }
           },
           FunctionDeclaration: checkFunctionDeclaration,

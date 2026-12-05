@@ -40,4 +40,3 @@ export const componentPropsTsdoc: Linter.Config[] = [
   },
 ];
 
-export default componentPropsTsdoc;
