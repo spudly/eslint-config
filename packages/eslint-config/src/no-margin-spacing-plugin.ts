@@ -1,5 +1,14 @@
 import type {ESLint} from 'eslint';
 
+import type {AstNode} from './ast-node.js';
+import {
+  boolProp,
+  nameProp,
+  nodeChild,
+  nodeChildren,
+  stringProp,
+} from './ast-node.js';
+
 /**
  * The `no-margin-spacing` plugin — a TypeScript port of the
  * design-system's local `design-system/no-margin-spacing` rule
@@ -60,10 +69,9 @@ import type {ESLint} from 'eslint';
  * silent exemption.
  */
 
-// AST nodes are handled structurally in the ported code, so this
-// alias is intentionally `any` (same as the other local ports).
-type AstNode = any;
-
+// AST nodes are handled structurally through the typed helpers
+// in ast-node.ts: a node is a `type` string plus unknown fields,
+// and those helpers are the narrowing point for every field read.
 type RuleContext = {
   report: (descriptor: {
     node: AstNode;
@@ -72,27 +80,13 @@ type RuleContext = {
   }) => void;
 };
 
-export const marginProps: ReadonlySet<string> = new Set([
-  'margin',
-  'marginBlock',
-  'marginBlockEnd',
-  'marginBlockStart',
-  'marginBottom',
-  'marginEnd',
-  'marginHorizontal',
-  'marginInline',
-  'marginInlineEnd',
-  'marginInlineStart',
-  'marginLeft',
-  'marginRight',
-  'marginStart',
-  'marginTop',
-  'marginVertical',
-]);
-
-function isMarginKey(key: unknown): boolean {
-  return typeof key === 'string' && marginProps.has(key);
-}
+const marginPropNames =
+  'margin marginBlock marginBlockEnd marginBlockStart marginBottom ' +
+  'marginEnd marginHorizontal marginInline marginInlineEnd marginInlineStart ' +
+  'marginLeft marginRight marginStart marginTop marginVertical';
+export const marginProps: ReadonlySet<string> = new Set(
+  marginPropNames.split(' '),
+);
 
 /**
  * The statically known name of an object property, or undefined
@@ -102,12 +96,12 @@ function isMarginKey(key: unknown): boolean {
  * identifier's spelling is a variable name, not the key.
  */
 function staticPropertyKey(property: AstNode): string | undefined {
-  if (property.computed) {
-    return property.key.type === 'Literal'
-      ? (property.key.value as string)
-      : undefined;
+  const key = nodeChild(property, 'key');
+  if (!key) return undefined;
+  if (boolProp(property, 'computed')) {
+    return key.type === 'Literal' ? stringProp(key, 'value') : undefined;
   }
-  return (property.key.name ?? property.key.value) as string | undefined;
+  return nameProp(key) ?? stringProp(key, 'value');
 }
 
 function isStyleBearingAttribute(name: string): boolean {
@@ -120,13 +114,13 @@ function isStyleBearingAttribute(name: string): boolean {
 }
 
 function checkObjectKeys(context: RuleContext, node: AstNode): void {
-  for (const property of node.properties as AstNode[]) {
+  for (const property of nodeChildren(node, 'properties')) {
     if (property.type === 'SpreadElement') {
       // A spread inside the object whose argument is visibly an
       // object (or a conditional/logical over objects) carries
       // keys the same way the object's own keys do — look inside
       // it. Opaque spreads (identifiers, calls) stay out of sight.
-      checkStyleObject(context, property.argument);
+      checkStyleObject(context, nodeChild(property, 'argument'));
       continue;
     }
     if (property.type !== 'Property') continue;
@@ -138,7 +132,7 @@ function checkObjectKeys(context: RuleContext, node: AstNode): void {
       // checks must not run on a non-string.
       continue;
     }
-    if (isMarginKey(key)) {
+    if (marginProps.has(key)) {
       context.report({
         node: property,
         messageId: 'marginKey',
@@ -148,56 +142,60 @@ function checkObjectKeys(context: RuleContext, node: AstNode): void {
       // A style-bearing property nested in the object (e.g. the
       // `style` key of a JSX spread's props object) carries a
       // style object of its own — inspect its visible keys.
-      checkStyleObject(context, property.value);
+      checkStyleObject(context, nodeChild(property, 'value'));
     }
   }
 }
 
+// Style arrays (`style={[base, { marginTop: 8 }]}`) are a
+// supported React Native form — inspect each visible element
+// the same way as a standalone style object.
 function checkStyleArray(context: RuleContext, node: AstNode): void {
-  // Style arrays (`style={[base, { marginTop: 8 }]}`) are a
-  // supported React Native form — inspect each visible element
-  // the same way as a standalone style object.
-  for (const element of node.elements as AstNode[]) {
-    if (element) checkStyleObject(context, element);
+  for (const element of nodeChildren(node, 'elements')) {
+    checkStyleObject(context, element);
   }
 }
 
-function checkStyleObject(context: RuleContext, node: AstNode): void {
+function checkLogicalStyleObject(context: RuleContext, node: AstNode): void {
+  if (stringProp(node, 'operator') !== '&&') {
+    checkStyleObject(context, nodeChild(node, 'left'));
+  }
+  checkStyleObject(context, nodeChild(node, 'right'));
+}
+
+// For LogicalExpression, `a || b` / `a ?? b` can return the
+// left object, so it is inspected too; `a && b` returns `a`
+// only when falsy, and an object literal never is, so a
+// left-hand object is never applied there. Style arrays
+// (`style={[base, { marginTop: 8 }]}`) are inspected element
+// by element. Identifiers, calls, and unseen spreads stay
+// silent: their keys are out of sight (the documented sight
+// limit, mirroring the no-page-styling rule).
+function checkStyleObject(
+  context: RuleContext,
+  node: AstNode | undefined,
+): void {
+  if (!node) return;
   switch (node.type) {
     case 'ObjectExpression': {
       checkObjectKeys(context, node);
       break;
     }
     case 'ConditionalExpression': {
-      checkStyleObject(context, node.consequent);
-      checkStyleObject(context, node.alternate);
+      checkStyleObject(context, nodeChild(node, 'consequent'));
+      checkStyleObject(context, nodeChild(node, 'alternate'));
       break;
     }
     case 'LogicalExpression': {
-      // `a || b` and `a ?? b` return `a` when it is truthy or
-      // non-nullish, so a visible object on the left can be the
-      // applied style — inspect it too. `a && b` returns `a`
-      // only when falsy, and an object literal never is, so a
-      // left-hand object is never applied there.
-      if (node.operator !== '&&') checkStyleObject(context, node.left);
-      checkStyleObject(context, node.right);
+      checkLogicalStyleObject(context, node);
       break;
     }
     case 'SpreadElement': {
-      // A spread whose argument is visibly an object (e.g.
-      // inside a style array) carries keys the same way the
-      // enclosing value does.
-      checkStyleObject(context, node.argument);
+      checkStyleObject(context, nodeChild(node, 'argument'));
       break;
     }
     case 'ArrayExpression': {
       checkStyleArray(context, node);
-      break;
-    }
-    default: {
-      // Identifiers, calls, spreads of unseen objects: the rule
-      // cannot see their keys, so it stays silent (documented
-      // sight limit, mirroring the no-page-styling rule).
       break;
     }
   }
@@ -205,10 +203,11 @@ function checkStyleObject(context: RuleContext, node: AstNode): void {
 
 function checkAttribute(context: RuleContext, attribute: AstNode): void {
   if (attribute.type === 'JSXSpreadAttribute') {
-    checkStyleObject(context, attribute.argument);
+    checkStyleObject(context, nodeChild(attribute, 'argument'));
     return;
   }
-  const {name} = attribute.name as {name: unknown};
+  const nameNode = nodeChild(attribute, 'name');
+  const name = nameNode ? nameProp(nameNode) : undefined;
   if (typeof name !== 'string') {
     // Namespaced attribute names (JSXNamespacedName, e.g.
     // `xlink:href`) destructure to a node, not a string — they
@@ -224,12 +223,12 @@ function checkAttribute(context: RuleContext, attribute: AstNode): void {
   // A style-bearing attribute whose value is an inline object —
   // the `style` prop, a `$`-media/variant object, a pseudo-style
   // object — can carry margin keys; check the keys it visibly holds.
-  const value = attribute.value as AstNode;
+  const value = nodeChild(attribute, 'value');
   if (
     isStyleBearingAttribute(name) &&
     value?.type === 'JSXExpressionContainer'
   ) {
-    checkStyleObject(context, value.expression);
+    checkStyleObject(context, nodeChild(value, 'expression'));
   }
 }
 
@@ -253,8 +252,8 @@ const noMarginSpacingPlugin: ESLint.Plugin = {
       create(context) {
         return {
           JSXOpeningElement(node: AstNode) {
-            for (const attribute of node.attributes as AstNode[]) {
-              checkAttribute(context as unknown as RuleContext, attribute);
+            for (const attribute of nodeChildren(node, 'attributes')) {
+              checkAttribute(context, attribute);
             }
           },
         };
