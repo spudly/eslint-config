@@ -99,3 +99,33 @@ export function cookedValue(quasi: AstNode): string | undefined {
   }
   return typeof value.cooked === 'string' ? value.cooked : undefined;
 }
+
+/** A node's source range start offset; parser nodes carry one. */
+export function rangeStart(node: AstNode): number {
+  const range: unknown = unknownProp(node, 'range');
+  return Array.isArray(range) && typeof range[0] === 'number' ? range[0] : 0;
+}
+
+export type SourcePosition = {column: number; line: number};
+export type SourceLoc = {end: SourcePosition; start: SourcePosition};
+
+function isSourcePosition(value: unknown): value is SourcePosition {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'line' in value &&
+    typeof value.line === 'number' &&
+    'column' in value &&
+    typeof value.column === 'number'
+  );
+}
+
+/** A node's `loc`, narrowed from its unknown fields. */
+export function nodeLoc(node: AstNode): SourceLoc | undefined {
+  const loc: unknown = unknownProp(node, 'loc');
+  if (typeof loc !== 'object' || loc === null) return undefined;
+  const {end, start} = loc as {end?: unknown; start?: unknown};
+  return isSourcePosition(start) && isSourcePosition(end)
+    ? {end, start}
+    : undefined;
+}
