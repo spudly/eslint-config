@@ -2,6 +2,7 @@ import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import type {ESLint, Linter} from 'eslint';
 
 import {componentDeclaration} from './component-declaration.js';
+import {componentPropsTsdoc} from './component-props-tsdoc.js';
 import {jsxNoLiterals} from './jsx-no-literals.js';
 import {noCreateElement} from './no-create-element.js';
 import {oneComponentPerModule} from './one-component-per-module.js';
@@ -19,7 +20,7 @@ const reactHooks = reactHooksPlugin as unknown as ESLint.Plugin;
  * react-hooks Compiler duplicates of its diagnostics stay 'off' so
  * nothing double-reports. Long form: docs/react-native-rationale.md.
  */
-export const react: Linter.Config[] = [
+const react: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
     plugins: {'react-hooks': reactHooks},
@@ -88,6 +89,13 @@ export const react: Linter.Config[] = [
   // src/one-component-per-module.ts for the rationale and the scope
   // decisions (barrel/index, test, and story exemptions).
   ...oneComponentPerModule,
+  // ─── component-props-tsdoc (issue #95) — local plugin, folded in ──
+  // Every prop of an exported component's props type must carry a
+  // TSDoc description, at 'warn' per the severity policy; see
+  // src/component-props-tsdoc.ts for the rationale and the scope
+  // decisions (same-file resolution, inherited props checked
+  // where they are declared).
+  ...componentPropsTsdoc,
 ];
 
 export default react;

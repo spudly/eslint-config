@@ -75,5 +75,3 @@ export const baseCoreSuperseded: Linter.Config[] = [
     },
   },
 ];
-
-export default baseCoreSuperseded;

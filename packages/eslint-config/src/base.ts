@@ -9,6 +9,8 @@ import {baseCoreSuperseded} from './base-core-superseded.js';
 import coverageIgnore from './coverage-ignore.js';
 import importX from './import-x.js';
 import maxCommentLines from './max-comment-lines.js';
+import maxLinesPerFunction from './max-lines-per-function.js';
+import maxTernaryDepth from './max-ternary-depth.js';
 import testColocation from './test-colocation.js';
 import unicorn from './unicorn.js';
 
@@ -78,6 +80,7 @@ const baseCore: Linter.Config[] = [
     rules: {
       'max-lines': 'off',
       'max-lines-per-function': 'off',
+      'max-lines-per-function/max-lines-per-function': 'off',
     },
   },
 ];
@@ -121,9 +124,10 @@ const eslintComments: Linter.Config[] = [
 /**
  * The shared base, composed in the promised order: core, import-x,
  * unicorn, CommonJS overrides (after import-x/unicorn),
- * eslint-comments, coverage-ignore, max-comment-lines, Prettier last.
+ * eslint-comments, coverage-ignore, max-comment-lines,
+ * max-lines-per-function, max-ternary-depth, Prettier last.
  */
-export const base: Linter.Config[] = [
+const base: Linter.Config[] = [
   ...baseCore,
   ...importX,
   ...unicorn,
@@ -132,6 +136,8 @@ export const base: Linter.Config[] = [
   ...coverageIgnore,
   ...testColocation,
   ...maxCommentLines,
+  ...maxLinesPerFunction,
+  ...maxTernaryDepth,
   // --- 13. Prettier -- last, disables formatting conflicts ---
   prettier,
 ];

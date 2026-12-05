@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
  * limit: `typescript` composes this block after its main block, with
  * the same files, parser, and plugin, so the export is unchanged.
  */
-export const typescriptPrefer: Linter.Config[] = [
+const typescriptPrefer: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,mts,cts}'],
     plugins: {'@typescript-eslint': tseslint.plugin},

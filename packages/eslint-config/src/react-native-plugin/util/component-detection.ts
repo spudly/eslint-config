@@ -111,5 +111,3 @@ export function mergeInstructions(
   }
   return updated;
 }
-
-export type {ComponentEntry} from './component-types.js';

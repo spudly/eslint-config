@@ -9,7 +9,7 @@ import type {Linter} from 'eslint';
  * out of `unicorn.ts` so no file exceeds the max-lines limit:
  * `unicorn` composes this block after its main block, unchanged.
  */
-export const unicornPending: Linter.Config[] = [
+const unicornPending: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,js,jsx,cjs,mjs}'],
     plugins: {unicorn: unicornPlugin},

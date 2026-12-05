@@ -15,9 +15,9 @@ import {
   coverageIgnore,
   jest,
   node,
+  noClassnameOutsideComponents,
   noDirectStacks,
   noMarginSpacing,
-  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -30,9 +30,9 @@ export const EXPORTS = {
   coverageIgnore,
   jest,
   node,
+  noClassnameOutsideComponents,
   noDirectStacks,
   noMarginSpacing,
-  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -73,9 +73,9 @@ const PROBES = {
   // globs, so only ESLint's default-matched extensions enumerate it;
   // consumers attach their own page/view globs (see the README).
   // Same rules-only shape as noPageStyling below.
+  noClassnameOutsideComponents: ['fixture.js'],
   noDirectStacks: ['fixture.js'],
   noMarginSpacing: ['fixture.js'],
-  noClassnameOutsideComponents: ['fixture.js'],
   noPageStyling: ['fixture.js'],
   react: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],
   reactNative: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],

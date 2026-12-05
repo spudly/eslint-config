@@ -17,12 +17,11 @@ export const baseCoreDesign: Linter.Config[] = [
         'error',
         {max: 150, skipBlankLines: true, skipComments: true},
       ],
-      // warn since 2026-10-24; promoted to 'error' 2026-12-01
-      // (issue #27 severity policy, monthly promotion run)
-      'max-lines-per-function': [
-        'error',
-        {max: 30, skipBlankLines: true, skipComments: true},
-      ],
+      // Superseded by the custom max-lines-per-function/
+      // max-lines-per-function rule (issue #97), which keeps this
+      // limit and counting for non-component functions and exempts
+      // React components; the core rule has no such exemption.
+      'max-lines-per-function': 'off',
       'no-console': 'error',
       'no-restricted-syntax': [
         'error',
@@ -104,5 +103,3 @@ export const baseCoreDesign: Linter.Config[] = [
     },
   },
 ];
-
-export default baseCoreDesign;

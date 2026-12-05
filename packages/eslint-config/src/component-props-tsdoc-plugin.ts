@@ -7,6 +7,7 @@ import {
   isPascalCase,
   returnsJsx,
 } from './react-component-detection.js';
+import {nodeChild, stringProp} from './ast-node.js';
 import type {AstNode} from './react-component-detection.js';
 
 /**
@@ -195,14 +196,18 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
         }
 
         function checkFunctionDeclaration(node: AstNode) {
-          const name = node.id?.name as string | undefined;
+          const id = nodeChild(node, 'id');
+          const name = id ? stringProp(id, 'name') : undefined;
           if (!name || !isPascalCase(name)) return;
           if (!returnsJsx(node)) return;
           checkFunction(node, name, node);
         }
 
         function checkDeclarator(node: AstNode) {
-          const {id, init} = node as {id: AstNode; init: AstNode};
+          const {id, init} = node as unknown as {
+            id: AstNode;
+            init: AstNode;
+          };
           if (id?.type !== 'Identifier' || !init) return;
           const name = id.name as string;
           if (!isPascalCase(name)) return;
@@ -241,13 +246,15 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
                 statement.declaration
                   ? (statement.declaration as AstNode)
                   : statement;
-              if (decl.type === 'TSTypeAliasDeclaration') {
-                typeDecls.set(decl.id.name as string, {
+              const declId = nodeChild(decl, 'id');
+              const declName = declId ? stringProp(declId, 'name') : undefined;
+              if (declName && decl.type === 'TSTypeAliasDeclaration') {
+                typeDecls.set(declName, {
                   kind: 'alias',
                   node: decl,
                 });
-              } else if (decl.type === 'TSInterfaceDeclaration') {
-                typeDecls.set(decl.id.name as string, {
+              } else if (declName && decl.type === 'TSInterfaceDeclaration') {
+                typeDecls.set(declName, {
                   kind: 'interface',
                   node: decl,
                 });

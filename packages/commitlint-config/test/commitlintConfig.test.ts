@@ -7,10 +7,16 @@ import seed from '../index.ts';
 
 import {test} from './nodeTest.ts';
 
+type LintOptions = NonNullable<Parameters<typeof lint>[2]>;
+
 async function lintMessage(message: string) {
   const loaded = await load(seed);
   return lint(message, loaded.rules, {
-    parserOpts: loaded.parserPreset.parserOpts,
+    // QualifiedConfig types the preset's parserOpts as unknown;
+    // load() resolves the conventional preset, whose opts are the
+    // parser options lint expects.
+    parserOpts: loaded.parserPreset?.parserOpts as
+      LintOptions['parserOpts'] | undefined,
     plugins: loaded.plugins,
     ignores: loaded.ignores,
     defaultIgnores: loaded.defaultIgnores,

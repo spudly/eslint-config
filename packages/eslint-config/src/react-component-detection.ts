@@ -4,6 +4,7 @@ import {
   hasProp,
   isAstNode,
   nodeChild,
+  nodeChildren,
   stringProp,
 } from './ast-node.js';
 
@@ -94,4 +95,70 @@ export function isFcAnnotation(annotation: AstNode): boolean {
 export function hasTypeParameters(fn: AstNode): boolean {
   if (!isAstNode(fn)) return false;
   return hasProp(fn, 'typeParameters') || hasProp(fn, 'typeParams');
+}
+
+/**
+ * Is this function node a React component under the shared
+ * heuristic? Declarations are judged by their own name; arrows and
+ * function expressions by the declarator they initialize — an
+ * `FC`-annotated PascalCase declarator is a component whatever its
+ * body returns, any other PascalCase declarator only when the
+ * function's own body returns JSX.
+ */
+export function isComponentFunction(fn: AstNode): boolean {
+  if (!isAstNode(fn)) return false;
+  const parent = nodeChild(fn, 'parent');
+  if (parent?.type === 'VariableDeclarator') {
+    const id = nodeChild(parent, 'id');
+    if (
+      id?.type !== 'Identifier' ||
+      !isPascalCase(stringProp(id, 'name') ?? '')
+    ) {
+      return false;
+    }
+    const annotation = nodeChild(id, 'typeAnnotation');
+    if (annotation && isFcAnnotation(annotation)) return true;
+    return returnsJsx(fn);
+  }
+  const id = nodeChild(fn, 'id');
+  const name = id ? stringProp(id, 'name') : undefined;
+  if (!name || !isPascalCase(name)) return false;
+  return returnsJsx(fn);
+}
+
+/**
+ * Whether a declaration is exported — directly, as the parent (or
+ * grandparent, for a declarator inside its declaration) export
+ * node, or through a specifier list collected by
+ * `addExportedSpecifiers`.
+ */
+export function isExportedDeclaration(
+  node: AstNode,
+  name: string,
+  exportedNames: ReadonlySet<string>,
+): boolean {
+  const parent = node.parent;
+  const grandparent = parent?.parent;
+  if (
+    parent?.type === 'ExportNamedDeclaration' ||
+    parent?.type === 'ExportDefaultDeclaration' ||
+    grandparent?.type === 'ExportNamedDeclaration' ||
+    grandparent?.type === 'ExportDefaultDeclaration'
+  ) {
+    return true;
+  }
+  return exportedNames.has(name);
+}
+
+/** Collect the local names a statement exports through a specifier list. */
+export function addExportedSpecifiers(
+  statement: AstNode,
+  exportedNames: Set<string>,
+): void {
+  if (statement.type !== 'ExportNamedDeclaration') return;
+  for (const specifier of nodeChildren(statement, 'specifiers')) {
+    const local = nodeChild(specifier, 'local');
+    const name = local ? stringProp(local, 'name') : undefined;
+    if (name) exportedNames.add(name);
+  }
 }
