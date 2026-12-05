@@ -100,7 +100,7 @@ test('max-ternary-depth: shipped base export registers the rule at warn and it f
   );
   assert.ok(block, 'base must carry the max-ternary-depth rule');
   assert.deepEqual(block.rules?.[RULE_ID], ['warn', {max: 2}]);
-  assert.ok(block.plugins?.['spudly']);
+  assert.ok(block.plugins?.spudly);
   const ids = linter
     .verify('const v = a ? x : b ? y : c ? z : w;\n', [...base], {
       filename: 'x.ts',

@@ -224,7 +224,7 @@ test('component-declaration: shipped react export registers the rule at warn and
   const [block] = blocks;
   assert.ok(block);
   assert.equal(block.rules?.['spudly/component-declaration'], 'warn');
-  assert.ok(block.plugins?.['spudly']);
+  assert.ok(block.plugins?.spudly);
   const messages = linter.verify(
     `export const GuestLead = ({name}) => <section>{name}</section>;`,
     [
