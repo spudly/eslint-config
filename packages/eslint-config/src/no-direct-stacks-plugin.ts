@@ -89,7 +89,10 @@ const noDirectStacksPlugin: ESLint.Plugin = {
             }
           },
           CallExpression(node: AstNode) {
-            if (node.callee.type !== 'Identifier' || node.callee.name !== 'styled') {
+            if (
+              node.callee.type !== 'Identifier' ||
+              node.callee.name !== 'styled'
+            ) {
               return;
             }
             const base = node.arguments[0];

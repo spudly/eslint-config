@@ -78,9 +78,10 @@ test('no-direct-stacks: direct stack elements are banned', () => {
 });
 
 test('no-direct-stacks: styled() derivations from a stack are banned', () => {
-  assert.deepEqual(messageIds(`const A = styled(XStack, { gap: 8 });`, atError), [
-    'stackStyled',
-  ]);
+  assert.deepEqual(
+    messageIds(`const A = styled(XStack, { gap: 8 });`, atError),
+    ['stackStyled'],
+  );
   assert.deepEqual(
     messageIds(`const B = styled(YStack, { name: "B" });`, atError),
     ['stackStyled'],
@@ -100,7 +101,10 @@ test('no-direct-stacks: styled() derivations from non-stack primitives stay lega
     messageIds(`const A = styled(Anchor, { color: "$link" });`, atError),
     [],
   );
-  assert.deepEqual(messageIds(`const B = styled(View, { flex: 1 });`, atError), []);
+  assert.deepEqual(
+    messageIds(`const B = styled(View, { flex: 1 });`, atError),
+    [],
+  );
   assert.deepEqual(
     messageIds(`const C = styled(Input, { borderWidth: 1 });`, atError),
     [],
@@ -112,7 +116,10 @@ test('no-direct-stacks: imports alone are out of sight by design (type-only deri
   // positions: a component may import YStack only to derive its
   // props type (GetProps<typeof YStack>), which renders no stack.
   assert.deepEqual(
-    messageIds(`import { YStack } from "tamagui"; const el = <Row />;`, atError),
+    messageIds(
+      `import { YStack } from "tamagui"; const el = <Row />;`,
+      atError,
+    ),
     [],
   );
 });
