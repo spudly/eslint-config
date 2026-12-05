@@ -41,7 +41,7 @@ import noDirectStacksPlugin from './no-direct-stacks-plugin.js';
  * Consumers already enforcing the rule at 'error', like the design
  * system, override the severity in their own config when adopting.
  */
-export const noDirectStacks: Linter.Config[] = [
+const noDirectStacks: Linter.Config[] = [
   {
     plugins: {'no-direct-stacks': noDirectStacksPlugin},
     rules: {'no-direct-stacks/no-direct-stacks': 'warn'},

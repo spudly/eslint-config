@@ -5,7 +5,7 @@
       "project": ["*.ts", "*.cjs"]
     },
     "packages/eslint-config": {
-      "entry": ["src/no-direct-stacks.ts", "scripts/*.ts", "test/*.test.ts"],
+      "entry": ["scripts/*.ts", "test/*.test.ts"],
       "ignore": ["src/react-native-plugin/util/variable.ts"],
       "project": ["src/**", "test/**", "scripts/**"]
     },
