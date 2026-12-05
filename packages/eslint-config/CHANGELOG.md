@@ -1,5 +1,190 @@
 # @spudly/eslint-config
 
+## 0.10.0
+
+### Minor Changes
+
+- ce4fae8: Add the `component-props-tsdoc/component-props-tsdoc` rule to the
+  `react` export (issue #95): every property declared in an exported
+  React component's props type must carry a TSDoc block comment with a
+  non-empty description, flagged at `warn` (promoting to `error`
+  on/after 2027-01-05 per the severity policy). An empty comment or a
+  block containing only tags does not satisfy the rule. The props type
+  resolves syntactically in the same file — a named type alias or
+  interface, an inline object type, or an intersection of those, via
+  an `FC<Props>` annotation or the component function's typed first
+  parameter. Properties inherited through an interface `extends`
+  clause or an intersection's named-type member are checked where
+  they are declared, not re-flagged at every consumer, and an
+  imported props type is left to its own module.
+- 6f2a591: Add a standalone `coverageIgnore` export for the
+  `coverage-ignore/require-description` rule (issue #92), available from
+  the package root and as `@spudly/eslint-config/coverage-ignore`. The
+  rule implementation and its tests were ported from Eciperay's local
+  `eslint-rules/coverage-ignore-require-description.ts` in the original
+  2026-10-24 port and have shipped folded into `base` at `error` since
+  then; what was missing was a way to consume the rule on its own.
+  Eciperay consumes it today as its own standalone section 10 block
+  rather than through `base`, so the new export — the same config
+  array, at the same `error` severity, with no `files` glob — is what
+  lets Eciperay delete its local rule files and consume the rule from
+  this package directly. The rule stays folded into `base` unchanged,
+  and its markdown spec stays at
+  `test/rules/coverage-ignore/require-description.md`, the path this
+  repo's fixture harness derives the `coverage-ignore/require-description`
+  rule id from.
+- 3f72698: Add the `max-comment-lines/max-comment-lines` rule to the `base` export
+  (issue #84): no comment block may span more than 10 lines, flagged at
+  `warn` (promoting to `error` on/after 2027-01-04 per the severity
+  policy). A block comment (`/* ... */`, including JSDoc `/** ... */`) is
+  measured by its source span, and a run of consecutive standalone line
+  comments counts as one block, so splitting a long comment into `//`
+  lines does not evade the cap; a blank line, a code line, or a block
+  comment breaks a run, and trailing comments neither start nor continue
+  one. The cap is configurable through the rule's `max` option (default
+  10). Anything needing more than the cap belongs in markdown
+  documentation, not in code.
+- 491031b: Replace the core `max-lines-per-function` rule in the `base` export with
+  the custom `max-lines-per-function/max-lines-per-function` rule (issue
+  #97): React components are now exempt from the 30-line function limit,
+  because a component's length is driven by its JSX markup, not by logic
+  complexity. The custom rule keeps the core rule's identical limit and
+  counting (max 30, `skipBlankLines`, `skipComments`) for every
+  non-component function — same findings on the same code — and lands at
+  `error`, since it strictly narrows the existing core `error` rule (it
+  only removes findings, never adds them). A component is a PascalCase
+  function whose own body returns JSX, or a PascalCase declarator
+  annotated `FC<...>` / `React.FC<...>`, using the detection shared with
+  the `component-declaration` and `one-component-per-module` rules; hooks
+  and all other functions stay under the limit, including a long helper in
+  the same file as a component. The core rule entry is now `off`
+  (superseded), the file-level `max-lines` (150) is unchanged, and the
+  test-file exemption (issue #29) and the `jest` / `node` export
+  exemptions now cover the custom rule as well. Consumers may have
+  `eslint-disable` comments for the core rule on components that are no
+  longer needed; they can be removed when adopting this release.
+- cb5edd6: Add the `max-ternary-depth/max-ternary-depth` rule to the `base`
+  export (issue #100): ternaries may nest no more than 2 levels deep,
+  flagged at `warn` (promoting to `error` on/after 2027-01-04 per the
+  severity policy). Depth counts ConditionalExpressions nested inside
+  another ConditionalExpression's consequent or alternate, so an
+  else-if style chain in the alternate counts: `a ? x : b ? y : c ? z
+: w` is depth 3, and the 5-deep chained ternary that prompted the
+  rule is flagged. The cap is configurable through the rule's `max`
+  option (default 2). Anything deeper must be rewritten as a function
+  with early return statements or a switch block.
+- 24551fa: Enable the core `new-cap` rule in the `base` export (issue #82) with its
+  default options (`newIsCap: true`, `capIsNew: true`) at `warn`
+  (promoting to `error` on/after 2027-01-04 per the severity policy).
+  Capitalized functions — classes, constructors, or React components —
+  must now be constructed with `new` and never called directly, so
+  `Person()` and component-shaped calls such as `Badge(props)` are
+  flagged, while `new Person()` and the exempt global built-in
+  conversions (`Number(x)`, `String(x)`, and the other built-ins the rule
+  exempts by design) pass. The rule was previously held `off` in `base`;
+  this is its general net, complementary to the component-specific
+  detection in the `react` export's rules (issue #75).
+- 672ce68: Add the `no-classname-outside-components/no-classname-outside-components`
+  rule as a standalone `noClassnameOutsideComponents` export (issue #93),
+  promoted from Eciperay's local
+  `eslint-rules/no-classname-outside-components.ts` (section 10a of its
+  eslint.config.ts): `className` belongs inside reusable components, so
+  scoped files are flagged at `warn` (promoting to `error` on/after
+  2027-01-05 per the severity policy). Like `noPageStyling`, the export
+  is rules only — no `files:` globs: the consuming repo attaches its own
+  paths and states its carve-outs as its own `ignores:`. Eciperay keeps
+  its section 10a block shape (app/web TSX files, `src/components` and
+  test files carved out) and overrides the severity to `error` in its
+  own config when adopting; the local rule's filename gating moves into
+  that consumer scoping, so behavior in Eciperay is unchanged.
+- faa18db: Add the `no-direct-stacks/no-direct-stacks` rule as a standalone
+  `noDirectStacks` export (issue #89), promoted from the design
+  system's local `eslintRules/noDirectStacks.mjs` (design-system
+  #746): layout composes through the Row/Col/Spacer primitives, so
+  JSX elements named `XStack` or `YStack` (including the member form,
+  e.g. `<Tamagui.XStack>`) and `styled()` derivations from them are
+  now flagged at `warn` (promoting to `error` on/after 2027-01-05 per
+  the severity policy). Type-only derivations, aliased stacks, and
+  `styled()` derivations from non-stack primitives are deliberately
+  not flagged. Like `noPageStyling`, the export is rules only — no
+  `files:` globs: the consuming repo attaches its own component,
+  view, page, and icon paths and states its allowlist (the Row/Col
+  primitives' own implementations, SearchField's retained styled
+  container) as its own off blocks, and a consumer already enforcing
+  the rule at `error`, like the design system, overrides the
+  severity in its own config when adopting.
+- d7b9a3c: Add the `no-margin-spacing/no-margin-spacing` rule as a standalone
+  `noMarginSpacing` export (issue #90), promoted from the design
+  system's local `eslintRules/noMarginSpacing.mjs` (design-system
+  #209): inter-item spacing belongs to the parent, so margin props
+  on elements and margin keys in style objects are now flagged at
+  `warn` (promoting to `error` on/after 2027-01-05 per the severity
+  policy). `marginTrim`, padding, gap, and positioning offsets are
+  deliberately not flagged. Like `noPageStyling`, the export is
+  rules only — no `files:` globs: the consuming repo attaches its
+  own widget, view, and page paths and states its exemptions
+  (story files) as its own off blocks, and a consumer already
+  enforcing the rule at `error`, like the design system, overrides
+  the severity in its own config when adopting.
+- 747a160: Enable the core `no-void` rule in the `base` export (issue #86) at
+  `warn` (promoting to `error` on/after 2027-01-04 per the severity
+  policy), and set `@typescript-eslint/no-floating-promises` in the
+  `typescript` export to `['warn', {ignoreVoid: false}]` (same promotion
+  date). The `void` operator must no longer discard promise return
+  values: `void somePromise()` previously silenced
+  `no-floating-promises` by default, hiding exactly the
+  unhandled-rejection risk that rule exists to surface. Promises must
+  now be awaited, returned, or given explicit error handling; during
+  the warn ramp, `void` promise sites warn through both rules instead
+  of erroring.
+- 566ea5f: Add the `no-create-element/no-create-element` rule to the `react` export
+  (issue #75): component code must be written in JSX, so building React
+  elements with `React.createElement` / `createElement` calls is now
+  flagged at `warn` (promoting to `error` on/after 2027-01-04 per the
+  severity policy). Only callees provably bound to React's `createElement`
+  are flagged — other libraries' `createElement` factories and other
+  objects' `createElement` methods are left alone. The rule also flags
+  invoking a component as a plain function instead of rendering it in
+  JSX (the design-system PR #1006 pattern, e.g. `RecipeRailSection(props)`):
+  an imported PascalCase binding called directly is treated as a
+  component, while a local PascalCase binding flags only when it is a
+  component per the shared detection (returns JSX or is `FC`-typed), so
+  local factories, classes, lowercase helpers, and hooks never flag.
+  Legitimate
+  non-component uses (test utilities, render helpers that cannot be JSX)
+  are exempted through the rule's `allowFiles` / `allowFunctions`
+  options, which the consuming repo states in its own config.
+- c953c1b: Add the `one-component-per-module/one-component-per-module` rule to the
+  `react` export (issue #77): a module may export at most one React
+  component, and the module (file) must be named after the component it
+  exports, flagged at `warn` (promoting to `error` on/after 2027-01-04 per
+  the severity policy). Only exported components count — non-exported
+  helpers and re-exports (barrels) are fine — and barrel/index modules,
+  test files, and story files are exempt by default, with options
+  (`exemptIndexFiles`, `exemptTestFiles`, `exemptStoryFiles`,
+  `checkFileName`) to switch each treatment off. Component detection is
+  shared with the `component-declaration` rule (#76) through a new
+  internal `react-component-detection` module.
+- ee9a87e: Add the `component-declaration/component-declaration` rule to the `react`
+  export (issue #76): React function components must be declared as
+  `export const Name: FC<NameProps> = ({...}) => {...}` — a `const`
+  declaration, an arrow function, and an `FC<Props>` annotation — so
+  `function` declarations for components and untyped arrow components are
+  now flagged at `warn` (promoting to `error` on/after 2027-01-04 per the
+  severity policy). Non-exported helper components are checked by default
+  (the `onlyExported` option exempts them); generic components,
+  call-wrapped components (`memo(...)`, `forwardRef(...)`, HOC
+  applications), and anonymous components are exempt, since `FC<Props>`
+  cannot express them.
+
+### Patch Changes
+
+- 9590ef9: Convert the packages' internal scripts from plain `.mjs` to TypeScript
+  run with `tsx` (issue #87): `scripts/runTests.ts` in all three packages
+  and `scripts/checkRules.ts` in `@spudly/eslint-config`. The `test` and
+  `check-rules` npm scripts now invoke the `.ts` files via `tsx` (already
+  a devDependency of each package); behavior is unchanged.
+
 ## 0.9.0
 
 ### Minor Changes
