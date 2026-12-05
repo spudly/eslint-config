@@ -71,16 +71,14 @@ test('max-ternary-depth: the 5-deep PayPage chain shape is flagged', () => {
 });
 
 test('max-ternary-depth: JSX-embedded ternaries count the same', () => {
-  const bad =
-    'const el = <div>{a ? x : b ? y : c ? z : w}</div>;\n';
+  const bad = 'const el = <div>{a ? x : b ? y : c ? z : w}</div>;\n';
   assert.equal(ruleIds(bad, 'warn', 'x.tsx').length, 1);
   const good = 'const el = <div>{a ? (b ? x : y) : z}</div>;\n';
   assert.equal(ruleIds(good, 'warn', 'x.tsx').length, 0);
 });
 
 test('max-ternary-depth: a ternary inside a nested function starts fresh', () => {
-  const code =
-    'const v = a ? (() => (b ? (c ? x : y) : z)) : w;\n';
+  const code = 'const v = a ? (() => (b ? (c ? x : y) : z)) : w;\n';
   assert.equal(ruleIds(code).length, 0);
 });
 

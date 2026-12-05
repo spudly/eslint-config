@@ -23,13 +23,7 @@ Ternaries may nest no more than the configured maximum number of levels deep (2 
 
 ```js
 const copy =
-  status === 'a'
-    ? 'A'
-    : status === 'b'
-      ? 'B'
-      : status === 'c'
-        ? 'C'
-        : 'D';
+  status === 'a' ? 'A' : status === 'b' ? 'B' : status === 'c' ? 'C' : 'D';
 export const el = <p>{copy}</p>;
 ```
 

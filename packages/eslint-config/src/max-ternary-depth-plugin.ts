@@ -57,11 +57,7 @@ const maxTernaryDepthPlugin: ESLint.Plugin = {
                   walk(entry as AstNode, enclosingDepth);
                 }
               }
-            } else if (
-              child &&
-              typeof child === 'object' &&
-              'type' in child
-            ) {
+            } else if (child && typeof child === 'object' && 'type' in child) {
               walk(child as AstNode, enclosingDepth);
             }
           }
