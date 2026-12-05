@@ -33,6 +33,21 @@ test('base: eqeqeq fires and a clean fixture stays clean', () => {
   assert.ok(!good.includes('no-console'));
 });
 
+test('base: new-cap fires on a capitalized function called without new (issue #82)', () => {
+  const bad = ruleIds(
+    "function Person(name) {\n  this.name = name;\n}\nconst person = Person('Ada');\nconst element = Badge({label: 'New'});\n",
+    [...base],
+    'x.js',
+  );
+  assert.ok(bad.includes('new-cap'), `got: ${bad.join(', ')}`);
+  const good = ruleIds(
+    "function Person(name) {\n  this.name = name;\n}\nconst person = new Person('Ada');\nconst count = Number('42');\n",
+    [...base],
+    'x.js',
+  );
+  assert.ok(!good.includes('new-cap'), `got: ${good.join(', ')}`);
+});
+
 test('base: eslint-comments requires a reason on disables', () => {
   const code = '// eslint-disable-next-line no-console\nconsole.log(1);\n';
   const ids = ruleIds(code, [...base], 'x.js');
