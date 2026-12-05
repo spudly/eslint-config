@@ -1,6 +1,11 @@
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-export type AstNode = any;
+// AST nodes are handled structurally in the vendored code; the
+// typed structural AstNode from the shared ast-node module is the
+// one narrowing point (the same view component-utils imports
+// directly), so every consumer of this module works with typed
+// nodes instead of the old local `any` alias.
+import type {AstNode} from '../../ast-node.js';
+
+export type {AstNode} from '../../ast-node.js';
 
 export type ComponentEntry = {
   confidence: number;

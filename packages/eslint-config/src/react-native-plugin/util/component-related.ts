@@ -128,5 +128,5 @@ export function getRelatedComponent(
   const defNode = defInScope.node as unknown as AstNode;
   const startNode = nodeChild(defNode, 'init') ?? defNode;
   const currentNode = traverseComponentPath(startNode, componentPath);
-  return components.get(currentNode);
+  return currentNode ? components.get(currentNode) : undefined;
 }

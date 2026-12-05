@@ -7,12 +7,29 @@ type ComponentSink = {
   add(node: AstNode, confidence: number): void;
 };
 
+// Detection visitors are keyed by node type and all take the
+// structural AstNode; ESLint's RuleListener types each key with
+// its concrete ESTree node, so instruction sets are built in this
+// structural shape and converted at the RuleListener boundary
+// (the same boundary-crossing pattern as component-utils'
+// toEslintNode).
+type NodeVisitor = (node: AstNode) => void;
+type Instructions = Record<string, NodeVisitor>;
+
+function toInstructions(listener: Rule.RuleListener): Instructions {
+  return listener as unknown as Instructions;
+}
+
+function toRuleListener(instructions: Instructions): Rule.RuleListener {
+  return instructions as unknown as Rule.RuleListener;
+}
+
 function addParentComponent(
   utils: ComponentUtils,
   components: ComponentSink,
   node: AstNode,
   confidence: number,
-): AstNode {
+): AstNode | null {
   const componentNode = utils.getParentComponent(node);
   if (!componentNode) {
     return null;
@@ -24,7 +41,7 @@ function addParentComponent(
 function classInstructions(
   utils: ComponentUtils,
   components: ComponentSink,
-): Rule.RuleListener {
+): Instructions {
   return {
     ClassDeclaration(node: AstNode) {
       if (!utils.isES6Component(node)) return;
@@ -43,7 +60,7 @@ function classInstructions(
 function functionInstructions(
   utils: ComponentUtils,
   components: ComponentSink,
-): Rule.RuleListener {
+): Instructions {
   return {
     ArrowFunctionExpression(node: AstNode) {
       const componentNode = utils.getParentComponent(node);
@@ -66,7 +83,7 @@ function functionInstructions(
 function bodyInstructions(
   utils: ComponentUtils,
   components: ComponentSink,
-): Rule.RuleListener {
+): Instructions {
   return {
     ReturnStatement(node: AstNode) {
       if (!utils.isReturningJSX(node)) return;
@@ -74,7 +91,7 @@ function bodyInstructions(
     },
     ThisExpression(node: AstNode) {
       const componentNode = utils.getParentComponent(node);
-      if (!componentNode || !/Function/.test(componentNode.type)) return;
+      if (!componentNode?.type.includes('Function')) return;
       // A ThisExpression bans the function as a stateless component.
       components.add(componentNode, 0);
     },
@@ -86,11 +103,11 @@ export function createDetectionInstructions(
   utils: ComponentUtils,
   components: ComponentSink,
 ): Rule.RuleListener {
-  return {
+  return toRuleListener({
     ...classInstructions(utils, components),
     ...functionInstructions(utils, components),
     ...bodyInstructions(utils, components),
-  };
+  });
 }
 
 /** Run detection instructions alongside the rule's own visitors. */
@@ -98,16 +115,20 @@ export function mergeInstructions(
   detectionInstructions: Rule.RuleListener,
   ruleInstructions: Rule.RuleListener,
 ): Rule.RuleListener {
-  const updated: Rule.RuleListener = {...ruleInstructions};
-  for (const instruction of Object.keys(detectionInstructions)) {
-    const detection = detectionInstructions[instruction];
-    const original = ruleInstructions[instruction];
+  const detection = toInstructions(detectionInstructions);
+  const original = toInstructions(ruleInstructions);
+  const updated: Instructions = {...original};
+  for (const instruction of Object.keys(detection)) {
+    const detectionVisitor = detection[instruction];
+    const originalVisitor = original[instruction];
     updated[instruction] = (node: AstNode) => {
-      if (detection) {
-        (detection as (n: AstNode) => void)(node);
+      if (detectionVisitor) {
+        detectionVisitor(node);
       }
-      original ? (original as (n: AstNode) => void)(node) : undefined;
+      if (originalVisitor) {
+        originalVisitor(node);
+      }
     };
   }
-  return updated;
+  return toRuleListener(updated);
 }
