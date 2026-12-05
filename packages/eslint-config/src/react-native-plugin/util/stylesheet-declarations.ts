@@ -1,4 +1,12 @@
-import type {AstNode} from './stylesheet-context.js';
+import {
+  cookedValue,
+  isAstNode,
+  nameProp,
+  nodeChild,
+  nodeChildren,
+  stringProp,
+  type AstNode,
+} from '../../ast-node.js';
 
 const getStyleSheetObjectNames = (
   settings: Record<string, unknown>,
@@ -6,55 +14,38 @@ const getStyleSheetObjectNames = (
   (settings['react-native/style-sheet-object-names'] as
     string[] | undefined) ?? ['StyleSheet'];
 
-function containsStyleSheetObject(
+function containsStyleSheetObjectInNode(
   node: AstNode,
   objectNames: string[],
 ): boolean {
-  return Boolean(
-    node &&
-    node.type === 'CallExpression' &&
-    node.callee?.object?.name &&
-    objectNames.includes(node.callee.object.name),
-  );
+  if (node.type !== 'CallExpression') return false;
+  const callee = nodeChild(node, 'callee');
+  const object = callee ? nodeChild(callee, 'object') : undefined;
+  const objectName = object ? nameProp(object) : undefined;
+  return Boolean(objectName && objectNames.includes(objectName));
 }
 
-function containsCreateCall(node: AstNode): boolean {
-  return Boolean(
-    node &&
-    node.callee &&
-    node.callee.property &&
-    node.callee.property.name === 'create',
-  );
+function containsCreateCallInNode(node: AstNode): boolean {
+  const callee = nodeChild(node, 'callee');
+  const property = callee ? nodeChild(callee, 'property') : undefined;
+  return property !== undefined && nameProp(property) === 'create';
 }
 
-function isStyleSheetDeclaration(
+function isStyleSheetDeclarationInNode(
   node: AstNode,
   settings: Record<string, unknown>,
 ): boolean {
-  const objectNames = getStyleSheetObjectNames(settings);
-  return Boolean(
-    containsStyleSheetObject(node, objectNames) && containsCreateCall(node),
-  );
+  const names = getStyleSheetObjectNames(settings);
+  const sheet = containsStyleSheetObjectInNode(node, names);
+  return sheet && containsCreateCallInNode(node);
 }
 
-function getStyleSheetName(node: AstNode): string | undefined {
-  if (node?.parent?.id) {
-    return node.parent.id.name;
-  }
-  return undefined;
-}
-
-function getStyleDeclarations(node: AstNode): AstNode[] {
-  if (
-    node &&
-    node.type === 'CallExpression' &&
-    node.arguments?.[0]?.properties
-  ) {
-    return node.arguments[0].properties.filter(
-      (property: AstNode) => property.type === 'Property',
-    );
-  }
-  return [];
+// Properties of the object passed as the call's first argument
+// (`StyleSheet.create({ ... })`); non-node entries are dropped.
+function firstArgumentProperties(node: AstNode): AstNode[] {
+  if (node.type !== 'CallExpression') return [];
+  const first = nodeChildren(node, 'arguments')[0];
+  return first ? nodeChildren(first, 'properties') : [];
 }
 
 function chunkProperties(properties: AstNode[]): AstNode[][] {
@@ -68,38 +59,25 @@ function chunkProperties(properties: AstNode[]): AstNode[][] {
       chunk = [];
     }
   }
-  if (chunk.length > 0) {
-    result.push(chunk);
-  }
+  if (chunk.length > 0) result.push(chunk);
   return result;
 }
 
-function getStyleDeclarationsChunks(node: AstNode): AstNode[][] {
-  if (
-    node &&
-    node.type === 'CallExpression' &&
-    node.arguments?.[0]?.properties
-  ) {
-    return chunkProperties(node.arguments[0].properties);
-  }
-  return [];
-}
-
-function getExpressionIdentifier(node: AstNode): string {
-  if (!node) return '';
+function expressionIdentifier(node: AstNode): string {
   switch (node.type) {
     case 'Identifier': {
-      return node.name;
+      return nameProp(node) ?? '';
     }
     case 'Literal': {
-      return node.value;
+      return stringProp(node, 'value') ?? '';
     }
     case 'TemplateLiteral': {
-      return node.quasis.reduce(
+      const expressions = nodeChildren(node, 'expressions');
+      return nodeChildren(node, 'quasis').reduce(
         (result: string, quasi: AstNode, index: number) =>
           result +
-          quasi.value.cooked +
-          getExpressionIdentifier(node.expressions[index]),
+          (cookedValue(quasi) ?? '') +
+          getExpressionIdentifier(expressions[index]),
         '',
       );
     }
@@ -109,36 +87,78 @@ function getExpressionIdentifier(node: AstNode): string {
   }
 }
 
-function getStylePropertyIdentifier(node: AstNode): string {
-  if (node?.key) {
-    return getExpressionIdentifier(node.key);
-  }
-  return '';
-}
-
-function isStyleAttribute(node: AstNode): boolean {
-  return Boolean(
-    node.type === 'JSXAttribute' &&
-    node.name?.name?.toLowerCase().includes('style'),
-  );
-}
-
 function isEitherShortHand(property1: string, property2: string): boolean {
   const shorthands = new Set(['margin', 'padding', 'border', 'flex']);
-  if (shorthands.has(property1)) {
-    return property2.startsWith(property1);
-  }
-  if (shorthands.has(property2)) {
-    return property1.startsWith(property2);
-  }
+  if (shorthands.has(property1)) return property2.startsWith(property1);
+  if (shorthands.has(property2)) return property1.startsWith(property2);
   return false;
+}
+
+// Exported helpers accept `unknown` and narrow through `isAstNode`:
+// callers in the vendored plugin still hand over untyped nodes, so
+// the typed implementations above never see an un-narrowed node.
+function containsStyleSheetObject(
+  node: unknown,
+  objectNames: string[],
+): boolean {
+  return isAstNode(node) && containsStyleSheetObjectInNode(node, objectNames);
+}
+
+function containsCreateCall(node: unknown): boolean {
+  return isAstNode(node) && containsCreateCallInNode(node);
+}
+
+function isStyleSheetDeclaration(
+  node: unknown,
+  settings: Record<string, unknown>,
+): boolean {
+  return isAstNode(node) && isStyleSheetDeclarationInNode(node, settings);
+}
+
+function getStyleSheetName(node: unknown): string | undefined {
+  if (!isAstNode(node)) return undefined;
+  const parent = node.parent ?? undefined;
+  const id = parent ? nodeChild(parent, 'id') : undefined;
+  return id ? nameProp(id) : undefined;
+}
+
+function getStyleDeclarations(node: unknown): AstNode[] {
+  if (!isAstNode(node)) return [];
+  return firstArgumentProperties(node).filter(p => p.type === 'Property');
+}
+
+function getPropertiesChunks(properties: unknown): AstNode[][] {
+  if (!Array.isArray(properties)) return [];
+  const nodes = properties.filter((p): p is AstNode => isAstNode(p));
+  return chunkProperties(nodes);
+}
+
+function getStyleDeclarationsChunks(node: unknown): AstNode[][] {
+  return isAstNode(node) ? chunkProperties(firstArgumentProperties(node)) : [];
+}
+
+function getExpressionIdentifier(node: unknown): string {
+  return isAstNode(node) ? expressionIdentifier(node) : '';
+}
+
+function getStylePropertyIdentifier(node: unknown): string {
+  if (!isAstNode(node)) return '';
+  const key = nodeChild(node, 'key');
+  return key ? expressionIdentifier(key) : '';
+}
+
+function isStyleAttribute(node: unknown): boolean {
+  if (!isAstNode(node) || node.type !== 'JSXAttribute') return false;
+  const nameNode = nodeChild(node, 'name');
+  const attributeName = nameNode ? nameProp(nameNode) : undefined;
+  return attributeName?.toLowerCase().includes('style') ?? false;
 }
 
 export const declarationHelpers = {
   containsCreateCall,
   containsStyleSheetObject,
   getExpressionIdentifier,
-  getPropertiesChunks: chunkProperties,
+  getPropertiesChunks,
   getStyleDeclarations,
   getStyleDeclarationsChunks,
   getStylePropertyIdentifier,
