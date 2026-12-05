@@ -47,8 +47,13 @@ switch (command) {
       const result = spawnSync(invocation.command, invocation.args, {
         stdio: 'inherit',
       });
-      const errorCode = (result.error as NodeJS.ErrnoException | undefined)
-        ?.code;
+      const spawnError = result.error;
+      const errorCode =
+        spawnError &&
+        'code' in spawnError &&
+        typeof spawnError.code === 'string'
+          ? spawnError.code
+          : undefined;
       if (errorCode === 'ENOENT') {
         console.warn(
           'actionlint is not installed; skipping the workflow lint stage.',

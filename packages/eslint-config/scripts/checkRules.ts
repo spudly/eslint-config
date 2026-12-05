@@ -75,8 +75,8 @@ function deprecationOf(rule: unknown): {
   const replacedBy =
     typeof dep === 'object' && Array.isArray(dep.replacedBy)
       ? dep.replacedBy
-          .map(entry => entry?.rule?.name)
-          .filter((name): name is string => Boolean(name))
+          .map(entry => entry.rule?.name)
+          .filter((name): name is string => name !== undefined)
       : [];
   return {deprecated: true, replacedBy};
 }
@@ -93,6 +93,7 @@ function registerAvailable(
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- builtinRules is the only core-rule enumeration API ESLint 10 exposes; the use-at-your-own-risk types mark the whole entry point deprecated with no replacement
 for (const [name, rule] of builtinRules) {
   registerAvailable(name, rule, 'eslint core');
 }
