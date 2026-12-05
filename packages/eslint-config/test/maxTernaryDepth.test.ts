@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 
 import maxTernaryDepthPlugin from '../dist/max-ternary-depth-plugin.js';
 import {base} from '../dist/index.js';
@@ -21,7 +21,7 @@ function ruleIds(code: string, entry: unknown = 'warn', filename = 'x.ts') {
       files: ['**/*.{ts,tsx,jsx}'],
       languageOptions: {parserOptions: {ecmaFeatures: {jsx: true}}},
       plugins: {
-        'max-ternary-depth': maxTernaryDepthPlugin as unknown as ESLint.Plugin,
+        'max-ternary-depth': maxTernaryDepthPlugin,
       },
       rules: {[RULE_ID]: entry as LinterTypes.RuleEntry},
     },

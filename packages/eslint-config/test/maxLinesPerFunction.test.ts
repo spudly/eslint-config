@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
 import maxLinesPerFunctionPlugin from '../dist/max-lines-per-function-plugin.js';
@@ -47,8 +47,7 @@ function findings(code: string, ruleId: string, filename = 'fixture.tsx') {
         ? {}
         : {
             plugins: {
-              'max-lines-per-function':
-                maxLinesPerFunctionPlugin as unknown as ESLint.Plugin,
+              'max-lines-per-function': maxLinesPerFunctionPlugin,
             },
           }),
       rules: {[ruleId]: ['error', OPTIONS] as LinterTypes.RuleEntry},

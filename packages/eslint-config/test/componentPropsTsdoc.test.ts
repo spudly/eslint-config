@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
 import componentPropsTsdocPlugin from '../dist/component-props-tsdoc-plugin.js';
@@ -23,8 +23,7 @@ function config(): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'component-props-tsdoc':
-          componentPropsTsdocPlugin as unknown as ESLint.Plugin,
+        'component-props-tsdoc': componentPropsTsdocPlugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,

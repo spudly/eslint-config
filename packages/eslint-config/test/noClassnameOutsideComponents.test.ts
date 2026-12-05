@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 
 import noClassnameOutsideComponentsPlugin from '../dist/no-classname-outside-components-plugin.js';
 import {noClassnameOutsideComponents} from '../dist/index.js';
@@ -45,7 +45,7 @@ function messageIds(
       // configuration found" notice instead of linting it. Under
       // the CLI such a file is simply not linted — zero reports —
       // so drop ruleId-null notices and keep only rule reports.
-      .filter(m => m.ruleId != null)
+      .filter(m => m.ruleId !== null)
       .map(m => m.messageId)
   );
 }
@@ -57,8 +57,7 @@ function withSeverity(severity: 'error' | 'warn'): LinterTypes.Config[] {
       // needs a `files:` glob before ESLint matches .tsx files.
       files: ['**/*.tsx'],
       plugins: {
-        'no-classname-outside-components':
-          noClassnameOutsideComponentsPlugin as unknown as ESLint.Plugin,
+        'no-classname-outside-components': noClassnameOutsideComponentsPlugin,
       },
       rules: {
         'no-classname-outside-components/no-classname-outside-components':

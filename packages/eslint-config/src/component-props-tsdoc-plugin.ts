@@ -7,7 +7,7 @@ import {
   isPascalCase,
   returnsJsx,
 } from './react-component-detection.js';
-import {nodeChild, nodeChildren, stringProp} from './ast-node.js';
+import {nodeChild, nodeChildren, stringProp, unknownProp} from './ast-node.js';
 import type {AstNode} from './react-component-detection.js';
 
 /**
@@ -134,9 +134,12 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
             if (reported.has(start) || hasTsdoc(member)) continue;
             reported.add(start);
             const key = nodeChild(member, 'key');
+            const keyValue = key ? unknownProp(key, 'value') : undefined;
             const prop =
               (key ? stringProp(key, 'name') : undefined) ??
-              String(key?.value ?? 'unknown');
+              (typeof keyValue === 'string' || typeof keyValue === 'number'
+                ? String(keyValue)
+                : 'unknown');
             context.report({
               node: member,
               messageId: 'missingDescription',
@@ -174,10 +177,7 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
               const body = nodeChild(decl.node, 'body');
               // Interface `extends` members are inherited: the
               // body alone is what this declaration declares.
-              checkMembers(
-                body ? nodeChildren(body, 'body') : [],
-                component,
-              );
+              checkMembers(body ? nodeChildren(body, 'body') : [], component);
             } else {
               checkType(
                 decl.node.typeAnnotation as AstNode,

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint} from 'eslint';
 
 import noMarginSpacingPlugin, {
   marginProps,
@@ -49,7 +48,7 @@ function withSeverity(severity: 'error' | 'warn'): Linter.Config[] {
       // a `files:` glob before ESLint matches .tsx files at all.
       files: ['**/*.tsx'],
       plugins: {
-        'no-margin-spacing': noMarginSpacingPlugin as unknown as ESLint.Plugin,
+        'no-margin-spacing': noMarginSpacingPlugin,
       },
       rules: {'no-margin-spacing/no-margin-spacing': severity},
     },

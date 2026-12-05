@@ -1,5 +1,8 @@
 import type {ESLint} from 'eslint';
 
+import type {AstNode} from './ast-node.js';
+import {isAstNode, nodeChild} from './ast-node.js';
+
 /**
  * The `max-ternary-depth` plugin — a hand-written rule for this
  * package (issue #100). Ternaries may nest no more than `max`
@@ -10,16 +13,65 @@ import type {ESLint} from 'eslint';
  * : w` is depth 3. A ternary in a test position does not count,
  * and one inside a nested function starts a fresh count.
  */
-type AstNode = {
-  type: string;
-  [key: string]: unknown;
-};
-
 const FUNCTION_TYPES = new Set([
   'ArrowFunctionExpression',
   'FunctionDeclaration',
   'FunctionExpression',
 ]);
+
+type VisitorKeys = Record<string, string[]>;
+
+type ReportDescriptor = {
+  data: {depth: string; max: string};
+  messageId: string;
+  node: AstNode;
+};
+
+type RuleContext = {report: (descriptor: ReportDescriptor) => void};
+
+type WalkDeps = {
+  context: RuleContext;
+  max: number;
+  visitorKeys: VisitorKeys;
+};
+
+function walkChildren(
+  node: AstNode,
+  enclosingDepth: number,
+  deps: WalkDeps,
+): void {
+  for (const key of deps.visitorKeys[node.type] ?? []) {
+    const child: unknown = node[key];
+    if (Array.isArray(child)) {
+      for (const entry of child) {
+        if (isAstNode(entry)) walk(entry, enclosingDepth, deps);
+      }
+    } else if (isAstNode(child)) {
+      walk(child, enclosingDepth, deps);
+    }
+  }
+}
+
+function walk(node: AstNode, enclosingDepth: number, deps: WalkDeps): void {
+  if (node.type === 'ConditionalExpression') {
+    const depth = enclosingDepth + 1;
+    if (depth > deps.max) {
+      deps.context.report({
+        node,
+        messageId: 'tooDeep',
+        data: {depth: String(depth), max: String(deps.max)},
+      });
+    }
+    const test = nodeChild(node, 'test');
+    if (test) walk(test, enclosingDepth, deps);
+    const consequent = nodeChild(node, 'consequent');
+    if (consequent) walk(consequent, depth, deps);
+    const alternate = nodeChild(node, 'alternate');
+    if (alternate) walk(alternate, depth, deps);
+    return;
+  }
+  walkChildren(node, FUNCTION_TYPES.has(node.type) ? 0 : enclosingDepth, deps);
+}
 
 const maxTernaryDepthPlugin: ESLint.Plugin = {
   rules: {
@@ -44,50 +96,14 @@ const maxTernaryDepthPlugin: ESLint.Plugin = {
       },
       create(context) {
         const option = (context.options[0] ?? {}) as {max?: number};
-        const max = option.max ?? 2;
-        const sourceCode = context.sourceCode;
-        const visitorKeys = sourceCode.visitorKeys ?? {};
-
-        const walkChildren = (node: AstNode, enclosingDepth: number) => {
-          for (const key of visitorKeys[node.type] ?? []) {
-            const child = node[key];
-            if (Array.isArray(child)) {
-              for (const entry of child) {
-                if (entry && typeof entry === 'object' && 'type' in entry) {
-                  walk(entry as AstNode, enclosingDepth);
-                }
-              }
-            } else if (child && typeof child === 'object' && 'type' in child) {
-              walk(child as AstNode, enclosingDepth);
-            }
-          }
+        const deps: WalkDeps = {
+          context,
+          max: option.max ?? 2,
+          visitorKeys: context.sourceCode.visitorKeys ?? {},
         };
-
-        const walk = (node: AstNode, enclosingDepth: number): void => {
-          if (node.type === 'ConditionalExpression') {
-            const depth = enclosingDepth + 1;
-            if (depth > max) {
-              context.report({
-                node: node as never,
-                messageId: 'tooDeep',
-                data: {depth: String(depth), max: String(max)},
-              });
-            }
-            walk(node.test as AstNode, enclosingDepth);
-            walk(node.consequent as AstNode, depth);
-            walk(node.alternate as AstNode, depth);
-            return;
-          }
-          if (FUNCTION_TYPES.has(node.type)) {
-            walkChildren(node, 0);
-            return;
-          }
-          walkChildren(node, enclosingDepth);
-        };
-
         return {
-          Program(node) {
-            walk(node as unknown as AstNode, 0);
+          Program(node: AstNode) {
+            walk(node, 0, deps);
           },
         };
       },
