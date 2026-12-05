@@ -48,6 +48,24 @@ test('base: new-cap fires on a capitalized function called without new (issue #8
   assert.ok(!good.includes('new-cap'), `got: ${good.join(', ')}`);
 });
 
+test('base: max-comment-lines fires on an over-long comment block (issue #84)', () => {
+  const bad = ruleIds(
+    `/*\n${' * x\n'.repeat(9)} */\nconst x = 1;\n`,
+    [...base],
+    'x.js',
+  );
+  assert.ok(
+    bad.includes('max-comment-lines/max-comment-lines'),
+    `got: ${bad.join(', ')}`,
+  );
+  const good = ruleIds(
+    `/*\n${' * x\n'.repeat(8)} */\nconst x = 1;\n`,
+    [...base],
+    'x.js',
+  );
+  assert.ok(!good.includes('max-comment-lines/max-comment-lines'));
+});
+
 test('base: eslint-comments requires a reason on disables', () => {
   const code = '// eslint-disable-next-line no-console\nconsole.log(1);\n';
   const ids = ruleIds(code, [...base], 'x.js');

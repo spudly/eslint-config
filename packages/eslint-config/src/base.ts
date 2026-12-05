@@ -5,6 +5,7 @@ import type {Linter} from 'eslint';
 
 import coverageIgnore from './coverage-ignore.js';
 import importX from './import-x.js';
+import maxCommentLines from './max-comment-lines.js';
 import testColocation from './test-colocation.js';
 import unicorn from './unicorn.js';
 
@@ -375,8 +376,8 @@ const eslintComments: Linter.Config[] = [
 /**
  * The shared base, composed in the order Stephen's export surface
  * promises: core, import-x, unicorn, CommonJS overrides (after
- * import-x/unicorn), eslint-comments, coverage-ignore, and Prettier
- * last.
+ * import-x/unicorn), eslint-comments, coverage-ignore,
+ * max-comment-lines, and Prettier last.
  */
 export const base: Linter.Config[] = [
   ...baseCore,
@@ -386,6 +387,7 @@ export const base: Linter.Config[] = [
   ...eslintComments,
   ...coverageIgnore,
   ...testColocation,
+  ...maxCommentLines,
   // --- 13. Prettier -- last, disables formatting conflicts ---
   prettier,
 ];
