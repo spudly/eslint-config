@@ -262,7 +262,13 @@ const baseCore: Linter.Config[] = [
       'max-depth': 'off', // max-lines-per-function enforces function complexity adequately
       'max-nested-callbacks': 'off', // async/await eliminates callback nesting in this project
       'max-statements': 'off', // max-lines-per-function is a better proxy for function complexity
-      'new-cap': 'off', // we use arrow functions for components; class constructors are banned
+      // warn since 2026-12-04; promotes to 'error' on/after 2027-01-04
+      // (issue #27 severity policy, monthly promotion run; issue #82:
+      // capitalized functions are classes, constructors, or components
+      // — they must be constructed with `new`, never called directly;
+      // the global built-in conversions (Number, String, ...) are
+      // exempt by the rule itself when they reference the global)
+      'new-cap': ['warn', {newIsCap: true, capIsNew: true}],
       'no-continue': 'off', // too opinionated; continue is sometimes cleaner than nested if
       'no-inline-comments': 'off', // inline comments above code are acceptable
       'no-lonely-if': 'off', // superseded by unicorn/no-lonely-if
