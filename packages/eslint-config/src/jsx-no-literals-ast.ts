@@ -1,4 +1,5 @@
-import type {AstNode} from './jsx-no-literals-config.js';
+import type {AstNode} from './ast-node.js';
+import {nodeChild, stringProp} from './ast-node.js';
 import {jsxElementTypes} from './jsx-no-literals-config.js';
 
 /**
@@ -14,11 +15,15 @@ export type ElementNameFragment = {name: string; compoundName?: string};
  * Supports nested MemberExpressions, i.e. `require('foo').nested`.
  */
 export function isRequireStatement(node: AstNode): boolean {
-  if (node.type === 'CallExpression' && node.callee.type === 'Identifier') {
-    return node.callee.name === 'require';
+  if (node.type === 'CallExpression') {
+    const callee = nodeChild(node, 'callee');
+    return (
+      callee?.type === 'Identifier' && stringProp(callee, 'name') === 'require'
+    );
   }
   if (node.type === 'MemberExpression') {
-    return isRequireStatement(node.object);
+    const object = nodeChild(node, 'object');
+    return object ? isRequireStatement(object) : false;
   }
   return false;
 }
@@ -28,15 +33,20 @@ function getMemberElementName(
   renamedImportMap: Map<string, string>,
 ): ElementNameFragment | undefined {
   const nameFragments: string[] = [];
-  let current: AstNode = node.openingElement.name;
-  while (current.type === 'JSXMemberExpression') {
-    if (current.property.type === 'JSXIdentifier') {
-      nameFragments.unshift(current.property.name);
+  const openingElement = nodeChild(node, 'openingElement');
+  let current = openingElement ? nodeChild(openingElement, 'name') : undefined;
+  while (current?.type === 'JSXMemberExpression') {
+    const property = nodeChild(current, 'property');
+    if (property?.type === 'JSXIdentifier') {
+      const propertyName = stringProp(property, 'name');
+      if (propertyName) nameFragments.unshift(propertyName);
     }
-    current = current.object;
+    current = nodeChild(current, 'object');
   }
-  if (current.type !== 'JSXIdentifier') return undefined;
-  nameFragments.unshift(current.name);
+  if (current?.type !== 'JSXIdentifier') return undefined;
+  const rootName = stringProp(current, 'name');
+  if (!rootName) return undefined;
+  nameFragments.unshift(rootName);
   const rootFragment = nameFragments[0];
   if (rootFragment) {
     const rootFragmentRenamed = renamedImportMap.get(rootFragment);
@@ -56,11 +66,16 @@ export function getJSXElementName(
   node: AstNode,
   renamedImportMap: Map<string, string>,
 ): ElementNameFragment | undefined {
-  if (node.openingElement.name.type === 'JSXIdentifier') {
-    const name: string = node.openingElement.name.name;
-    return {name: renamedImportMap.get(name) || name, compoundName: undefined};
+  const openingElement = nodeChild(node, 'openingElement');
+  const nameNode = openingElement
+    ? nodeChild(openingElement, 'name')
+    : undefined;
+  if (nameNode?.type === 'JSXIdentifier') {
+    const name = stringProp(nameNode, 'name');
+    if (!name) return undefined;
+    return {name: renamedImportMap.get(name) ?? name, compoundName: undefined};
   }
-  if (node.openingElement.name.type === 'JSXMemberExpression') {
+  if (nameNode?.type === 'JSXMemberExpression') {
     return getMemberElementName(node, renamedImportMap);
   }
   return undefined;
@@ -69,20 +84,22 @@ export function getJSXElementName(
 /** Gets all JSXElement ancestor nodes for the given node. */
 export function getJSXElementAncestors(node: AstNode): AstNode[] {
   const ancestors: AstNode[] = [];
-  let current: AstNode = node;
+  let current: AstNode | undefined = node;
   while (current) {
     if (current.type === 'JSXElement') ancestors.push(current);
-    current = current.parent;
+    current = current.parent ?? undefined;
   }
   return ancestors;
 }
 
 export function getParentIgnoringBinaryExpressions(node: AstNode): AstNode {
   let current: AstNode = node;
-  while (current.parent.type === 'BinaryExpression') {
+  while (current.parent?.type === 'BinaryExpression') {
     current = current.parent;
   }
-  return current.parent;
+  // A node reached by traversal always has a parent; the node
+  // itself is the fallback for a detached root.
+  return current.parent ?? current;
 }
 
 export function getParentAndGrandParent(node: AstNode): {
@@ -90,7 +107,7 @@ export function getParentAndGrandParent(node: AstNode): {
   grandParent: AstNode;
 } {
   const parent = getParentIgnoringBinaryExpressions(node);
-  return {parent, grandParent: parent.parent};
+  return {parent, grandParent: parent.parent ?? parent};
 }
 
 export function hasJSXElementParentOrGrandParent(node: AstNode): boolean {
@@ -102,5 +119,8 @@ export function hasJSXElementParentOrGrandParent(node: AstNode): boolean {
 
 /** The name of a JSX attribute node, when it is a plain identifier. */
 export function getAttributeName(node: AstNode): string | undefined {
-  return node.name.type === 'JSXIdentifier' ? node.name.name : undefined;
+  const nameNode = nodeChild(node, 'name');
+  return nameNode?.type === 'JSXIdentifier'
+    ? stringProp(nameNode, 'name')
+    : undefined;
 }

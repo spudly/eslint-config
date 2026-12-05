@@ -1,10 +1,11 @@
+import type {AstNode} from './ast-node.js';
+import {stringProp, unknownProp} from './ast-node.js';
 import {
   getJSXElementAncestors,
   getJSXElementName,
   getParentIgnoringBinaryExpressions,
 } from './jsx-no-literals-ast.js';
 import type {
-  AstNode,
   Config,
   OverrideConfig,
   ResolvedConfig,
@@ -21,9 +22,10 @@ function isStandardJSXNode(
   resolvedConfig: ResolvedConfig,
   parent: AstNode,
 ): boolean {
+  const value = stringProp(node, 'value');
   if (
-    typeof node.value !== 'string' ||
-    reIsWhiteSpace.test(node.value) ||
+    value === undefined ||
+    reIsWhiteSpace.test(value) ||
     !standardJSXNodeParentTypes.has(parent.type)
   ) {
     return false;
@@ -42,12 +44,20 @@ export function isViableTextNode(
   resolvedConfig: ResolvedConfig,
 ): boolean {
   // A literal with no letters or numbers is not copy.
-  if (typeof node.value === 'string' && !hasLettersOrNumbers(node.value)) {
+  const value = stringProp(node, 'value');
+  if (value !== undefined && !hasLettersOrNumbers(value)) {
     return false;
   }
-  const textValues = [trimIfString(node.raw), trimIfString(node.value)];
+  const textValues = [
+    trimIfString(unknownProp(node, 'raw')),
+    trimIfString(unknownProp(node, 'value')),
+  ];
   if (
-    textValues.some(value => resolvedConfig.allowedStrings.has(value as string))
+    textValues.some(
+      textValue =>
+        typeof textValue === 'string' &&
+        resolvedConfig.allowedStrings.has(textValue),
+    )
   ) {
     return false;
   }
@@ -102,7 +112,7 @@ export function getOverrideConfig(
 }
 
 export function shouldAllowElement(resolvedConfig: ResolvedConfig): boolean {
-  return resolvedConfig.type === 'override' && !!resolvedConfig.allowElement;
+  return resolvedConfig.type === 'override' && resolvedConfig.allowElement;
 }
 
 export function defaultMessageId(

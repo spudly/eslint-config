@@ -1,5 +1,7 @@
 import type {ESLint} from 'eslint';
 
+import type {AstNode} from './ast-node.js';
+import {nodeChild, nodeChildren, stringProp} from './ast-node.js';
 import {
   annotationPath,
   hasTypeParameters,
@@ -7,7 +9,6 @@ import {
   isPascalCase,
   returnsJsx,
 } from './react-component-detection.js';
-import type {AstNode} from './react-component-detection.js';
 
 /**
  * Components must be const arrow functions typed `FC<Props>`:
@@ -36,29 +37,29 @@ function isExported(checker: Checker, node: AstNode, name: string): boolean {
   // whose parent is the export node.
   const parent = node.parent;
   const grandparent = parent?.parent;
-  if (
+  return (
     parent?.type === 'ExportNamedDeclaration' ||
     parent?.type === 'ExportDefaultDeclaration' ||
     grandparent?.type === 'ExportNamedDeclaration' ||
-    grandparent?.type === 'ExportDefaultDeclaration'
-  ) {
-    return true;
-  }
-  return checker.exportedNames.has(name);
+    grandparent?.type === 'ExportDefaultDeclaration' ||
+    checker.exportedNames.has(name)
+  );
 }
 
 function collectExportedNames(node: AstNode, exportedNames: Set<string>): void {
-  for (const statement of node.body as AstNode[]) {
+  for (const statement of nodeChildren(node, 'body')) {
     if (statement.type !== 'ExportNamedDeclaration') continue;
-    for (const specifier of (statement.specifiers ?? []) as AstNode[]) {
-      const local = specifier.local?.name as string | undefined;
-      if (local) exportedNames.add(local);
+    for (const specifier of nodeChildren(statement, 'specifiers')) {
+      const local = nodeChild(specifier, 'local');
+      const localName = local ? stringProp(local, 'name') : undefined;
+      if (localName) exportedNames.add(localName);
     }
   }
 }
 
 function checkFunctionDeclaration(checker: Checker, node: AstNode): void {
-  const name = node.id?.name as string | undefined;
+  const id = nodeChild(node, 'id');
+  const name = id ? stringProp(id, 'name') : undefined;
   if (!name || !isPascalCase(name)) return;
   if (hasTypeParameters(node)) return; // generic: exempt
   if (!returnsJsx(node)) return;
@@ -87,7 +88,8 @@ function checkArrowDeclarator(
   if (hasTypeParameters(init)) return; // generic: exempt
   // An FC-annotated declarator is a component by declaration; any
   // other arrow declarator must return JSX to count as one.
-  const annotation = (node as {id: AstNode}).id.typeAnnotation;
+  const id = nodeChild(node, 'id');
+  const annotation = id ? nodeChild(id, 'typeAnnotation') : undefined;
   const declaredComponent = annotation ? isFcAnnotation(annotation) : false;
   if (!declaredComponent && !returnsJsx(init)) return;
   if (checker.onlyExported && !isExported(checker, node, name)) return;
@@ -104,10 +106,11 @@ function checkArrowDeclarator(
 }
 
 function checkDeclarator(checker: Checker, node: AstNode): void {
-  const {id, init} = node as {id: AstNode; init: AstNode};
+  const id = nodeChild(node, 'id');
+  const init = nodeChild(node, 'init');
   if (id?.type !== 'Identifier' || !init) return;
-  const name = id.name as string;
-  if (!isPascalCase(name)) return;
+  const name = stringProp(id, 'name');
+  if (!name || !isPascalCase(name)) return;
   if (init.type === 'FunctionExpression') {
     checkFunctionExpressionDeclarator(checker, node, name, init);
     return;

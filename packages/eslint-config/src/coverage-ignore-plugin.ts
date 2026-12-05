@@ -28,7 +28,7 @@ const coverageIgnorePlugin: ESLint.Plugin = {
       create(context) {
         return {
           Program(node: AST.Program) {
-            for (const comment of node.comments ?? []) {
+            for (const comment of node.comments) {
               const value = comment.value.trim();
               if (
                 /^(?:istanbul|c8)\s+ignore\b/.test(value) &&

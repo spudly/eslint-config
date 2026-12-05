@@ -1,3 +1,12 @@
+import type {AstNode as TypedNode} from './ast-node.js';
+import {
+  childNodes,
+  hasProp,
+  isAstNode,
+  nodeChild,
+  stringProp,
+} from './ast-node.js';
+
 /**
  * Shared syntactic component detection for the hand-written rules
  * (issues #76/#77), shared so they cannot drift on what a component
@@ -22,59 +31,54 @@ export function isPascalCase(name: string): boolean {
 }
 
 /** Does this expression contain JSX, without crossing a function boundary? */
-function containsJsx(node: AstNode): boolean {
-  if (!node || typeof node.type !== 'string') return false;
+function containsJsx(node: TypedNode): boolean {
   if (node.type === 'JSXElement' || node.type === 'JSXFragment') return true;
-  if (FUNCTION_TYPES.has(node.type as string)) return false;
-  for (const key of Object.keys(node)) {
-    if (key === 'parent') continue;
-    const value = node[key];
-    if (Array.isArray(value)) {
-      if (value.some(item => containsJsx(item))) return true;
-    } else if (value && typeof value.type === 'string' && containsJsx(value))
-      return true;
-  }
-  return false;
+  if (FUNCTION_TYPES.has(node.type)) return false;
+  return childNodes(node).some(child => containsJsx(child));
 }
 
 /** Does a function node's own body return JSX? */
 export function returnsJsx(fn: AstNode): boolean {
-  if (fn.body?.type !== 'BlockStatement') {
-    return containsJsx(fn.body);
+  if (!isAstNode(fn)) return false;
+  const body = nodeChild(fn, 'body');
+  if (body?.type !== 'BlockStatement') {
+    return body ? containsJsx(body) : false;
   }
   // Only this function's own return statements count — a return
   // inside a nested function belongs to that function, so the
   // walk stops at nested function boundaries.
-  const stack: AstNode[] = [...(fn.body.body as AstNode[])];
+  const stack: TypedNode[] = [...childNodes(body)];
   while (stack.length > 0) {
     const node = stack.pop();
-    if (!node || typeof node.type !== 'string') continue;
+    if (!node) continue;
     if (node.type === 'ReturnStatement') {
-      if (containsJsx(node.argument)) return true;
+      const argument = nodeChild(node, 'argument');
+      if (argument && containsJsx(argument)) return true;
       continue;
     }
-    if (FUNCTION_TYPES.has(node.type as string)) continue;
-    for (const key of Object.keys(node)) {
-      if (key === 'parent') continue;
-      const value = node[key];
-      if (Array.isArray(value)) stack.push(...value);
-      else if (value && typeof value.type === 'string') stack.push(value);
-    }
+    if (FUNCTION_TYPES.has(node.type)) continue;
+    stack.push(...childNodes(node));
   }
   return false;
 }
 
 /** The annotation's type name path, e.g. ['FC'] or ['React', 'FC']. */
 export function annotationPath(annotation: AstNode): string[] | undefined {
-  const typeNode = annotation?.typeAnnotation;
+  if (!isAstNode(annotation)) return undefined;
+  const typeNode = nodeChild(annotation, 'typeAnnotation');
   if (typeNode?.type !== 'TSTypeReference') return undefined;
   const parts: string[] = [];
-  let current = typeNode.typeName;
+  let current = nodeChild(typeNode, 'typeName');
   while (current?.type === 'TSQualifiedName') {
-    parts.unshift(current.right.name as string);
-    current = current.left;
+    const right = nodeChild(current, 'right');
+    const rightName = right ? stringProp(right, 'name') : undefined;
+    if (rightName) parts.unshift(rightName);
+    current = nodeChild(current, 'left');
   }
-  if (current?.type === 'Identifier') parts.unshift(current.name as string);
+  if (current?.type === 'Identifier') {
+    const name = stringProp(current, 'name');
+    if (name) parts.unshift(name);
+  }
   return parts.length > 0 ? parts : undefined;
 }
 
@@ -88,5 +92,6 @@ export function isFcAnnotation(annotation: AstNode): boolean {
 }
 
 export function hasTypeParameters(fn: AstNode): boolean {
-  return Boolean(fn.typeParameters ?? fn.typeParams);
+  if (!isAstNode(fn)) return false;
+  return hasProp(fn, 'typeParameters') || hasProp(fn, 'typeParams');
 }
