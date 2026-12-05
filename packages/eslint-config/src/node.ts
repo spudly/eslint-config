@@ -22,7 +22,7 @@ import type {Linter} from 'eslint';
  * })),
  * ```
  */
-export const node: Linter.Config[] = [
+const node: Linter.Config[] = [
   {
     plugins: {n: nPlugin},
     rules: {

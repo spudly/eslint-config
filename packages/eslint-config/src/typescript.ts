@@ -45,7 +45,7 @@ import tseslint from 'typescript-eslint';
  * consumers whose layout needs it override `tsconfigRootDir` in a
  * local block.
  */
-export const typescript: Linter.Config[] = [
+const typescript: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,mts,cts}'],
     plugins: {'@typescript-eslint': tseslint.plugin},
@@ -99,7 +99,10 @@ export const typescript: Linter.Config[] = [
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-extra-non-null-assertion': 'error',
       '@typescript-eslint/no-extraneous-class': 'error',
-      '@typescript-eslint/no-floating-promises': 'error',
+      // warn since 2026-12-05 with ignoreVoid: false; promotes to
+      // 'error' on/after 2027-01-04 (issue #86: void must not silence
+      // floating promises — handle them instead)
+      '@typescript-eslint/no-floating-promises': ['warn', {ignoreVoid: false}],
       '@typescript-eslint/no-for-in-array': 'error',
       '@typescript-eslint/no-generated-empty-object-type': 'error', // added at restoration (#67): type operations resolving to the empty-object type are the no-empty-object-type hazard in computed form; the no-unsafe family is 'error'
       '@typescript-eslint/no-implied-eval': 'error',

@@ -165,6 +165,14 @@ test('composition: base enables max-comment-lines at warn (issue #84)', () => {
   );
 });
 
+test('composition: base enables core no-void at warn (issue #86)', () => {
+  assert.equal(
+    effectiveSeverity(base, 'no-void'),
+    'warn',
+    'no-void starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
+  );
+});
+
 test('composition: typescript is a real typescript-eslint section (issue #67)', () => {
   assert.ok(typescript.length > 0);
   const [block] = typescript;
@@ -175,8 +183,8 @@ test('composition: typescript is a real typescript-eslint section (issue #67)', 
   );
   assert.equal(
     effectiveSeverity(typescript, '@typescript-eslint/no-floating-promises'),
-    'error',
-    'type-aware signature rule survives the port at error',
+    'warn',
+    'no-floating-promises ramps at warn with ignoreVoid: false (issue #86; promotes to error on/after 2027-01-04)',
   );
   assert.equal(
     effectiveSeverity(typescript, '@typescript-eslint/require-await'),

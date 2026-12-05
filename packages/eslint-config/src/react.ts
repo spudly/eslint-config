@@ -51,7 +51,7 @@ const reactHooks = reactHooksPlugin as unknown as ESLint.Plugin;
  * no dependency chain, so they load under TypeScript 7 today,
  * unlike the pending @eslint-react set.
  */
-export const react: Linter.Config[] = [
+const react: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
     plugins: {'react-hooks': reactHooks},

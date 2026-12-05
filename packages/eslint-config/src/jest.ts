@@ -20,7 +20,7 @@ import noSourceReadsInTestsPlugin from './no-source-reads-in-tests-plugin.js';
  * blocks with their paths mapped on). Every rule is explicitly
  * configured with its rationale inline.
  */
-export const jest: Linter.Config[] = [
+const jest: Linter.Config[] = [
   {
     files: [
       '**/*.test.{ts,js,tsx,jsx,cjs}',
