@@ -193,7 +193,10 @@ const baseCore: Linter.Config[] = [
       'no-useless-rename': 'error', // `import {a as a}` → `import {a}`
       'no-useless-return': 'error', // return at the end of a void function is noise
       'no-var': 'error', // always use const or let
-      'no-void': 'off', // we use void to intentionally discard promise return values
+      // warn since 2026-12-05; promotes to 'error' on/after 2027-01-04
+      // (issue #27 severity policy, monthly promotion run; issue #86:
+      // void must not silence floating promises — handle them instead)
+      'no-void': 'warn',
       'no-warning-comments': 'off', // TODO/FIXME comments are acceptable for tracking work
       'object-shorthand': 'error', // {a: a} → {a}
       'one-var': 'off', // too opinionated; separate declarations are often clearer
