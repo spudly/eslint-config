@@ -41,7 +41,7 @@ import noMarginSpacingPlugin from './no-margin-spacing-plugin.js';
  * Consumers already enforcing the rule at 'error', like the design
  * system, override the severity in their own config when adopting.
  */
-export const noMarginSpacing: Linter.Config[] = [
+const noMarginSpacing: Linter.Config[] = [
   {
     plugins: {'no-margin-spacing': noMarginSpacingPlugin},
     rules: {'no-margin-spacing/no-margin-spacing': 'warn'},
