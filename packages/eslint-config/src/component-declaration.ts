@@ -52,4 +52,3 @@ export const componentDeclaration: Linter.Config[] = [
   },
 ];
 
-export default componentDeclaration;

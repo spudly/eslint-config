@@ -43,4 +43,3 @@ export const noCreateElement: Linter.Config[] = [
   },
 ];
 
-export default noCreateElement;

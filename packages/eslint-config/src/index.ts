@@ -56,11 +56,11 @@
  * composes it yet; when upstream is TS7-compatible it folds back
  * into `react` and the subpath disappears.
  */
-export {base} from './base.js';
+export {default as base} from './base.js';
 export {default as jest} from './jest.js';
 export {default as node} from './node.js';
 export {default as noPageStyling} from './no-page-styling.js';
 export {default as react} from './react.js';
 export {default as reactNative} from './react-native.js';
 export {default as tailwind} from './tailwind.js';
-export {typescript, typescriptPendingIgnores} from './typescript.js';
+export {default as typescript, typescriptPendingIgnores} from './typescript.js';

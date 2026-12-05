@@ -13,7 +13,7 @@ import maxCommentLinesPlugin from './max-comment-lines-plugin.js';
  * precedent) — not a standalone export. Severity: 'warn' (issue
  * #27 policy; promotes to 'error' on/after 2027-01-04).
  */
-export const maxCommentLines: Linter.Config[] = [
+const maxCommentLines: Linter.Config[] = [
   {
     plugins: {'max-comment-lines': maxCommentLinesPlugin},
     rules: {'max-comment-lines/max-comment-lines': ['warn', {max: 10}]},

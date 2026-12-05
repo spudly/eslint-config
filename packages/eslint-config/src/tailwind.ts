@@ -10,7 +10,7 @@ import type {Linter} from 'eslint';
  * version applies it to all component files. Consumers whose Tailwind
  * usage is limited to part of the tree can remap `files` on the block.
  */
-export const tailwind: Linter.Config[] = [
+const tailwind: Linter.Config[] = [
   {
     files: ['**/*.{tsx,jsx}'],
     plugins: {'better-tailwindcss': betterTailwindPlugin},

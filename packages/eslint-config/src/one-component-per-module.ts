@@ -54,4 +54,3 @@ export const oneComponentPerModule: Linter.Config[] = [
   },
 ];
 
-export default oneComponentPerModule;

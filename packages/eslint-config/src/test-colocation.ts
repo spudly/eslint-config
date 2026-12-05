@@ -16,7 +16,7 @@ import testColocationPlugin from './test-colocation-plugin.js';
  * one month — promote on/after 2026-12-07 by the monthly promotion
  * task).
  */
-export const testColocation: Linter.Config[] = [
+const testColocation: Linter.Config[] = [
   {
     plugins: {'test-colocation': testColocationPlugin},
     rules: {'test-colocation/exact-base-name': 'warn'},
