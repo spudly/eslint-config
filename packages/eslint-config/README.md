@@ -85,7 +85,7 @@ below).
 | Export                     | Subpath                                 | Contents                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Source in Eciperay's config                               |
 | -------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `base`                     | `@spudly/eslint-config/base`            | Everything every repo shares: all 292 core ESLint rules explicitly configured; JS-file re-enables for rules superseded by @typescript-eslint; eslint-plugin-import-x and eslint-plugin-unicorn, every rule explicit; the `.cjs` CommonJS overrides; eslint-comments discipline (a reason is required on every inline disable); the `coverage-ignore/require-description` custom rule; eslint-config-prettier last                                                                 | Sections 1, 1b, 3, 4, 4a, 10, 11, 12 (unicorn part), 13   |
-| `react`                    | `@spudly/eslint-config/react`           | eslint-plugin-react-hooks, every rule explicit: the classic rules at `error`, the react-hooks 7 additions held `off`; plus the ported `jsx-no-literals/no-literals` rule at `warn` (no hard-coded user-facing strings, issue #42). Plus the `component-declaration/component-declaration` rule at `warn` (function components must be const arrow functions typed with `FC<Props>`, issue #76). The `@eslint-react` rules moved to `reactPending` pending TS7 support (see below) | Sections 5 (react part), 8c, 12 (react-hooks part)        |
+| `react`                    | `@spudly/eslint-config/react`           | eslint-plugin-react-hooks, every rule explicit: the classic rules at `error`, the react-hooks 7 additions held `off`; plus the ported `jsx-no-literals/no-literals` rule at `warn` (no hard-coded user-facing strings, issue #42). Plus the `component-declaration/component-declaration` rule at `warn` (function components must be const arrow functions typed with `FC<Props>`, issue #76). Plus the `one-component-per-module/one-component-per-module` rule at `warn` (a module exports at most one React component, named after the module, issue #77). The `@eslint-react` rules moved to `reactPending` pending TS7 support (see below) | Sections 5 (react part), 8c, 12 (react-hooks part)        |
 | `reactPending`             | `@spudly/eslint-config/react-pending`   | The full `@eslint-react` rule set, every rule explicit, preserved verbatim — **pending, composed nowhere yet**: @eslint-react's plugin chain crashes on load under TypeScript 7 (issue #8). **Subpath-only**, deliberately not exported from the package root, so root imports stay TS7-safe (see below)                                                                                                                                                                          | Sections 5 (react part), 8c                               |
 | `reactNative`              | `@spudly/eslint-config/react-native`    | The 7 react-native rules, **vendored** (see below): 5 on, 2 off, matching Eciperay severities                                                                                                                                                                                                                                                                                                                                                                                     | Section 5 (react-native part)                             |
 | `node`                     | `@spudly/eslint-config/node`            | eslint-plugin-n for server code, every rule explicit, plus the Oct 2026 additions held `off`. **Rules only — no `files:` globs**; the consuming repo attaches its own server paths (see Usage)                                                                                                                                                                                                                                                                                    | Sections 6, 12 (n part)                                   |
@@ -241,6 +241,29 @@ Hand-written rules live in this package:
   components (`memo(...)`, `forwardRef(...)`, HOC applications)
   and anonymous components. Per the severity policy the rule
   starts at `warn` and promotes to `error` on/after 2027-01-04.
+- **`one-component-per-module/one-component-per-module`** (part of
+  `react`, source `src/one-component-per-module-plugin.ts`, at
+  `warn`) — a module exports at most one React component, and the
+  module (file) is named after the component it exports:
+  `GuestLead` lives in `GuestLead.tsx` (Stephen's directive,
+  2026-12-04, reviewing design-system PR #1006; issue #77).
+  Component detection is the heuristic shared with
+  `component-declaration` (a PascalCase function whose own body
+  returns JSX, or a declarator annotated `FC<...>`, plus class
+  components and call-wrapped components like `memo(...)`).
+  Only exported components count: non-exported helper components
+  are fine, and re-exports define nothing, so barrel modules
+  that only re-export pass. Barrel/index modules (`index.*`),
+  test files (`*.test.*`, `*.spec.*`, `__tests__/`), and story
+  files (`*.stories.*`) are exempt by default — each exemption
+  is an option (`exemptIndexFiles`, `exemptTestFiles`,
+  `exemptStoryFiles`) a consumer can turn off, and the
+  file-name check can be turned off on its own with
+  `checkFileName: false`. Modules exporting no component
+  (utilities, hooks) are untouched, and anonymous
+  default-exported components count toward the limit but skip
+  the name check. Per the severity policy the rule starts at
+  `warn` and promotes to `error` on/after 2027-01-04.
 - **`no-page-styling/no-page-styling`** (standalone `noPageStyling`
   export, source `src/no-page-styling-plugin.ts`, at `warn`) —
   scoped files must not apply styling directly (design-system #119,
@@ -582,6 +605,7 @@ by the monthly promotion run. The rules still at `'warn'`:
 | `no-page-styling/no-page-styling`                   | `noPageStyling` | 2026-11-21 | 2026-12-21       |
 | `no-source-reads-in-tests/no-source-reads-in-tests` | `jest`          | 2026-11-23 | 2026-12-23       |
 | `component-declaration/component-declaration`       | `react`         | 2026-12-04 | 2027-01-04       |
+| `one-component-per-module/one-component-per-module` | `react`         | 2026-12-04 | 2027-01-04       |
 
 The `reactPending` export and `typescriptPendingIgnores` were
 checked as part of this audit: neither ships any rule at `'warn'`
