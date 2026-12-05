@@ -39,4 +39,3 @@ export const componentPropsTsdoc: Linter.Config[] = [
     rules: {'component-props-tsdoc/component-props-tsdoc': 'warn'},
   },
 ];
-
