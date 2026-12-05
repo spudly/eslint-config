@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import type {Linter} from 'eslint';
 
@@ -19,6 +18,8 @@ import {
   typescriptPendingIgnores,
 } from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
+
+import {test} from './nodeTest.ts';
 
 // Composition assertions (issue #3, Option A): targeted, load-bearing
 // facts about how each export is assembled — the plugin registrations,

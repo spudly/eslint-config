@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
+import {test} from './nodeTest.ts';
 import {SOURCE, colocationMessages} from './testColocationHarness.ts';
 
 // Integration tests for test-colocation/exact-base-name (issue #37):

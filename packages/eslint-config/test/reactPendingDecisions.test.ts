@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 
 import {react} from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
+
+import {test} from './nodeTest.ts';
 
 // The @eslint-react rules live in the pending export until upstream
 // is TypeScript 7-compatible (issue #8); the restored composition

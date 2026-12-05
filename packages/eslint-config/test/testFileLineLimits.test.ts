@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 
 import {base} from '../dist/index.js';
+
+import {test} from './nodeTest.ts';
 
 const linter = new Linter();
 

@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {
   base,
@@ -17,6 +16,8 @@ import {
   typescriptPendingIgnores,
 } from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
+
+import {test} from './nodeTest.ts';
 
 // The shared config must not bake in any repo's directory layout:
 // extension/language scoping is intrinsic to the rules and may
@@ -67,8 +68,11 @@ test('no export carries a directory-layout files/ignores glob', () => {
     for (const block of blocks) {
       for (const key of ['files', 'ignores'] as const) {
         for (const pattern of block[key] ?? []) {
-          for (const seg of layoutSegments(pattern as string)) {
-            violations.push(`${name}: ${key} "${pattern}" (segment "${seg}")`);
+          const patternText = pattern as string;
+          for (const seg of layoutSegments(patternText)) {
+            violations.push(
+              `${name}: ${key} "${patternText}" (segment "${seg}")`,
+            );
           }
         }
       }

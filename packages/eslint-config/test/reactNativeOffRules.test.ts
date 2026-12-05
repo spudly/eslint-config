@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 
 import reactNativePlugin from '../dist/react-native-plugin/index.js';
+
+import {test} from './nodeTest.ts';
 
 // sort-styles and split-platform-components ship in the vendored plugin
 // but are 'off' in the reactNative config export (matching Eciperay).
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
   alpha: {margin: 4},
 });\n`;
   const ids = ruleIds(bad, 'react-native/sort-styles', 'Comp.jsx');
-  assert.ok(ids.includes('react-native/sort-styles'), `got: ${ids}`);
+  assert.ok(ids.includes('react-native/sort-styles'), `got: ${ids.join(', ')}`);
 });
 
 test('sort-styles (off by default): sorted class names pass', () => {
@@ -70,7 +71,7 @@ test('split-platform-components (off by default): iOS import in a plain file fir
   );
   assert.ok(
     ids.includes('react-native/split-platform-components'),
-    `got: ${ids}`,
+    `got: ${ids.join(', ')}`,
   );
 });
 

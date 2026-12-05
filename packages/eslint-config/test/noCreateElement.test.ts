@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
 import {react} from '../dist/index.js';
 import noCreateElementPlugin from '../dist/no-create-element-plugin.js';
+
+import {test} from './nodeTest.ts';
 
 // Behavior tests for the no-create-element rule (issue #75):
 // component code is written in JSX, not assembled with
@@ -27,7 +28,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'no-create-element': noCreateElementPlugin as unknown as ESLint.Plugin,
+        'no-create-element': noCreateElementPlugin,
       },
       languageOptions: {
         parserOptions: {
@@ -56,7 +57,7 @@ function tsConfigWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'no-create-element': noCreateElementPlugin as unknown as ESLint.Plugin,
+        'no-create-element': noCreateElementPlugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,

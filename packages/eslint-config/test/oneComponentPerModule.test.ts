@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
 import oneComponentPerModulePlugin from '../dist/one-component-per-module-plugin.js';
 import {react} from '../dist/index.js';
+
+import {test} from './nodeTest.ts';
 
 // Behavior tests for the one-component-per-module rule (issue
 // #77; Stephen's directive, 2026-12-04): a module exports at
@@ -32,8 +33,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'one-component-per-module':
-          oneComponentPerModulePlugin as unknown as ESLint.Plugin,
+        'one-component-per-module': oneComponentPerModulePlugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,

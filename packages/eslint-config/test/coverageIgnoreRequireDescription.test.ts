@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 
 import coverageIgnorePlugin from '../dist/coverage-ignore-plugin.js';
 import coverageIgnoreSubpath from '../dist/coverage-ignore.js';
 import {base, coverageIgnore} from '../dist/index.js';
+
+import {test} from './nodeTest.ts';
 
 // Ported from Eciperay's eslint-rules/coverage-ignore-require-description
 // .test.ts, adapted to this package's node:test harness: the rule is

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 
 import {react, reactNative, tailwind} from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
+
+import {test} from './nodeTest.ts';
 
 // The @eslint-react rules live in the pending export until upstream
 // is TypeScript 7-compatible (issue #8); these tests exercise the
@@ -73,8 +74,14 @@ export const C = ({flag}) => {
 test('reactNative: inline styles and color literals fire', () => {
   const code = `export const C = () => <View style={{color: 'red', margin: 4}} />;\n`;
   const ids = ruleIds(code, [...reactNative]);
-  assert.ok(ids.includes('react-native/no-inline-styles'), `got: ${ids}`);
-  assert.ok(ids.includes('react-native/no-color-literals'), `got: ${ids}`);
+  assert.ok(
+    ids.includes('react-native/no-inline-styles'),
+    `got: ${ids.join(', ')}`,
+  );
+  assert.ok(
+    ids.includes('react-native/no-color-literals'),
+    `got: ${ids.join(', ')}`,
+  );
 });
 
 test('reactNative: StyleSheet color literal fires, variable passes', () => {
@@ -84,7 +91,7 @@ export const C = () => <View style={styles.box} />;\n`;
   const badIds = ruleIds(bad, [...reactNative]);
   assert.ok(
     badIds.includes('react-native/no-color-literals'),
-    `got: ${badIds}`,
+    `got: ${badIds.join(', ')}`,
   );
   const good = `import {StyleSheet} from 'react-native';
 const brand = '#fff';

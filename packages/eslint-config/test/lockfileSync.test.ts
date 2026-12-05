@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {test} from 'node:test';
 import {URL} from 'node:url';
 
 import {satisfies} from 'semver';
+
+import {test} from './nodeTest.ts';
 
 // Lockfile-sync guard (issue #34, sibling of eciperay #445): a
 // Dependabot-style bump can raise a manifest spec while the lockfile

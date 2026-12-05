@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {test} from 'node:test';
 import {URL, fileURLToPath} from 'node:url';
 
 import {ESLint} from 'eslint';
 import type {Linter} from 'eslint';
 
+import {test} from './nodeTest.ts';
 import {EXPORTS, loadEnabledRules} from './enabledRules.ts';
 import {parseRuleDoc, ruleIdForPath} from './ruleDocs.ts';
 import type {RuleDoc} from './ruleDocs.ts';
@@ -48,23 +48,24 @@ const jsxScaffold: Linter.Config = {
 
 const eslintByExport = new Map<string, ESLint>();
 function eslintFor(exportName: string) {
-  if (!eslintByExport.has(exportName)) {
-    const config: Linter.Config[] = [
-      jsxScaffold,
-      ...EXPORTS[exportName as keyof typeof EXPORTS],
-    ];
-    // This repo does not install jest itself, so the version is
-    // pinned via settings (consumers with jest installed get
-    // auto-detection).
-    if (exportName === 'jest') {
-      config.push({settings: {jest: {version: 30}}});
-    }
-    eslintByExport.set(
-      exportName,
-      new ESLint({overrideConfig: config, overrideConfigFile: true}),
-    );
+  const cached = eslintByExport.get(exportName);
+  if (cached) return cached;
+  const config: Linter.Config[] = [
+    jsxScaffold,
+    ...EXPORTS[exportName as keyof typeof EXPORTS],
+  ];
+  // This repo does not install jest itself, so the version is
+  // pinned via settings (consumers with jest installed get
+  // auto-detection).
+  if (exportName === 'jest') {
+    config.push({settings: {jest: {version: 30}}});
   }
-  return eslintByExport.get(exportName) as ESLint;
+  const eslint = new ESLint({
+    overrideConfig: config,
+    overrideConfigFile: true,
+  });
+  eslintByExport.set(exportName, eslint);
+  return eslint;
 }
 
 async function messagesFor(fixture: RuleDoc, code: string) {

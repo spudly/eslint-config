@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {test} from 'node:test';
 import {URL} from 'node:url';
 
 import {ESLint} from 'eslint';
 import type {Linter} from 'eslint';
+
+import {test} from './nodeTest.ts';
 
 // Consumer smoke (issue #3, Option A, airbnb requires.js style): every
 // public export — the root and each subpath in package.json — loads

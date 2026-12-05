@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {mkdir, mkdtemp, readdir, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {test} from 'node:test';
 import {promisify} from 'node:util';
+
+import {test} from './nodeTest.ts';
 
 const run = promisify(execFile);
 const SUBPATHS = [
@@ -66,7 +67,7 @@ async function installSideBySide(consumer: string, tarball: string) {
     {cwd: consumer, timeout: 600_000},
   );
   assert.ok(
-    !/ERESOLVE|Could not resolve|peer dep|invalid:/i.test(stderr ?? ''),
+    !/ERESOLVE|Could not resolve|peer dep|invalid:/i.test(stderr),
     `side-by-side install must have no peer warnings:\n${stderr}`,
   );
 }

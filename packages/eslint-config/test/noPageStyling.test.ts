@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint} from 'eslint';
 
 import noPageStylingPlugin from '../dist/no-page-styling-plugin.js';
 import {noPageStyling} from '../dist/index.js';
+
+import {test} from './nodeTest.ts';
 
 // Behavior tests for the ported no-page-styling rule (issue #60):
 // scoped files must not apply styling directly — no direct
@@ -42,7 +42,7 @@ function withSeverity(severity: 'error' | 'warn'): Linter.Config[] {
       // a `files:` glob before ESLint matches .tsx files at all.
       files: ['**/*.tsx'],
       plugins: {
-        'no-page-styling': noPageStylingPlugin as unknown as ESLint.Plugin,
+        'no-page-styling': noPageStylingPlugin,
       },
       rules: {'no-page-styling/no-page-styling': severity},
     },
@@ -83,7 +83,7 @@ test('no-page-styling: dynamic Tamagui imports are banned in scoped files', () =
     'tamaguiImport',
   ]);
   assert.deepEqual(messageIds('const m = import(`react`);', atError), []);
-  assert.deepEqual(messageIds('const m = import(`${name}`);', atError), []);
+  assert.deepEqual(messageIds(`const m = import(\`\${name}\`);`, atError), []);
 });
 
 test('no-page-styling: className and the inline style prop are banned in scoped files', () => {
