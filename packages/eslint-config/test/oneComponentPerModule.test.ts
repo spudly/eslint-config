@@ -138,10 +138,7 @@ test('one-component-per-module: a component in a differently named module is fla
 test('one-component-per-module: checkFileName false turns off only the name check', () => {
   const entry: RuleEntry = ['warn', {checkFileName: false}];
   assert.deepEqual(messageIds(GUEST_LEAD, 'src/widgets/Widget.tsx', entry), []);
-  const two = [
-    GUEST_LEAD,
-    `export const Badge = () => <span />;`,
-  ].join('\n');
+  const two = [GUEST_LEAD, `export const Badge = () => <span />;`].join('\n');
   assert.deepEqual(messageIds(two, 'GuestLead.tsx', entry), [
     'multipleComponents',
   ]);
@@ -158,10 +155,9 @@ test('one-component-per-module: exporting two components is flagged on the secon
   ].join('\n');
   assert.deepEqual(messageIds(listed, 'GuestLead.tsx'), ['multipleComponents']);
   // Three exported components: one report per extra component.
-  const three = [
-    two,
-    `export function Card() { return <article />; }`,
-  ].join('\n');
+  const three = [two, `export function Card() { return <article />; }`].join(
+    '\n',
+  );
   assert.deepEqual(messageIds(three, 'GuestLead.tsx'), [
     'multipleComponents',
     'multipleComponents',
@@ -169,10 +165,7 @@ test('one-component-per-module: exporting two components is flagged on the secon
 });
 
 test('one-component-per-module: non-exported helper components do not count', () => {
-  const withHelper = [
-    `const Badge = () => <span />;`,
-    GUEST_LEAD,
-  ].join('\n');
+  const withHelper = [`const Badge = () => <span />;`, GUEST_LEAD].join('\n');
   assert.deepEqual(messageIds(withHelper, 'GuestLead.tsx'), []);
 });
 

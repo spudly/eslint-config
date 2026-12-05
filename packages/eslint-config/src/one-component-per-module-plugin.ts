@@ -302,9 +302,7 @@ const oneComponentPerModulePlugin: ESLint.Plugin = {
                 for (const specifier of (statement.specifiers ??
                   []) as AstNode[]) {
                   if (specifier.type !== 'ExportSpecifier') continue;
-                  const localName = specifier.local?.name as
-                    | string
-                    | undefined;
+                  const localName = specifier.local?.name as string | undefined;
                   if (!localName) continue;
                   const definition = localComponents.get(localName);
                   if (definition) record(definition);
