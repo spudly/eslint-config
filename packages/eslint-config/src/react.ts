@@ -1,6 +1,7 @@
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import type {ESLint, Linter} from 'eslint';
 
+import {componentDeclaration} from './component-declaration.js';
 import {jsxNoLiterals} from './jsx-no-literals.js';
 
 // eslint-plugin-react-hooks' own plugin type conflicts with ESLint's
@@ -41,10 +42,11 @@ const reactHooks = reactHooksPlugin as unknown as ESLint.Plugin;
  * double-report the same patterns. The remaining react-hooks 7
  * additions are still 'off', awaiting individual evaluation.
  *
- * The final block is the ported jsx-no-literals rule (issue #42),
- * folded in from src/jsx-no-literals.ts: it is a local plugin with no
- * dependency chain, so it loads under TypeScript 7 today, unlike the
- * pending @eslint-react set.
+ * The final blocks are the local-plugin rules folded in from
+ * src/jsx-no-literals.ts (issue #42) and
+ * src/component-declaration.ts (issue #76): local plugins with no
+ * dependency chain, so they load under TypeScript 7 today, unlike
+ * the pending @eslint-react set.
  */
 export const react: Linter.Config[] = [
   {
@@ -97,6 +99,12 @@ export const react: Linter.Config[] = [
   // restricted attributes) at 'warn' per the severity policy; see
   // src/jsx-no-literals.ts for the configuration rationale.
   ...jsxNoLiterals,
+  // ─── component-declaration (issue #76) — local plugin, folded in ──
+  // Requires function components to be const arrow functions typed
+  // with FC<Props> at 'warn' per the severity policy; see
+  // src/component-declaration.ts for the rationale and the scope
+  // decisions (non-exported helpers, generics, call-wrapped).
+  ...componentDeclaration,
 ];
 
 export default react;
