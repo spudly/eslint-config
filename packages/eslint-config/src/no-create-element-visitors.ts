@@ -1,3 +1,4 @@
+import {nameProp, nodeChild, nodeChildren} from './ast-node.js';
 import type {AstNode, BindingSets} from './no-create-element-bindings.js';
 import {memberPropertyName} from './no-create-element-bindings.js';
 import {collectBindings} from './no-create-element-collect.js';
@@ -29,24 +30,28 @@ export type CallContext = {
 
 function functionName(node: AstNode): string | undefined {
   const parent = node.parent;
-  return (
-    (node.id?.name as string | undefined) ??
-    (parent?.type === 'VariableDeclarator' && parent.id.type === 'Identifier'
-      ? (parent.id.name as string)
-      : undefined) ??
-    (parent?.type === 'Property' && parent.key.type === 'Identifier'
-      ? (parent.key.name as string)
-      : undefined)
-  );
+  const id = nodeChild(node, 'id');
+  const ownName = id ? nameProp(id) : undefined;
+  if (ownName) return ownName;
+  if (parent?.type === 'VariableDeclarator') {
+    const parentId = nodeChild(parent, 'id');
+    return parentId?.type === 'Identifier' ? nameProp(parentId) : undefined;
+  }
+  if (parent?.type === 'Property') {
+    const key = nodeChild(parent, 'key');
+    return key?.type === 'Identifier' ? nameProp(key) : undefined;
+  }
+  return undefined;
 }
 
 function pushFunction(callCtx: CallContext, node: AstNode): void {
   callCtx.functionStack.push({
     name: functionName(node),
     params: new Set(
-      (node.params as AstNode[])
-        .filter(p => p.type === 'Identifier')
-        .map(p => p.name as string),
+      nodeChildren(node, 'params')
+        .filter(param => param.type === 'Identifier')
+        .map(param => nameProp(param))
+        .filter((name): name is string => name !== undefined),
     ),
   });
 }
@@ -62,7 +67,9 @@ function paramShadowed(callCtx: CallContext, name: string): boolean {
 }
 
 function handleIdentifierCall(callCtx: CallContext, node: AstNode): void {
-  const name = node.callee.name as string;
+  const callee = nodeChild(node, 'callee');
+  const name = callee ? nameProp(callee) : undefined;
+  if (!name) return;
   if (
     callCtx.sets.createElementFns.has(name) &&
     !paramShadowed(callCtx, name)
@@ -86,14 +93,17 @@ function handleIdentifierCall(callCtx: CallContext, node: AstNode): void {
 }
 
 function handleMemberCall(callCtx: CallContext, node: AstNode): void {
-  const {callee} = node;
+  const callee = nodeChild(node, 'callee');
+  if (!callee) return;
+  const object = nodeChild(callee, 'object');
   if (
     memberPropertyName(callee) !== 'createElement' ||
-    callee.object.type !== 'Identifier'
+    object?.type !== 'Identifier'
   ) {
     return;
   }
-  const objectName = callee.object.name as string;
+  const objectName = nameProp(object);
+  if (!objectName) return;
   if (paramShadowed(callCtx, objectName)) return;
   const isReactObject = callCtx.sets.reactObjects.has(objectName);
   const isGlobalReact =
@@ -111,9 +121,10 @@ function handleMemberCall(callCtx: CallContext, node: AstNode): void {
 
 function handleCallExpression(callCtx: CallContext, node: AstNode): void {
   if (inAllowedFunction(callCtx)) return;
-  if (node.callee.type === 'Identifier') {
+  const callee = nodeChild(node, 'callee');
+  if (callee?.type === 'Identifier') {
     handleIdentifierCall(callCtx, node);
-  } else if (node.callee.type === 'MemberExpression') {
+  } else if (callee?.type === 'MemberExpression') {
     handleMemberCall(callCtx, node);
   }
 }

@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import type {ESLint} from 'eslint';
 
+import type {AstNode} from './ast-node.js';
 import {
   companionBaseOf,
   readListing,
@@ -18,9 +19,6 @@ import type {DirectoryListing} from './test-colocation-listing.js';
  * Files under a dedicated `test/` directory are exempt, because
  * shared helpers live there by design. See docs/plugin-rationale.md.
  */
-
-// AST nodes are handled structurally, as in the other local plugins.
-type AstNode = any;
 
 type RuleContext = {
   physicalFilename?: string;
@@ -121,7 +119,7 @@ const testColocationPlugin: ESLint.Plugin = {
       },
       create(context) {
         return {
-          Program(node) {
+          Program(node: AstNode) {
             checkProgram(context, node);
           },
         };

@@ -1,3 +1,4 @@
+import {nameProp, nodeChild, nodeChildren} from './ast-node.js';
 import {componentOfDefinition} from './one-component-per-module-detection.js';
 import type {ExportedComponent} from './one-component-per-module-detection.js';
 import type {AstNode} from './react-component-detection.js';
@@ -34,7 +35,7 @@ function collectLocalStatement(collector: Collector, statement: AstNode): void {
     return;
   }
   if (statement.type === 'VariableDeclaration') {
-    for (const declarator of statement.declarations as AstNode[]) {
+    for (const declarator of nodeChildren(statement, 'declarations')) {
       recordLocal(collector, declarator);
     }
   }
@@ -45,7 +46,7 @@ function recordNamedDeclaration(
   declaration: AstNode,
 ): void {
   if (declaration.type === 'VariableDeclaration') {
-    for (const declarator of declaration.declarations as AstNode[]) {
+    for (const declarator of nodeChildren(declaration, 'declarations')) {
       recordComponent(collector, declarator);
     }
   } else {
@@ -55,14 +56,16 @@ function recordNamedDeclaration(
 
 function handleNamedExport(collector: Collector, statement: AstNode): void {
   // Re-exports (`export {Foo} from './Foo'`) define nothing here.
-  if (statement.source) return;
-  if (statement.declaration) {
-    recordNamedDeclaration(collector, statement.declaration);
+  if (nodeChild(statement, 'source')) return;
+  const declaration = nodeChild(statement, 'declaration');
+  if (declaration) {
+    recordNamedDeclaration(collector, declaration);
     return;
   }
-  for (const specifier of (statement.specifiers ?? []) as AstNode[]) {
+  for (const specifier of nodeChildren(statement, 'specifiers')) {
     if (specifier.type !== 'ExportSpecifier') continue;
-    const localName = specifier.local?.name as string | undefined;
+    const local = nodeChild(specifier, 'local');
+    const localName = local ? nameProp(local) : undefined;
     if (!localName) continue;
     const definition = collector.localComponents.get(localName);
     if (definition) recordComponent(collector, definition);
@@ -70,11 +73,11 @@ function handleNamedExport(collector: Collector, statement: AstNode): void {
 }
 
 function handleDefaultExport(collector: Collector, statement: AstNode): void {
-  const declaration = statement.declaration;
+  const declaration = nodeChild(statement, 'declaration');
+  if (!declaration) return;
   if (declaration.type === 'Identifier') {
-    const definition = collector.localComponents.get(
-      declaration.name as string,
-    );
+    const name = nameProp(declaration);
+    const definition = name ? collector.localComponents.get(name) : undefined;
     if (definition) recordComponent(collector, definition);
   } else {
     recordComponent(collector, declaration);
@@ -84,7 +87,7 @@ function handleDefaultExport(collector: Collector, statement: AstNode): void {
 /** Every exported component defined by a program, in source order. */
 export function collectExported(program: AstNode): ExportedComponent[] {
   const collector = createCollector();
-  for (const statement of program.body as AstNode[]) {
+  for (const statement of nodeChildren(program, 'body')) {
     collectLocalStatement(collector, statement);
     if (statement.type === 'ExportNamedDeclaration') {
       handleNamedExport(collector, statement);

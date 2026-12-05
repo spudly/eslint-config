@@ -56,6 +56,17 @@ export function stringProp(node: AstNode, key: string): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
+/** The node's `name` field, when it really holds a string. */
+export function nameProp(node: AstNode): string | undefined {
+  return stringProp(node, 'name');
+}
+
+/** The named field as a boolean; absent or non-boolean reads false. */
+export function boolProp(node: AstNode, key: string): boolean {
+  const value: unknown = node[key];
+  return value === true;
+}
+
 /**
  * Every direct child node, skipping `parent`: parent links point
  * back up the tree, so following them would loop forever.
@@ -74,4 +85,17 @@ export function childNodes(node: AstNode): AstNode[] {
     }
   }
   return children;
+}
+
+/**
+ * A template element's cooked text. Its `value` is a plain
+ * {cooked, raw} record, not a node, so it cannot go through
+ * nodeChild — it is narrowed here instead.
+ */
+export function cookedValue(quasi: AstNode): string | undefined {
+  const value: unknown = unknownProp(quasi, 'value');
+  if (typeof value !== 'object' || value === null || !('cooked' in value)) {
+    return undefined;
+  }
+  return typeof value.cooked === 'string' ? value.cooked : undefined;
 }

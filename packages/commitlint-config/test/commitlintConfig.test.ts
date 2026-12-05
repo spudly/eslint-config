@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
 
 import lint from '@commitlint/lint';
 import load from '@commitlint/load';
 
 import seed from '../index.ts';
 
+import {test} from './nodeTest.ts';
+
 async function lintMessage(message: string) {
   const loaded = await load(seed);
   return lint(message, loaded.rules, {
-    parserOpts: loaded.parserPreset?.parserOpts ?? {},
-    plugins: loaded.plugins ?? {},
-    ignores: loaded.ignores ?? [],
-    defaultIgnores: loaded.defaultIgnores ?? true,
+    parserOpts: loaded.parserPreset.parserOpts,
+    plugins: loaded.plugins,
+    ignores: loaded.ignores,
+    defaultIgnores: loaded.defaultIgnores,
   });
 }
 

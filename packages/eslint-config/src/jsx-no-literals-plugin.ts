@@ -38,7 +38,7 @@ const jsxNoLiteralsRule: Rule.RuleModule = {
   },
   create(context) {
     const rawConfig: RawConfig =
-      (context.options.length && (context.options[0] as RawConfig)) || {};
+      context.options.length > 0 ? (context.options[0] as RawConfig) : {};
     const config = normalizeConfig(rawConfig);
     return createVisitors({
       context,

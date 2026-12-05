@@ -1,16 +1,21 @@
-// AST nodes are handled structurally in the ported code, so this
-// alias is intentionally `any` (same as the other local ports).
-export type AstNode = any;
+import type {AstNode} from './ast-node.js';
+import {
+  cookedValue,
+  nameProp,
+  nodeChild,
+  nodeChildren,
+  stringProp,
+} from './ast-node.js';
+
+export type {AstNode} from './ast-node.js';
 
 export type Variables = Map<string, AstNode>;
 
 export function calleeName(callee: AstNode): string | undefined {
-  if (callee.type === 'Identifier') return callee.name as string;
-  if (
-    callee.type === 'MemberExpression' &&
-    callee.property.type === 'Identifier'
-  ) {
-    return callee.property.name as string;
+  if (callee.type === 'Identifier') return nameProp(callee);
+  if (callee.type === 'MemberExpression') {
+    const property = nodeChild(callee, 'property');
+    if (property?.type === 'Identifier') return nameProp(property);
   }
   return undefined;
 }
@@ -20,9 +25,9 @@ function objectFragments(
   variables: Variables,
   depth: number,
 ): string[] {
-  return (node.properties as AstNode[]).flatMap(prop =>
+  return nodeChildren(node, 'properties').flatMap(prop =>
     stringFragments(
-      prop.type === 'Property' ? prop.value : prop,
+      prop.type === 'Property' ? (nodeChild(prop, 'value') ?? prop) : prop,
       variables,
       depth + 1,
     ),
@@ -30,12 +35,13 @@ function objectFragments(
 }
 
 function literalFragments(node: AstNode): string[] {
-  return typeof node.value === 'string' ? [node.value as string] : [];
+  const value = stringProp(node, 'value');
+  return value === undefined ? [] : [value];
 }
 
 function templateFragments(node: AstNode): string[] {
-  return (node.quasis as AstNode[])
-    .map(quasi => (quasi.value.cooked ?? '') as string)
+  return nodeChildren(node, 'quasis')
+    .map(quasi => cookedValue(quasi) ?? '')
     .filter(Boolean);
 }
 
@@ -44,9 +50,11 @@ function binaryFragments(
   variables: Variables,
   depth: number,
 ): string[] {
+  const left = nodeChild(node, 'left');
+  const right = nodeChild(node, 'right');
   return [
-    ...stringFragments(node.left, variables, depth + 1),
-    ...stringFragments(node.right, variables, depth + 1),
+    ...(left ? stringFragments(left, variables, depth + 1) : []),
+    ...(right ? stringFragments(right, variables, depth + 1) : []),
   ];
 }
 
@@ -55,7 +63,7 @@ function callFragments(
   variables: Variables,
   depth: number,
 ): string[] {
-  return (node.arguments as AstNode[]).flatMap(arg =>
+  return nodeChildren(node, 'arguments').flatMap(arg =>
     stringFragments(arg, variables, depth + 1),
   );
 }
@@ -65,7 +73,8 @@ function identifierFragments(
   variables: Variables,
   depth: number,
 ): string[] {
-  const init = variables.get(node.name as string);
+  const name = nameProp(node);
+  const init = name ? variables.get(name) : undefined;
   return init ? stringFragments(init, variables, depth + 1) : [];
 }
 
@@ -74,14 +83,14 @@ function arrayFragments(
   variables: Variables,
   depth: number,
 ): string[] {
-  return (node.elements as AstNode[]).flatMap(el =>
+  return nodeChildren(node, 'elements').flatMap(el =>
     stringFragments(el, variables, depth + 1),
   );
 }
 
 /** All statically known string fragments inside an expression. */
 export function stringFragments(
-  node: AstNode,
+  node: AstNode | undefined,
   variables: Variables,
   depth = 0,
 ): string[] {
@@ -94,13 +103,17 @@ export function stringFragments(
     return callFragments(node, variables, depth);
   if (node.type === 'Identifier')
     return identifierFragments(node, variables, depth);
-  if (node.type === 'MemberExpression')
-    return stringFragments(node.object, variables, depth + 1);
+  if (node.type === 'MemberExpression') {
+    const object = nodeChild(node, 'object');
+    return object ? stringFragments(object, variables, depth + 1) : [];
+  }
   if (node.type === 'ArrayExpression')
     return arrayFragments(node, variables, depth);
   if (node.type === 'ObjectExpression')
     return objectFragments(node, variables, depth);
-  if (node.type === 'SpreadElement')
-    return stringFragments(node.argument, variables, depth + 1);
+  if (node.type === 'SpreadElement') {
+    const argument = nodeChild(node, 'argument');
+    return argument ? stringFragments(argument, variables, depth + 1) : [];
+  }
   return [];
 }

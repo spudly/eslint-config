@@ -1,12 +1,11 @@
-import type {AstNode as SharedAstNode} from './react-component-detection.js';
+import type {AstNode} from './ast-node.js';
+import {boolProp, nodeChild, nodeChildren, stringProp} from './ast-node.js';
 
 /**
  * Binding sets and small helpers for the `no-create-element`
  * rule; see docs/jsx-and-create-element-rationale.md.
  */
-
-// AST nodes are handled structurally, as in the other plugins.
-export type AstNode = SharedAstNode;
+export type {AstNode} from './ast-node.js';
 
 export type RuleOptions = {
   allowFiles?: string[];
@@ -35,7 +34,7 @@ export function createBindingSets(): BindingSets {
 export function globToRegExp(glob: string): RegExp {
   let pattern = '';
   for (let i = 0; i < glob.length; i++) {
-    const char = glob[i] as string;
+    const char = glob.charAt(i);
     if (char === '*') {
       if (glob[i + 1] === '*') {
         // `**/` matches any leading segments (or none).
@@ -68,26 +67,30 @@ export function isAllowedFile(
 }
 
 /** The module source of a static require() call, if it is one. */
-export function requireSource(node: AstNode): string | undefined {
+export function requireSource(node: AstNode | undefined): string | undefined {
+  if (node?.type !== 'CallExpression') return undefined;
+  const callee = nodeChild(node, 'callee');
+  const firstArg = nodeChildren(node, 'arguments')[0];
   if (
-    node?.type === 'CallExpression' &&
-    node.callee.type === 'Identifier' &&
-    node.callee.name === 'require' &&
-    node.arguments[0]?.type === 'Literal'
+    callee?.type === 'Identifier' &&
+    stringProp(callee, 'name') === 'require' &&
+    firstArg?.type === 'Literal'
   ) {
-    return node.arguments[0].value as string;
+    return stringProp(firstArg, 'value');
   }
   return undefined;
 }
 
 /** The property name a member expression accesses, if static. */
 export function memberPropertyName(node: AstNode): string | undefined {
-  if (node.computed) {
-    return node.property.type === 'Literal'
-      ? (node.property.value as string)
+  const property = nodeChild(node, 'property');
+  if (!property) return undefined;
+  if (boolProp(node, 'computed')) {
+    return property.type === 'Literal'
+      ? stringProp(property, 'value')
       : undefined;
   }
-  return node.property.type === 'Identifier'
-    ? (node.property.name as string)
+  return property.type === 'Identifier'
+    ? stringProp(property, 'name')
     : undefined;
 }

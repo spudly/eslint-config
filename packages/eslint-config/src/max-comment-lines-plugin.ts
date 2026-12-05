@@ -129,7 +129,7 @@ const maxCommentLinesPlugin: ESLint.Plugin = {
           .split('\n');
         return {
           Program(node: AST.Program) {
-            checkComments(context, max, node.comments ?? [], textLines);
+            checkComments(context, max, node.comments, textLines);
           },
         };
       },

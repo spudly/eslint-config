@@ -1,5 +1,8 @@
 import type {ESLint} from 'eslint';
 
+import type {AstNode} from './ast-node.js';
+import {cookedValue, nodeChild, nodeChildren, stringProp} from './ast-node.js';
+
 /**
  * Scoped files must not style directly: no Tamagui imports, no
  * `className`, and no inline `style` prop, because styling
@@ -9,21 +12,13 @@ import type {ESLint} from 'eslint';
  * repo-neutrally. Long form: docs/plugin-rationale.md.
  */
 
-// AST nodes are handled structurally in the ported code, so this
-// alias is intentionally `any` (same as the jsx-no-literals port).
-type AstNode = any;
-
-/**
- * The statically known value of a dynamic import's source, or
- * undefined when it is not static: string literals and
- * substitution-free template literals are known; anything else
- * (identifiers, interpolated templates, calls) is a runtime value
- * the rule cannot classify.
- */
 function importSourceValue(source: AstNode): string | undefined {
-  if (source.type === 'Literal') return source.value as string;
-  if (source.type === 'TemplateLiteral' && source.expressions.length === 0) {
-    return source.quasis[0]?.value.cooked as string | undefined;
+  if (source.type === 'Literal') return stringProp(source, 'value');
+  if (source.type === 'TemplateLiteral') {
+    const expressions = nodeChildren(source, 'expressions');
+    if (expressions.length > 0) return undefined;
+    const firstQuasi = nodeChildren(source, 'quasis')[0];
+    return firstQuasi ? cookedValue(firstQuasi) : undefined;
   }
   return undefined;
 }
@@ -43,17 +38,57 @@ function isTamaguiSource(source: unknown): source is string {
  * `Rule.RuleContext`, so the helper takes this structural minimum.
  */
 type ReportContext = {
-  report(descriptor: {node: AstNode; messageId: string}): void;
+  report(descriptor: {
+    node: AstNode;
+    messageId: string;
+    data?: {source: string};
+  }): void;
 };
 
 function checkAttribute(context: ReportContext, attribute: AstNode): void {
   if (attribute.type !== 'JSXAttribute') return;
-  const {name} = attribute.name;
+  const nameNode = nodeChild(attribute, 'name');
+  const name = nameNode ? stringProp(nameNode, 'name') : undefined;
   if (name === 'className') {
     context.report({node: attribute, messageId: 'className'});
   } else if (name === 'style') {
     context.report({node: attribute, messageId: 'styleProp'});
   }
+}
+
+function reportIfTamagui(
+  context: ReportContext,
+  node: AstNode,
+  source: string | undefined,
+): void {
+  if (!isTamaguiSource(source)) return;
+  context.report({node, messageId: 'tamaguiImport', data: {source}});
+}
+
+function createVisitors(context: ReportContext) {
+  return {
+    ImportDeclaration(node: AstNode) {
+      const source = nodeChild(node, 'source');
+      reportIfTamagui(
+        context,
+        node,
+        source ? stringProp(source, 'value') : undefined,
+      );
+    },
+    ImportExpression(node: AstNode) {
+      const sourceNode = nodeChild(node, 'source');
+      reportIfTamagui(
+        context,
+        node,
+        sourceNode ? importSourceValue(sourceNode) : undefined,
+      );
+    },
+    JSXOpeningElement(node: AstNode) {
+      for (const attribute of nodeChildren(node, 'attributes')) {
+        checkAttribute(context, attribute);
+      }
+    },
+  };
 }
 
 const noPageStylingPlugin: ESLint.Plugin = {
@@ -76,32 +111,7 @@ const noPageStylingPlugin: ESLint.Plugin = {
         schema: [],
       },
       create(context) {
-        return {
-          ImportDeclaration(node: AstNode) {
-            if (isTamaguiSource(node.source.value)) {
-              context.report({
-                node,
-                messageId: 'tamaguiImport',
-                data: {source: node.source.value as string},
-              });
-            }
-          },
-          ImportExpression(node: AstNode) {
-            const source = importSourceValue(node.source);
-            if (isTamaguiSource(source)) {
-              context.report({
-                node,
-                messageId: 'tamaguiImport',
-                data: {source},
-              });
-            }
-          },
-          JSXOpeningElement(node: AstNode) {
-            for (const attribute of node.attributes) {
-              checkAttribute(context, attribute);
-            }
-          },
-        };
+        return createVisitors(context);
       },
     },
   },

@@ -1,3 +1,4 @@
+import {nameProp, nodeChild, nodeChildren, stringProp} from './ast-node.js';
 import {isPascalCase, returnsJsx} from './react-component-detection.js';
 import {
   collectComponentDeclarator,
@@ -17,14 +18,16 @@ function collectIdentifierDeclarator(
   node: AstNode,
   source: string | undefined,
 ): void {
-  const {id} = node;
+  const id = nodeChild(node, 'id');
+  const idName = id ? nameProp(id) : undefined;
+  if (!idName) return;
   if (source === 'react') {
-    sets.reactObjects.add(id.name as string);
+    sets.reactObjects.add(idName);
   } else {
-    sets.shadowed.add(id.name as string);
+    sets.shadowed.add(idName);
     // `const Foo = require('./Foo')` is an imported component.
-    if (source !== undefined && isPascalCase(id.name as string)) {
-      sets.importedComponents.add(id.name as string);
+    if (source !== undefined && isPascalCase(idName)) {
+      sets.importedComponents.add(idName);
     }
   }
   collectComponentDeclarator(sets, node);
@@ -35,15 +38,17 @@ function collectObjectDeclarator(
   node: AstNode,
   source: string | undefined,
 ): void {
-  const {id} = node;
-  for (const prop of id.properties as AstNode[]) {
+  const id = nodeChild(node, 'id');
+  if (!id) return;
+  for (const prop of nodeChildren(id, 'properties')) {
     if (prop.type !== 'Property') continue;
+    const key = nodeChild(prop, 'key');
+    const value = nodeChild(prop, 'value');
+    if (!key || !value) continue;
     const keyName =
-      prop.key.type === 'Identifier'
-        ? (prop.key.name as string)
-        : (prop.key.value as string);
-    const localName = prop.value.name as string | undefined;
-    if (!localName) continue;
+      key.type === 'Identifier' ? nameProp(key) : stringProp(key, 'value');
+    const localName = nameProp(value);
+    if (!keyName || !localName) continue;
     if (source === 'react' && keyName === 'createElement') {
       sets.createElementFns.add(localName);
     } else if (source !== 'react') {
@@ -57,36 +62,38 @@ function collectObjectDeclarator(
 }
 
 function collectFromDeclarator(sets: BindingSets, node: AstNode): void {
-  const source = requireSource(node.init);
-  if (node.id.type === 'Identifier') {
+  const source = requireSource(nodeChild(node, 'init'));
+  const id = nodeChild(node, 'id');
+  if (id?.type === 'Identifier') {
     collectIdentifierDeclarator(sets, node, source);
-  } else if (node.id.type === 'ObjectPattern') {
+  } else if (id?.type === 'ObjectPattern') {
     collectObjectDeclarator(sets, node, source);
   }
 }
 
 function collectFunctionOrClass(sets: BindingSets, statement: AstNode): void {
-  if (statement.type === 'FunctionDeclaration' && statement.id) {
-    const name = statement.id.name as string;
+  const id = nodeChild(statement, 'id');
+  const name = id ? nameProp(id) : undefined;
+  if (statement.type === 'FunctionDeclaration' && id && name) {
     sets.shadowed.add(name);
     if (isPascalCase(name) && returnsJsx(statement)) {
       sets.localComponents.add(name);
     }
-  } else if (statement.type === 'ClassDeclaration' && statement.id) {
+  } else if (statement.type === 'ClassDeclaration' && id && name) {
     // A class shadows the UMD global but is never a component.
-    sets.shadowed.add(statement.id.name as string);
+    sets.shadowed.add(name);
   }
 }
 
 function collectImportEquals(sets: BindingSets, statement: AstNode): void {
-  if (
-    statement.type !== 'TSImportEqualsDeclaration' ||
-    statement.moduleReference?.type !== 'TSExternalModuleReference'
-  ) {
-    return;
-  }
-  const source = statement.moduleReference.expression.value;
-  const name = statement.id.name as string;
+  if (statement.type !== 'TSImportEqualsDeclaration') return;
+  const moduleRef = nodeChild(statement, 'moduleReference');
+  if (moduleRef?.type !== 'TSExternalModuleReference') return;
+  const expression = nodeChild(moduleRef, 'expression');
+  const source = expression ? stringProp(expression, 'value') : undefined;
+  const id = nodeChild(statement, 'id');
+  const name = id ? nameProp(id) : undefined;
+  if (!name) return;
   if (source === 'react') {
     sets.reactObjects.add(name);
   } else {
@@ -97,16 +104,17 @@ function collectImportEquals(sets: BindingSets, statement: AstNode): void {
 
 function collectStatement(sets: BindingSets, rawStatement: AstNode): void {
   // Unwrap exported declarations to the declaration they carry.
+  const declaration = nodeChild(rawStatement, 'declaration');
   const statement =
     (rawStatement.type === 'ExportNamedDeclaration' ||
       rawStatement.type === 'ExportDefaultDeclaration') &&
-    rawStatement.declaration
-      ? rawStatement.declaration
+    declaration
+      ? declaration
       : rawStatement;
   if (statement.type === 'ImportDeclaration') {
     collectFromImport(sets, statement);
   } else if (statement.type === 'VariableDeclaration') {
-    for (const declarator of statement.declarations as AstNode[]) {
+    for (const declarator of nodeChildren(statement, 'declarations')) {
       collectFromDeclarator(sets, declarator);
     }
   } else {
@@ -116,7 +124,7 @@ function collectStatement(sets: BindingSets, rawStatement: AstNode): void {
 }
 
 export function collectBindings(sets: BindingSets, program: AstNode): void {
-  for (const rawStatement of program.body as AstNode[]) {
+  for (const rawStatement of nodeChildren(program, 'body')) {
     collectStatement(sets, rawStatement);
   }
 }

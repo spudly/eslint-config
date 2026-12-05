@@ -2,6 +2,7 @@ import {
   calleeName,
   stringFragments,
 } from './no-source-reads-in-tests-fragments.js';
+import {nodeChild, nodeChildren} from './ast-node.js';
 import type {AstNode} from './no-source-reads-in-tests-fragments.js';
 import {
   derivesFromReaddir,
@@ -31,7 +32,7 @@ function handleNonReadCall(
 ): void {
   const paramIndex = state.helpers.get(name);
   if (paramIndex === undefined) return;
-  const arg = (node.arguments as AstNode[])[paramIndex];
+  const arg = nodeChildren(node, 'arguments')[paramIndex];
   if (!arg) return;
   const fragments = stringFragments(arg, state.variables);
   if (!isLegitTarget(fragments) && isSourceTarget(fragments)) {
@@ -60,7 +61,7 @@ function handleReaddir(
 }
 
 function handleReadCall(state: RuleState, node: AstNode, name: string): void {
-  const target = (node.arguments as AstNode[])[0];
+  const target = nodeChildren(node, 'arguments')[0];
   if (!target) return;
   registerTargetParams(state, target);
   const fragments = stringFragments(target, state.variables);
@@ -86,7 +87,8 @@ function handleReadCall(state: RuleState, node: AstNode, name: string): void {
 }
 
 function handleCallExpression(state: RuleState, node: AstNode): void {
-  const name = calleeName(node.callee);
+  const callee = nodeChild(node, 'callee');
+  const name = callee ? calleeName(callee) : undefined;
   if (!name) return;
   if (!READ_FUNCTIONS.has(name)) {
     handleNonReadCall(state, node, name);

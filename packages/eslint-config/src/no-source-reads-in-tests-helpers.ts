@@ -1,3 +1,4 @@
+import {childNodes, nameProp, nodeChild, nodeChildren} from './ast-node.js';
 import {calleeName} from './no-source-reads-in-tests-fragments.js';
 import type {AstNode, Variables} from './no-source-reads-in-tests-fragments.js';
 
@@ -18,21 +19,23 @@ function derivesFromCall(
   enumeratorHelpers: Set<string>,
   depth: number,
 ): boolean {
-  if (calleeName(node.callee) === 'readdirSync') return true;
+  const callee = nodeChild(node, 'callee');
+  if (!callee) return false;
+  if (calleeName(callee) === 'readdirSync') return true;
   if (
-    node.callee.type === 'Identifier' &&
-    enumeratorHelpers.has(node.callee.name as string)
+    callee.type === 'Identifier' &&
+    enumeratorHelpers.has(nameProp(callee) ?? '')
   ) {
     return true;
   }
-  return (node.arguments as AstNode[]).some(arg =>
+  return nodeChildren(node, 'arguments').some(arg =>
     derivesFromReaddir(arg, variables, enumeratorHelpers, depth + 1),
   );
 }
 
 /** Whether an expression is (or is built from) a readdirSync result. */
 export function derivesFromReaddir(
-  node: AstNode,
+  node: AstNode | undefined,
   variables: Variables,
   enumeratorHelpers: Set<string>,
   depth = 0,
@@ -42,14 +45,15 @@ export function derivesFromReaddir(
     return derivesFromCall(node, variables, enumeratorHelpers, depth);
   }
   if (node.type === 'Identifier') {
-    const init = variables.get(node.name as string);
+    const name = nameProp(node);
+    const init = name ? variables.get(name) : undefined;
     return init
       ? derivesFromReaddir(init, variables, enumeratorHelpers, depth + 1)
       : false;
   }
   if (node.type === 'MemberExpression') {
     return derivesFromReaddir(
-      node.object,
+      nodeChild(node, 'object'),
       variables,
       enumeratorHelpers,
       depth + 1,
@@ -91,20 +95,17 @@ export function isSourceDirectory(fragments: string[]): boolean {
 
 /** Every identifier name appearing anywhere under a node. */
 export function identifiersIn(
-  node: AstNode,
+  node: AstNode | undefined,
   out = new Set<string>(),
   depth = 0,
 ): Set<string> {
-  if (!node || typeof node !== 'object' || depth > 8) return out;
-  if (node.type === 'Identifier') out.add(node.name as string);
-  for (const key of Object.keys(node as Record<string, unknown>)) {
-    if (key === 'parent') continue;
-    const value = (node as Record<string, unknown>)[key];
-    if (Array.isArray(value)) {
-      for (const child of value) identifiersIn(child, out, depth + 1);
-    } else if (value && typeof value === 'object' && (value as AstNode).type) {
-      identifiersIn(value, out, depth + 1);
-    }
+  if (!node || depth > 8) return out;
+  if (node.type === 'Identifier') {
+    const name = nameProp(node);
+    if (name) out.add(name);
+  }
+  for (const child of childNodes(node)) {
+    identifiersIn(child, out, depth + 1);
   }
   return out;
 }

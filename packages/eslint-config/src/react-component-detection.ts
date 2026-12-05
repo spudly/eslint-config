@@ -16,9 +16,9 @@ import {
  * docs/react-native-rationale.md.
  */
 
-// AST nodes are handled structurally, as in the other local
-// plugins, so this alias is intentionally `any`.
-export type AstNode = any;
+// AST nodes cross plugin boundaries through the typed structural
+// shape in ast-node.ts; this re-export keeps existing imports.
+export type AstNode = TypedNode;
 
 const FUNCTION_TYPES = new Set([
   'FunctionDeclaration',

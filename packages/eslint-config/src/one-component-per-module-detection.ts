@@ -1,3 +1,4 @@
+import {nameProp, nodeChild, nodeChildren} from './ast-node.js';
 import {
   isFcAnnotation,
   isPascalCase,
@@ -20,27 +21,28 @@ export type ExportedComponent = {
 
 const COMPONENT_BASE_CLASSES = new Set(['Component', 'PureComponent']);
 
-function baseClassName(superClass: AstNode): string | undefined {
+function baseClassName(superClass: AstNode | undefined): string | undefined {
   if (!superClass) return undefined;
-  if (superClass.type === 'Identifier') return superClass.name as string;
+  if (superClass.type === 'Identifier') return nameProp(superClass);
   if (superClass.type === 'MemberExpression') {
-    return superClass.property?.name as string | undefined;
+    const property = nodeChild(superClass, 'property');
+    return property ? nameProp(property) : undefined;
   }
   return undefined;
 }
 
 function isClassComponent(node: AstNode): boolean {
-  const name = baseClassName(node.superClass);
+  const name = baseClassName(nodeChild(node, 'superClass'));
   return name !== undefined && COMPONENT_BASE_CLASSES.has(name);
 }
 
 /** Does a call expression wrap a JSX-returning function (memo / forwardRef / HOC)? */
 export function wrapsComponent(node: AstNode): boolean {
-  if (node?.type !== 'CallExpression') return false;
-  for (const argument of (node.arguments ?? []) as AstNode[]) {
+  if (node.type !== 'CallExpression') return false;
+  for (const argument of nodeChildren(node, 'arguments')) {
     if (
-      (argument?.type === 'ArrowFunctionExpression' ||
-        argument?.type === 'FunctionExpression') &&
+      (argument.type === 'ArrowFunctionExpression' ||
+        argument.type === 'FunctionExpression') &&
       returnsJsx(argument)
     ) {
       return true;
@@ -50,31 +52,34 @@ export function wrapsComponent(node: AstNode): boolean {
 }
 
 function componentOfFunction(node: AstNode): {name?: string} | null {
-  if (!node.id) return returnsJsx(node) ? {} : null;
-  const name = node.id.name as string;
-  if (!isPascalCase(name)) return null;
+  const id = nodeChild(node, 'id');
+  if (!id) return returnsJsx(node) ? {} : null;
+  const name = nameProp(id);
+  if (!name || !isPascalCase(name)) return null;
   return returnsJsx(node) ? {name} : null;
 }
 
 function componentOfClass(node: AstNode): {name?: string} | null {
   if (!isClassComponent(node)) return null;
-  if (!node.id) return {};
-  const name = node.id.name as string;
+  const id = nodeChild(node, 'id');
+  if (!id) return {};
+  const name = nameProp(id);
+  if (!name) return null;
   return isPascalCase(name) ? {name} : null;
 }
 
 function componentOfVariable(node: AstNode): {name?: string} | null {
-  const {id, init} = node as {id: AstNode; init: AstNode};
+  const id = nodeChild(node, 'id');
+  const init = nodeChild(node, 'init');
   if (id?.type !== 'Identifier' || !init) return null;
-  const name = id.name as string;
-  if (!isPascalCase(name)) return null;
+  const name = nameProp(id);
+  if (!name || !isPascalCase(name)) return null;
   if (
     init.type === 'ArrowFunctionExpression' ||
     init.type === 'FunctionExpression'
   ) {
-    const declared = id.typeAnnotation
-      ? isFcAnnotation(id.typeAnnotation)
-      : false;
+    const annotation = nodeChild(id, 'typeAnnotation');
+    const declared = annotation ? isFcAnnotation(annotation) : false;
     return declared || returnsJsx(init) ? {name} : null;
   }
   if (wrapsComponent(init)) return {name};

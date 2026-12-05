@@ -4,9 +4,6 @@
  * docs/jsx-and-create-element-rationale.md.
  */
 
-// AST nodes are handled structurally, so this alias is `any`.
-export type AstNode = any;
-
 export type ElementConfig = {
   type: 'element';
   noStrings: boolean;
@@ -115,12 +112,12 @@ export function normalizeElementConfig(
 ): ElementConfig {
   return {
     type: 'element',
-    noStrings: !!config.noStrings,
+    noStrings: config.noStrings ?? false,
     allowedStrings: new Set(
       (config.allowedStrings ?? []).map(value => trimIfString(value) as string),
     ),
-    ignoreProps: !!config.ignoreProps,
-    noAttributeStrings: !!config.noAttributeStrings,
+    ignoreProps: config.ignoreProps ?? false,
+    noAttributeStrings: config.noAttributeStrings ?? false,
     restrictedAttributes: new Set(config.restrictedAttributes ?? []),
   };
 }
@@ -136,10 +133,10 @@ function toOverride(
     ...normalizeElementConfig(rawElementConfig),
     type: 'override',
     name: elementName,
-    allowElement: !!rawElementConfig.allowElement,
+    allowElement: rawElementConfig.allowElement ?? false,
     applyToNestedElements:
       rawElementConfig.applyToNestedElements === undefined ||
-      !!rawElementConfig.applyToNestedElements,
+      rawElementConfig.applyToNestedElements,
   };
   return [elementName, override];
 }

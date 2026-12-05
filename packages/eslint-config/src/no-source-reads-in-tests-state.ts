@@ -1,3 +1,4 @@
+import {nameProp, nodeChild, nodeChildren} from './ast-node.js';
 import type {AstNode, Variables} from './no-source-reads-in-tests-fragments.js';
 
 export type FunctionFrame = {
@@ -43,50 +44,60 @@ export function pushFunction(
   node: AstNode,
   name?: string,
 ): void {
+  const id = nodeChild(node, 'id');
   state.functionStack.push({
-    name: name ?? (node.id?.name as string | undefined),
-    params: (node.params as AstNode[])
-      .filter(p => p.type === 'Identifier')
-      .map(p => p.name as string),
+    name: name ?? (id ? nameProp(id) : undefined),
+    params: nodeChildren(node, 'params')
+      .filter(param => param.type === 'Identifier')
+      .map(param => nameProp(param))
+      .filter((paramName): paramName is string => paramName !== undefined),
   });
 }
 
 export function arrowName(node: AstNode): string | undefined {
   const parent = node.parent;
-  return parent?.type === 'VariableDeclarator' &&
-    parent.id.type === 'Identifier'
-    ? (parent.id.name as string)
-    : undefined;
+  if (parent?.type !== 'VariableDeclarator') return undefined;
+  const id = nodeChild(parent, 'id');
+  return id?.type === 'Identifier' ? nameProp(id) : undefined;
 }
 
-function isForLoopParent(node: AstNode): boolean {
-  return Boolean(
-    node.parent?.parent &&
-    (node.parent.parent.type === 'ForOfStatement' ||
-      node.parent.parent.type === 'ForInStatement'),
-  );
+function forLoopRight(node: AstNode): AstNode | undefined {
+  const parent = node.parent;
+  const grandparent = parent?.parent;
+  if (
+    grandparent &&
+    (grandparent.type === 'ForOfStatement' ||
+      grandparent.type === 'ForInStatement')
+  ) {
+    return nodeChild(grandparent, 'right');
+  }
+  return undefined;
 }
 
-function patternInit(node: AstNode): AstNode {
-  return (
-    node.init ?? (isForLoopParent(node) ? node.parent.parent.right : undefined)
-  );
+function patternInit(node: AstNode): AstNode | undefined {
+  return nodeChild(node, 'init') ?? forLoopRight(node);
 }
 
 function patternElements(node: AstNode): AstNode[] {
-  return node.id.type === 'ArrayPattern'
-    ? (node.id.elements as AstNode[])
-    : (node.id.properties as AstNode[]);
+  const id = nodeChild(node, 'id');
+  if (!id) return [];
+  return id.type === 'ArrayPattern'
+    ? nodeChildren(id, 'elements')
+    : nodeChildren(id, 'properties');
 }
 
 function handlePatternDeclarator(state: RuleState, node: AstNode): void {
   const init = patternInit(node);
   if (!init) return;
   for (const element of patternElements(node)) {
-    const target = element?.type === 'RestElement' ? element.argument : element;
-    const nameNode = target?.type === 'Property' ? target.value : target;
+    const target =
+      element.type === 'RestElement' ? nodeChild(element, 'argument') : element;
+    if (!target) continue;
+    const nameNode =
+      target.type === 'Property' ? nodeChild(target, 'value') : target;
     if (nameNode?.type === 'Identifier') {
-      state.variables.set(nameNode.name as string, init);
+      const name = nameProp(nameNode);
+      if (name) state.variables.set(name, init);
     }
   }
 }
@@ -95,14 +106,19 @@ export function handleVariableDeclarator(
   state: RuleState,
   node: AstNode,
 ): void {
-  if (node.id.type === 'ArrayPattern' || node.id.type === 'ObjectPattern') {
+  const id = nodeChild(node, 'id');
+  if (id?.type === 'ArrayPattern' || id?.type === 'ObjectPattern') {
     handlePatternDeclarator(state, node);
     return;
   }
-  if (node.id.type !== 'Identifier') return;
-  if (node.init) {
-    state.variables.set(node.id.name as string, node.init);
-  } else if (isForLoopParent(node)) {
-    state.variables.set(node.id.name as string, node.parent.parent.right);
+  if (id?.type !== 'Identifier') return;
+  const name = nameProp(id);
+  if (!name) return;
+  const init = nodeChild(node, 'init');
+  if (init) {
+    state.variables.set(name, init);
+  } else {
+    const right = forLoopRight(node);
+    if (right) state.variables.set(name, right);
   }
 }

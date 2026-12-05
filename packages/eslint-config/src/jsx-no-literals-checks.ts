@@ -77,7 +77,7 @@ function overrideForAncestor(
   if (!ancestor?.name) return undefined;
   const ancestorElements = config.elementOverrides[ancestor.name];
   const ancestorConfig = ancestor.compoundName
-    ? config.elementOverrides[ancestor.compoundName] || ancestorElements
+    ? (config.elementOverrides[ancestor.compoundName] ?? ancestorElements)
     : ancestorElements;
   if (
     ancestorConfig &&
