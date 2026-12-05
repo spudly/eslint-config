@@ -1,19 +1,29 @@
 import type {Rule} from 'eslint';
 
+import {nameProp, nodeChild, type AstNode} from '../../ast-node.js';
+
 import {getRelatedComponent} from './component-related.js';
-import type {
-  AstNode,
-  ComponentEntry,
-  ComponentLookup,
-} from './component-types.js';
+import type {ComponentEntry, ComponentLookup} from './component-types.js';
 
 type SourceCode = Rule.RuleContext['sourceCode'];
 
+// The ESLint SourceCode APIs expect the parser's concrete node
+// types; AstNode is this codebase's structural view of the same
+// nodes, so crossing that API boundary converts between the two
+// views (the reverse of the `scope.block as unknown as AstNode`
+// conversions below, which were already in this module).
+type EslintNode = Parameters<SourceCode['getScope']>[0];
+type Scope = ReturnType<SourceCode['getScope']> | null;
+
+function toEslintNode(node: AstNode): EslintNode {
+  return node as unknown as EslintNode;
+}
+
 export type ComponentUtils = {
-  getParentComponent(node: AstNode): AstNode;
-  getParentES5Component(node: AstNode): AstNode;
-  getParentES6Component(node: AstNode): AstNode;
-  getParentStatelessComponent(node: AstNode): AstNode;
+  getParentComponent(node: AstNode): AstNode | null;
+  getParentES5Component(node: AstNode): AstNode | null;
+  getParentES6Component(node: AstNode): AstNode | null;
+  getParentStatelessComponent(node: AstNode): AstNode | null;
   getRelatedComponent(node: AstNode): ComponentEntry | null | undefined;
   isES5Component(node: AstNode): boolean;
   isES6Component(node: AstNode): boolean;
@@ -35,28 +45,26 @@ function isReturningJSX(node: AstNode): boolean {
       return false;
     }
   }
-  const returnsJSX =
-    node[property] &&
-    (node[property].type === 'JSXElement' ||
-      node[property].type === 'JSXFragment');
+  const child = nodeChild(node, property);
+  if (!child) return false;
+  const returnsJSX = ['JSXElement', 'JSXFragment'].includes(child.type);
+  const callee = nodeChild(child, 'callee');
+  const calleeProperty = callee ? nodeChild(callee, 'property') : undefined;
   const returnsReactCreateElement =
-    node[property] &&
-    node[property].callee &&
-    node[property].callee.property &&
-    node[property].callee.property.name === 'createElement';
-  return Boolean(returnsJSX || returnsReactCreateElement);
+    calleeProperty !== undefined &&
+    nameProp(calleeProperty) === 'createElement';
+  return returnsJSX || returnsReactCreateElement;
 }
 
 function getParentES5Component(
   sourceCode: SourceCode,
   utils: ComponentUtils,
   node: AstNode,
-): AstNode {
-  let scope: ReturnType<SourceCode['getScope']> | null =
-    sourceCode.getScope(node);
+): AstNode | null {
+  let scope: Scope = sourceCode.getScope(toEslintNode(node));
   while (scope) {
     const block = scope.block as unknown as AstNode;
-    const componentNode = block?.parent?.parent;
+    const componentNode = block.parent?.parent;
     if (componentNode && utils.isES5Component(componentNode)) {
       return componentNode;
     }
@@ -69,28 +77,25 @@ function getParentES6Component(
   sourceCode: SourceCode,
   utils: ComponentUtils,
   node: AstNode,
-): AstNode {
-  let scope: ReturnType<SourceCode['getScope']> | null =
-    sourceCode.getScope(node);
+): AstNode | null {
+  let scope: Scope = sourceCode.getScope(toEslintNode(node));
   while (scope && scope.type !== 'class') {
     scope = scope.upper;
   }
-  const componentNode = scope && (scope.block as unknown as AstNode);
-  if (!componentNode || !utils.isES6Component(componentNode)) {
-    return null;
-  }
-  return componentNode;
+  const componentNode = scope ? (scope.block as unknown as AstNode) : null;
+  return componentNode && utils.isES6Component(componentNode)
+    ? componentNode
+    : null;
 }
 
 function getParentStatelessComponent(
   sourceCode: SourceCode,
   node: AstNode,
-): AstNode {
-  let scope: ReturnType<SourceCode['getScope']> | null =
-    sourceCode.getScope(node);
+): AstNode | null {
+  let scope: Scope = sourceCode.getScope(toEslintNode(node));
   while (scope) {
     const componentNode = scope.block as unknown as AstNode;
-    const isFunction = /Function/.test(componentNode.type);
+    const isFunction = componentNode.type.includes('Function');
     const parentType = componentNode.parent?.type;
     const isNotMethod = parentType !== 'MethodDefinition';
     const isNotArgument = parentType !== 'CallExpression';
@@ -110,8 +115,8 @@ function parentUtils(
   return {
     getParentComponent(node) {
       return (
-        utils.getParentES6Component(node) ||
-        utils.getParentES5Component(node) ||
+        utils.getParentES6Component(node) ??
+        utils.getParentES5Component(node) ??
         utils.getParentStatelessComponent(node)
       );
     },
@@ -134,14 +139,17 @@ function predicateUtils(sourceCode: SourceCode): Partial<ComponentUtils> {
   return {
     isES5Component(node) {
       if (!node.parent) return false;
+      const callee = nodeChild(node.parent, 'callee');
+      if (!callee) return false;
       return /^(React\.)?createClass$/.test(
-        sourceCode.getText(node.parent.callee),
+        sourceCode.getText(toEslintNode(callee)),
       );
     },
     isES6Component(node) {
-      if (!node.superClass) return false;
+      const superClass = nodeChild(node, 'superClass');
+      if (!superClass) return false;
       return /^(React\.)?(Pure)?Component$/.test(
-        sourceCode.getText(node.superClass),
+        sourceCode.getText(toEslintNode(superClass)),
       );
     },
     isReturningJSX,
