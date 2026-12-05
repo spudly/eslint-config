@@ -171,6 +171,9 @@ test('composition: noMarginSpacing enables no-margin-spacing at warn (issue #90)
     effectiveSeverity(noMarginSpacing, 'no-margin-spacing/no-margin-spacing'),
     'warn',
     'no-margin-spacing starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
+  );
+});
+
 test('composition: noClassnameOutsideComponents enables its rule at warn (issue #93)', () => {
   assert.equal(
     effectiveSeverity(
