@@ -12,5 +12,5 @@
     "target": "ES2022"
   },
   "exclude": ["node_modules"],
-  "include": ["cli.ts", "index.ts", "test"]
+  "include": ["cli.ts", "index.ts", "test", "scripts"]
 }

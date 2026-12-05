@@ -106,7 +106,7 @@
     "url": "git+https://github.com/spudly/eslint-config.git"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
     "clean": "rm -rf dist",
     "check-rules": "npm run build && tsx scripts/checkRules.ts",
     "prepublishOnly": "npm run build",
