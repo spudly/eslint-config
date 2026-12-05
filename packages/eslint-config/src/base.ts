@@ -80,7 +80,7 @@ const baseCore: Linter.Config[] = [
     rules: {
       'max-lines': 'off',
       'max-lines-per-function': 'off',
-      'max-lines-per-function/max-lines-per-function': 'off',
+      'spudly/max-lines-per-function': 'off',
     },
   },
 ];

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {test} from './nodeTest.ts';
 import {SOURCE, colocationMessages} from './testColocationHarness.ts';
 
-// Integration tests for test-colocation/exact-base-name (issue #37):
+// Integration tests for spudly/exact-base-name (issue #37):
 // the source-sibling scan — the never-linted companions (manual test
 // steps, snapshot images) enforced from a linted source file, the
 // single-reporter rule, and the exemptions. Tests of the linted test

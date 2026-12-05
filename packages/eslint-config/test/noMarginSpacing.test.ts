@@ -3,9 +3,8 @@ import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 
-import noMarginSpacingPlugin, {
-  marginProps,
-} from '../dist/no-margin-spacing-plugin.js';
+import {marginProps} from '../dist/no-margin-spacing-rule.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noMarginSpacing} from '../dist/index.js';
 
 // Behavior tests for the ported no-margin-spacing rule (issue #90),
@@ -48,9 +47,9 @@ function withSeverity(severity: 'error' | 'warn'): Linter.Config[] {
       // a `files:` glob before ESLint matches .tsx files at all.
       files: ['**/*.tsx'],
       plugins: {
-        'no-margin-spacing': noMarginSpacingPlugin,
+        spudly: spudlyPlugin as unknown as ESLint.Plugin,
       },
-      rules: {'no-margin-spacing/no-margin-spacing': severity},
+      rules: {'spudly/no-margin-spacing': severity},
     },
   ];
 }
@@ -314,7 +313,7 @@ test('no-margin-spacing: the rule only applies where the consumer scopes it', ()
       },
     );
     const ruleReports = messages.filter(
-      message => message.ruleId === 'no-margin-spacing/no-margin-spacing',
+      message => message.ruleId === 'spudly/no-margin-spacing',
     );
     assert.deepEqual(ruleReports, []);
   }
@@ -331,7 +330,7 @@ test('no-margin-spacing: a consumer story off block wins over the shipped fragme
     })),
     {
       files: ['src/widgets/**/*.stories.tsx'],
-      rules: {'no-margin-spacing/no-margin-spacing': 'off'},
+      rules: {'spudly/no-margin-spacing': 'off'},
     },
   ];
   assert.deepEqual(messageIds(`<YStack marginTop="$4" />`, consumed), [
@@ -353,7 +352,7 @@ test('no-margin-spacing: shipped severity is warn, with no baked-in file globs',
   assert.ok(block);
   assert.ok(!('files' in block), 'the fragment must not bake in file globs');
   assert.deepEqual(block.rules, {
-    'no-margin-spacing/no-margin-spacing': 'warn',
+    'spudly/no-margin-spacing': 'warn',
   });
   // Linting through the shipped fragment requires a consumer's
   // `files:` glob before ESLint matches .tsx files (the `node`

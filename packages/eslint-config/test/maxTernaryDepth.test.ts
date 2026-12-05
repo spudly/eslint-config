@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import {Linter} from 'eslint';
 import type {Linter as LinterTypes} from 'eslint';
 
-import maxTernaryDepthPlugin from '../dist/max-ternary-depth-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {base} from '../dist/index.js';
 
 // Behavior tests for the max-ternary-depth rule (issue #100):
@@ -13,7 +13,7 @@ import {base} from '../dist/index.js';
 // else-if chain in the alternate counts toward the depth.
 const linter = new Linter();
 
-const RULE_ID = 'max-ternary-depth/max-ternary-depth';
+const RULE_ID = 'spudly/max-ternary-depth';
 
 function ruleIds(code: string, entry: unknown = 'warn', filename = 'x.ts') {
   const config: LinterTypes.Config[] = [
@@ -21,7 +21,7 @@ function ruleIds(code: string, entry: unknown = 'warn', filename = 'x.ts') {
       files: ['**/*.{ts,tsx,jsx}'],
       languageOptions: {parserOptions: {ecmaFeatures: {jsx: true}}},
       plugins: {
-        'max-ternary-depth': maxTernaryDepthPlugin,
+        spudly: spudlyPlugin as unknown as ESLint.Plugin,
       },
       rules: {[RULE_ID]: entry as LinterTypes.RuleEntry},
     },
@@ -100,7 +100,7 @@ test('max-ternary-depth: shipped base export registers the rule at warn and it f
   );
   assert.ok(block, 'base must carry the max-ternary-depth rule');
   assert.deepEqual(block.rules?.[RULE_ID], ['warn', {max: 2}]);
-  assert.ok(block.plugins?.['max-ternary-depth']);
+  assert.ok(block.plugins?.['spudly']);
   const ids = linter
     .verify('const v = a ? x : b ? y : c ? z : w;\n', [...base], {
       filename: 'x.ts',

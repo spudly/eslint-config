@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import {Linter} from 'eslint';
 
-import noPageStylingPlugin from '../dist/no-page-styling-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noPageStyling} from '../dist/index.js';
 
 import {test} from './nodeTest.ts';
@@ -42,9 +42,9 @@ function withSeverity(severity: 'error' | 'warn'): Linter.Config[] {
       // a `files:` glob before ESLint matches .tsx files at all.
       files: ['**/*.tsx'],
       plugins: {
-        'no-page-styling': noPageStylingPlugin,
+        spudly: spudlyPlugin,
       },
-      rules: {'no-page-styling/no-page-styling': severity},
+      rules: {'spudly/no-page-styling': severity},
     },
   ];
 }
@@ -144,7 +144,7 @@ test('no-page-styling: the rule only applies where the consumer scopes it', () =
     },
   );
   const ruleReports = widgetMessages.filter(
-    message => message.ruleId === 'no-page-styling/no-page-styling',
+    message => message.ruleId === 'spudly/no-page-styling',
   );
   assert.deepEqual(ruleReports, []);
 });
@@ -154,7 +154,7 @@ test('no-page-styling: shipped severity is warn, with no baked-in file globs', (
   const [block] = noPageStyling;
   assert.ok(block);
   assert.ok(!('files' in block), 'the fragment must not bake in file globs');
-  assert.deepEqual(block.rules, {'no-page-styling/no-page-styling': 'warn'});
+  assert.deepEqual(block.rules, {'spudly/no-page-styling': 'warn'});
   // Linting through the shipped fragment requires a consumer's
   // `files:` glob before ESLint matches .tsx files (the `node`
   // export's rules-only shape has the same property).

@@ -42,7 +42,7 @@ test('base: test files are exempt from max-lines-per-function (issue #29)', () =
   for (const filename of testFiles) {
     const ids = ruleIds(longFunction, filename);
     assert.ok(
-      !ids.includes('max-lines-per-function/max-lines-per-function'),
+      !ids.includes('spudly/max-lines-per-function'),
       `${filename} should be exempt, got: ${ids.join(', ')}`,
     );
   }
@@ -61,8 +61,8 @@ test('base: test files are exempt from max-lines (issue #29)', () => {
 test('base: non-test files keep both line-count limits (issue #29)', () => {
   const fnIds = ruleIds(longFunction, 'src/example.ts');
   assert.ok(
-    fnIds.includes('max-lines-per-function/max-lines-per-function'),
-    `non-test file should still report max-lines-per-function/max-lines-per-function, got: ${fnIds.join(', ')}`,
+    fnIds.includes('spudly/max-lines-per-function'),
+    `non-test file should still report spudly/max-lines-per-function, got: ${fnIds.join(', ')}`,
   );
   const fileIds = ruleIds(longFile, 'src/example.ts');
   assert.ok(

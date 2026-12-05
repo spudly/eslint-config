@@ -154,7 +154,7 @@ patterns and/or `allowFunctions` names, e.g.
 
 ```ts
 rules: {
-  'no-create-element/no-create-element': [
+  'spudly/no-create-element': [
     'warn',
     {allowFiles: ['src/test-utils.tsx'], allowFunctions: ['renderWithProviders']},
   ],

@@ -1,15 +1,15 @@
 import type {Linter} from 'eslint';
 
-import noMarginSpacingPlugin from './no-margin-spacing-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * No margin spacing in scoped files (issue #90; design-system
- * #209): the ported `no-margin-spacing/no-margin-spacing` rule
+ * #209): the ported `spudly/no-margin-spacing` rule
  * bans Tamagui margin props and margin keys in style objects, so
  * inter-item spacing is expressed by the parent — gap on the
  * parent stack or padding on the parent container — never by
  * margins on individual elements. See
- * `no-margin-spacing-plugin.ts` for the port and its semantics.
+ * `no-margin-spacing-rule.ts` for the port and its semantics.
  *
  * A standalone export (following the `noPageStyling` precedent) —
  * NOT folded into `react`: this rule must apply only where a
@@ -43,8 +43,8 @@ import noMarginSpacingPlugin from './no-margin-spacing-plugin.js';
  */
 const noMarginSpacing: Linter.Config[] = [
   {
-    plugins: {'no-margin-spacing': noMarginSpacingPlugin},
-    rules: {'no-margin-spacing/no-margin-spacing': 'warn'},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/no-margin-spacing': 'warn'},
   },
 ];
 

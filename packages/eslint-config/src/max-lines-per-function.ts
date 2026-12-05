@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import maxLinesPerFunctionPlugin from './max-lines-per-function-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * Max lines per function (issue #97): the custom rule replaces
@@ -24,9 +24,9 @@ const TEST_FILE_GLOBS = [
 
 const maxLinesPerFunction: Linter.Config[] = [
   {
-    plugins: {'max-lines-per-function': maxLinesPerFunctionPlugin},
+    plugins: {spudly: spudlyPlugin},
     rules: {
-      'max-lines-per-function/max-lines-per-function': [
+      'spudly/max-lines-per-function': [
         'error',
         {max: 30, skipBlankLines: true, skipComments: true},
       ],
@@ -34,7 +34,7 @@ const maxLinesPerFunction: Linter.Config[] = [
   },
   {
     files: TEST_FILE_GLOBS,
-    rules: {'max-lines-per-function/max-lines-per-function': 'off'},
+    rules: {'spudly/max-lines-per-function': 'off'},
   },
 ];
 

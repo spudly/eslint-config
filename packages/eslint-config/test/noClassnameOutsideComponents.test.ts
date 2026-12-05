@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import {Linter} from 'eslint';
 import type {Linter as LinterTypes} from 'eslint';
 
-import noClassnameOutsideComponentsPlugin from '../dist/no-classname-outside-components-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noClassnameOutsideComponents} from '../dist/index.js';
 
 // Behavior tests for the ported no-classname-outside-components
@@ -57,11 +57,10 @@ function withSeverity(severity: 'error' | 'warn'): LinterTypes.Config[] {
       // needs a `files:` glob before ESLint matches .tsx files.
       files: ['**/*.tsx'],
       plugins: {
-        'no-classname-outside-components': noClassnameOutsideComponentsPlugin,
+        spudly: spudlyPlugin as unknown as ESLint.Plugin,
       },
       rules: {
-        'no-classname-outside-components/no-classname-outside-components':
-          severity,
+        'spudly/no-classname-outside-components': severity,
       },
     },
   ];
@@ -108,8 +107,7 @@ const eciperayConsumed: LinterTypes.Config[] = [
     files: ['packages/app/src/**/*.tsx', 'packages/web/src/**/*.tsx'],
     ignores: ['**/src/components/**', '**/*.test.tsx'],
     rules: {
-      'no-classname-outside-components/no-classname-outside-components':
-        'error' as const,
+      'spudly/no-classname-outside-components': 'error' as const,
     },
   })),
 ];
@@ -175,7 +173,7 @@ test('no-classname-outside-components: shipped severity is warn, with no baked-i
   assert.ok(block);
   assert.ok(!('files' in block), 'the fragment must not bake in file globs');
   assert.deepEqual(block.rules, {
-    'no-classname-outside-components/no-classname-outside-components': 'warn',
+    'spudly/no-classname-outside-components': 'warn',
   });
   // Linting through the shipped fragment requires a consumer's
   // `files:` glob before ESLint matches .tsx files (the `node`

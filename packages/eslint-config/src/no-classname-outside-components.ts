@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import noClassnameOutsideComponentsPlugin from './no-classname-outside-components-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * No `className` outside reusable components (issue #93): the
@@ -8,7 +8,7 @@ import noClassnameOutsideComponentsPlugin from './no-classname-outside-component
  * components` rule bans the `className` attribute in scoped
  * files, so styling stays inside reusable components and code
  * outside them composes those components. See
- * `no-classname-outside-components-plugin.ts` for the port and
+ * `no-classname-outside-components-rule.ts` for the port and
  * its semantics.
  *
  * A standalone export (following the `noPageStyling` precedent) —
@@ -42,11 +42,9 @@ import noClassnameOutsideComponentsPlugin from './no-classname-outside-component
  */
 const noClassnameOutsideComponents: Linter.Config[] = [
   {
-    plugins: {
-      'no-classname-outside-components': noClassnameOutsideComponentsPlugin,
-    },
+    plugins: {spudly: spudlyPlugin},
     rules: {
-      'no-classname-outside-components/no-classname-outside-components': 'warn',
+      'spudly/no-classname-outside-components': 'warn',
     },
   },
 ];
