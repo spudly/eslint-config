@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import maxCommentLinesPlugin from './max-comment-lines-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * Max comment lines: no comment block may span more than 10
@@ -10,8 +10,8 @@ import maxCommentLinesPlugin from './max-comment-lines-plugin.js';
  */
 const maxCommentLines: Linter.Config[] = [
   {
-    plugins: {'max-comment-lines': maxCommentLinesPlugin},
-    rules: {'max-comment-lines/max-comment-lines': ['warn', {max: 10}]},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/max-comment-lines': ['warn', {max: 10}]},
   },
 ];
 

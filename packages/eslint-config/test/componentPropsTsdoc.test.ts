@@ -5,7 +5,7 @@ import {Linter} from 'eslint';
 import type {ESLint, Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
-import componentPropsTsdocPlugin from '../dist/component-props-tsdoc-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {react} from '../dist/index.js';
 
 // Behavior tests for the component-props-tsdoc rule (issue #95):
@@ -16,15 +16,14 @@ import {react} from '../dist/index.js';
 // (no type information), but its snippets are TypeScript.
 const linter = new Linter();
 
-const RULE_ID = 'component-props-tsdoc/component-props-tsdoc';
+const RULE_ID = 'spudly/component-props-tsdoc';
 
 function config(): LinterTypes.Config[] {
   return [
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'component-props-tsdoc':
-          componentPropsTsdocPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin as unknown as ESLint.Plugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,
@@ -221,7 +220,7 @@ test('component-props-tsdoc: shipped react export registers the rule at warn and
   const [block] = blocks;
   assert.ok(block);
   assert.equal(block.rules?.[RULE_ID], 'warn');
-  assert.ok(block.plugins?.['component-props-tsdoc']);
+  assert.ok(block.plugins?.['spudly']);
   const messages = linter.verify(
     [
       `type BadgeProps = {label: string};`,

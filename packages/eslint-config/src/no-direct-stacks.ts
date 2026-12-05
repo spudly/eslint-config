@@ -1,14 +1,14 @@
 import type {Linter} from 'eslint';
 
-import noDirectStacksPlugin from './no-direct-stacks-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * No direct Tamagui stacks in scoped files (issue #89;
  * design-system #746): the ported
- * `no-direct-stacks/no-direct-stacks` rule bans JSX elements named
+ * `spudly/no-direct-stacks` rule bans JSX elements named
  * XStack/YStack and styled() derivations from them, so layout
  * composes through the Row/Col/Spacer primitives instead. See
- * `no-direct-stacks-plugin.ts` for the port and its semantics.
+ * `no-direct-stacks-rule.ts` for the port and its semantics.
  *
  * A standalone export (following the `noPageStyling` precedent) —
  * NOT folded into `react`: this rule must apply only where a
@@ -43,8 +43,8 @@ import noDirectStacksPlugin from './no-direct-stacks-plugin.js';
  */
 const noDirectStacks: Linter.Config[] = [
   {
-    plugins: {'no-direct-stacks': noDirectStacksPlugin},
-    rules: {'no-direct-stacks/no-direct-stacks': 'warn'},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/no-direct-stacks': 'warn'},
   },
 ];
 

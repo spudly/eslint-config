@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import componentDeclarationPlugin from './component-declaration-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * Component declaration form: components must be
@@ -13,7 +13,7 @@ import componentDeclarationPlugin from './component-declaration-plugin.js';
 export const componentDeclaration: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
-    plugins: {'component-declaration': componentDeclarationPlugin},
-    rules: {'component-declaration/component-declaration': 'warn'},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/component-declaration': 'warn'},
   },
 ];

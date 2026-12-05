@@ -9,9 +9,9 @@ import {base} from '../dist/index.js';
 // Shared harness for the test-colocation integration tests (issue
 // #37): builds a real fixture tree in a temporary directory and runs
 // the real ESLint class over the given targets, returning only the
-// test-colocation/exact-base-name messages. `cwdSubdir` selects the
+// spudly/exact-base-name messages. `cwdSubdir` selects the
 // ESLint working directory inside the tree (default: the tree root).
-export const RULE = 'test-colocation/exact-base-name';
+export const RULE = 'spudly/exact-base-name';
 export const SOURCE = 'export const value = 1;\n';
 
 export async function colocationMessages(

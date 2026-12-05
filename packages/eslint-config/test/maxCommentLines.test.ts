@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Linter} from 'eslint';
 import type {Linter as LinterTypes} from 'eslint';
 
-import maxCommentLinesPlugin from '../dist/max-comment-lines-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {base} from '../dist/index.js';
 
 import {test} from './nodeTest.ts';
@@ -13,14 +13,14 @@ import {test} from './nodeTest.ts';
 // consecutive standalone line comments counts as one block.
 const linter = new Linter();
 
-const RULE_ID = 'max-comment-lines/max-comment-lines';
+const RULE_ID = 'spudly/max-comment-lines';
 
 function ruleIds(code: string, entry: unknown = 'warn', filename = 'x.ts') {
   const config: LinterTypes.Config[] = [
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'max-comment-lines': maxCommentLinesPlugin,
+        spudly: spudlyPlugin,
       },
       rules: {[RULE_ID]: entry as LinterTypes.RuleEntry},
     },
@@ -103,7 +103,7 @@ test('max-comment-lines: shipped base export registers the rule at warn and it f
   );
   assert.ok(block, 'base must carry the max-comment-lines rule');
   assert.deepEqual(block.rules?.[RULE_ID], ['warn', {max: 10}]);
-  assert.ok(block.plugins?.['max-comment-lines']);
+  assert.ok(block.plugins?.['spudly']);
   const ids = linter
     .verify(blockComment(11), [...base], {filename: 'x.ts'})
     .map(message => message.ruleId);

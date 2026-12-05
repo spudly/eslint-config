@@ -1,14 +1,14 @@
 import type {Linter} from 'eslint';
 
-import componentPropsTsdocPlugin from './component-props-tsdoc-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * Component props TSDoc descriptions (issue #95): the
- * `component-props-tsdoc/component-props-tsdoc` rule requires
+ * `spudly/component-props-tsdoc` rule requires
  * every property declared in an exported React component's
  * props type to carry a TSDoc block comment with a non-empty
  * description (a bare tag block or an empty comment does not
- * satisfy it). See `component-props-tsdoc-plugin.ts` for the
+ * satisfy it). See `component-props-tsdoc-rule.ts` for the
  * exact detection heuristic (shared with
  * `component-declaration`: an exported PascalCase function whose
  * own body returns JSX, or a declarator annotated `FC<...>`,
@@ -35,7 +35,7 @@ import componentPropsTsdocPlugin from './component-props-tsdoc-plugin.js';
 export const componentPropsTsdoc: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
-    plugins: {'component-props-tsdoc': componentPropsTsdocPlugin},
-    rules: {'component-props-tsdoc/component-props-tsdoc': 'warn'},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/component-props-tsdoc': 'warn'},
   },
 ];

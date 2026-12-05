@@ -4,7 +4,7 @@ import {Linter} from 'eslint';
 import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
-import oneComponentPerModulePlugin from '../dist/one-component-per-module-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {react} from '../dist/index.js';
 
 import {test} from './nodeTest.ts';
@@ -33,7 +33,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'one-component-per-module': oneComponentPerModulePlugin,
+        spudly: spudlyPlugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,
@@ -43,7 +43,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
           ecmaFeatures: {jsx: true},
         },
       },
-      rules: {'one-component-per-module/one-component-per-module': ruleEntry},
+      rules: {'spudly/one-component-per-module': ruleEntry},
     },
   ];
 }
@@ -55,10 +55,7 @@ function messageIds(
 ): (string | undefined)[] {
   return linter
     .verify(code, configWith(ruleEntry), {filename})
-    .filter(
-      message =>
-        message.ruleId === 'one-component-per-module/one-component-per-module',
-    )
+    .filter(message => message.ruleId === 'spudly/one-component-per-module')
     .map(message => message.messageId);
 }
 
@@ -256,18 +253,13 @@ test('one-component-per-module: anonymous default exports count but skip the nam
 
 test('one-component-per-module: shipped react export registers the rule at warn and it fires', () => {
   const blocks = react.filter(
-    block =>
-      block.rules &&
-      'one-component-per-module/one-component-per-module' in block.rules,
+    block => block.rules && 'spudly/one-component-per-module' in block.rules,
   );
   assert.equal(blocks.length, 1);
   const [block] = blocks;
   assert.ok(block);
-  assert.equal(
-    block.rules?.['one-component-per-module/one-component-per-module'],
-    'warn',
-  );
-  assert.ok(block.plugins?.['one-component-per-module']);
+  assert.equal(block.rules?.['spudly/one-component-per-module'], 'warn');
+  assert.ok(block.plugins?.['spudly']);
   const messages = linter.verify(
     [
       `export const GuestLead = () => <section />;`,
@@ -287,7 +279,7 @@ test('one-component-per-module: shipped react export registers the rule at warn 
   assert.ok(
     messages.some(
       m =>
-        m.ruleId === 'one-component-per-module/one-component-per-module' &&
+        m.ruleId === 'spudly/one-component-per-module' &&
         m.messageId === 'multipleComponents',
     ),
   );

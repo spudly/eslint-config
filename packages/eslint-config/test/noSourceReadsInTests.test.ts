@@ -4,7 +4,7 @@ import {Linter} from 'eslint';
 import type {Linter as LinterTypes} from 'eslint';
 
 import {jest} from '../dist/index.js';
-import noSourceReadsInTestsPlugin from '../dist/no-source-reads-in-tests-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 
 import {test} from './nodeTest.ts';
 
@@ -24,13 +24,13 @@ const testConfig: LinterTypes.Config[] = [
   {
     files: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     plugins: {
-      'no-source-reads-in-tests': noSourceReadsInTestsPlugin,
+      spudly: spudlyPlugin,
     },
     languageOptions: {
       parserOptions: {ecmaVersion: 2022, sourceType: 'module'},
     },
     rules: {
-      'no-source-reads-in-tests/no-source-reads-in-tests': 'warn',
+      'spudly/no-source-reads-in-tests': 'warn',
     },
   },
 ];
@@ -131,18 +131,13 @@ test('no-source-reads-in-tests: non-read calls and reads of runtime values are u
 
 test('no-source-reads-in-tests: shipped jest export registers the rule at warn for test files', () => {
   const blocks = jest.filter(
-    block =>
-      block.rules &&
-      'no-source-reads-in-tests/no-source-reads-in-tests' in block.rules,
+    block => block.rules && 'spudly/no-source-reads-in-tests' in block.rules,
   );
   assert.equal(blocks.length, 1);
   const [block] = blocks;
   assert.ok(block);
-  assert.equal(
-    block.rules?.['no-source-reads-in-tests/no-source-reads-in-tests'],
-    'warn',
-  );
-  assert.ok(block.plugins?.['no-source-reads-in-tests']);
+  assert.equal(block.rules?.['spudly/no-source-reads-in-tests'], 'warn');
+  assert.ok(block.plugins?.['spudly']);
   assert.ok((block.files ?? []).some(glob => glob.includes('*.test.')));
   // And it fires through the shipped jest export on a test file.
   const messages = linter.verify(
@@ -155,7 +150,7 @@ test('no-source-reads-in-tests: shipped jest export registers the rule at warn f
   assert.ok(
     messages.some(
       m =>
-        m.ruleId === 'no-source-reads-in-tests/no-source-reads-in-tests' &&
+        m.ruleId === 'spudly/no-source-reads-in-tests' &&
         m.messageId === 'sourceRead',
     ),
   );

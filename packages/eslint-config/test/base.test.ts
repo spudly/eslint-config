@@ -70,16 +70,13 @@ test('base: max-comment-lines fires on an over-long comment block (issue #84)', 
     [...base],
     'x.js',
   );
-  assert.ok(
-    bad.includes('max-comment-lines/max-comment-lines'),
-    `got: ${bad.join(', ')}`,
-  );
+  assert.ok(bad.includes('spudly/max-comment-lines'), `got: ${bad.join(', ')}`);
   const good = ruleIds(
     `/*\n${' * x\n'.repeat(8)} */\nconst x = 1;\n`,
     [...base],
     'x.js',
   );
-  assert.ok(!good.includes('max-comment-lines/max-comment-lines'));
+  assert.ok(!good.includes('spudly/max-comment-lines'));
 });
 
 test('base: eslint-comments requires a reason on disables', () => {
@@ -116,7 +113,7 @@ test('base: folded sections are present in the resolved config', () => {
   assert.ok(ids.has('import-x/no-cycle'), 'import-x rules folded in');
   assert.ok(ids.has('unicorn/error-message'), 'unicorn rules folded in');
   assert.ok(
-    ids.has('coverage-ignore/require-description'),
+    ids.has('spudly/require-description'),
     'coverage-ignore rule folded in',
   );
   assert.ok(
@@ -145,7 +142,7 @@ test('base: coverage-ignore fires from base alone', () => {
   const code = '/* istanbul ignore next */\nconst x = 1;\nexport default x;\n';
   const ids = ruleIds(code, [...base], 'x.js');
   assert.ok(
-    ids.includes('coverage-ignore/require-description'),
+    ids.includes('spudly/require-description'),
     `got: ${ids.join(', ')}`,
   );
 });

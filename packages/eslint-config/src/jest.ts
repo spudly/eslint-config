@@ -1,7 +1,7 @@
 import jestPlugin from 'eslint-plugin-jest';
 import type {Linter} from 'eslint';
 
-import noSourceReadsInTestsPlugin from './no-source-reads-in-tests-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * Jest rules for test files and setup files.
@@ -23,8 +23,8 @@ const jest: Linter.Config[] = [
       '**/__tests__/**/*.{ts,tsx,js,jsx}', // shared fixtures
     ],
     plugins: {
-      'jest': jestPlugin,
-      'no-source-reads-in-tests': noSourceReadsInTestsPlugin,
+      jest: jestPlugin,
+      spudly: spudlyPlugin,
     },
     languageOptions: {
       globals: {
@@ -46,11 +46,11 @@ const jest: Linter.Config[] = [
       // local rule (issue #59; design-system #733/#772): test files
       // must not read JS/TS source files — source-string pins protect
       // spelling, not behavior. At 'warn' per the severity policy.
-      'no-source-reads-in-tests/no-source-reads-in-tests': 'warn',
+      'spudly/no-source-reads-in-tests': 'warn',
       // relax line-length limits for test files (tests are naturally verbose)
       'max-lines': 'off',
       'max-lines-per-function': 'off',
-      'max-lines-per-function/max-lines-per-function': 'off',
+      'spudly/max-lines-per-function': 'off',
       'no-restricted-syntax': 'off', // mock classes and test doubles are acceptable
       'unicorn/consistent-function-scoping': 'off', // test helpers nested in describe are fine
       'no-empty-function': 'off', // jest mock implementations may intentionally be empty

@@ -1,6 +1,6 @@
 import type {Linter} from 'eslint';
 
-import noCreateElementPlugin from './no-create-element-plugin.js';
+import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * No non-JSX element creation (issue #75): the rule bans
@@ -14,7 +14,7 @@ import noCreateElementPlugin from './no-create-element-plugin.js';
 export const noCreateElement: Linter.Config[] = [
   {
     files: ['**/*.{ts,tsx,jsx}'],
-    plugins: {'no-create-element': noCreateElementPlugin},
-    rules: {'no-create-element/no-create-element': 'warn'},
+    plugins: {spudly: spudlyPlugin},
+    rules: {'spudly/no-create-element': 'warn'},
   },
 ];
