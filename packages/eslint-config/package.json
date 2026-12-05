@@ -111,7 +111,7 @@
     "check-rules": "npm run build && tsx scripts/checkRules.ts",
     "prepublishOnly": "npm run build",
     "test": "tsx scripts/runTests.ts",
-    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo -p tsconfig.json && npm run build && tsc --noEmit --incremental --tsBuildInfoFile tsconfig.test.tsbuildinfo -p tsconfig.test.json"
+    "typecheck": "npm run build && tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo -p tsconfig.json && tsc --noEmit --incremental --tsBuildInfoFile tsconfig.test.tsbuildinfo -p tsconfig.test.json"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
