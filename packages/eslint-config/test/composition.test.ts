@@ -89,6 +89,7 @@ test('composition: each export registers the plugins its rules need', () => {
     noPageStyling: ['no-page-styling'],
     react: [
       'component-declaration',
+      'component-props-tsdoc',
       'jsx-no-literals',
       'no-create-element',
       'one-component-per-module',
