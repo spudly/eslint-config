@@ -48,6 +48,21 @@ test('base: new-cap fires on a capitalized function called without new (issue #8
   assert.ok(!good.includes('new-cap'), `got: ${good.join(', ')}`);
 });
 
+test('base: no-void fires on void discarding a value (issue #86)', () => {
+  const bad = ruleIds(
+    'async function doWork() {}\nvoid doWork();\n',
+    [...base],
+    'x.js',
+  );
+  assert.ok(bad.includes('no-void'), `got: ${bad.join(', ')}`);
+  const good = ruleIds(
+    'async function doWork() {}\nawait doWork();\n',
+    [...base],
+    'x.js',
+  );
+  assert.ok(!good.includes('no-void'), `got: ${good.join(', ')}`);
+});
+
 test('base: max-comment-lines fires on an over-long comment block (issue #84)', () => {
   const bad = ruleIds(
     `/*\n${' * x\n'.repeat(9)} */\nconst x = 1;\n`,
