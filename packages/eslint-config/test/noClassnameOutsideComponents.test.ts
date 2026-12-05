@@ -38,6 +38,13 @@ function messageIds(
 ) {
   return linter
     .verify(code, [jsxLang, ...config], {filename})
+    // A file the consumer scope excludes (an `ignores:` carve-out
+    // or a path outside `files:`) matches no config block, so the
+    // Linter returns a synthetic ruleId-null "No matching
+    // configuration found" notice instead of linting it. Under
+    // the CLI such a file is simply not linted — zero reports —
+    // so drop ruleId-null notices and keep only rule reports.
+    .filter(m => m.ruleId != null)
     .map(m => m.messageId);
 }
 
