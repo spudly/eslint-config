@@ -40,7 +40,7 @@ import noClassnameOutsideComponentsPlugin from './no-classname-outside-component
  * Eciperay, override the severity in their own config when
  * adopting.
  */
-export const noClassnameOutsideComponents: Linter.Config[] = [
+const noClassnameOutsideComponents: Linter.Config[] = [
   {
     plugins: {
       'no-classname-outside-components': noClassnameOutsideComponentsPlugin,
