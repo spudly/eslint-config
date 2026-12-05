@@ -75,6 +75,7 @@ test('composition: each export registers the plugins its rules need', () => {
     react: [
       'component-declaration',
       'jsx-no-literals',
+      'no-create-element',
       'one-component-per-module',
       'react-hooks',
     ],
