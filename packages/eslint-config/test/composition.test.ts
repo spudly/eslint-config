@@ -68,7 +68,13 @@ function firstIndexWithSeverity(
 
 test('composition: each export registers the plugins its rules need', () => {
   const expected = {
-    base: ['coverage-ignore', 'eslint-comments', 'import-x', 'unicorn'],
+    base: [
+      'coverage-ignore',
+      'eslint-comments',
+      'import-x',
+      'max-comment-lines',
+      'unicorn',
+    ],
     jest: ['jest', 'no-source-reads-in-tests'],
     node: ['n'],
     noPageStyling: ['no-page-styling'],
@@ -136,6 +142,14 @@ test('composition: base enables core new-cap at warn (issue #82)', () => {
     effectiveSeverity(base, 'new-cap'),
     'warn',
     'new-cap starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
+  );
+});
+
+test('composition: base enables max-comment-lines at warn (issue #84)', () => {
+  assert.equal(
+    effectiveSeverity(base, 'max-comment-lines/max-comment-lines'),
+    'warn',
+    'max-comment-lines starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
   );
 });
 
