@@ -569,7 +569,7 @@ config and exits non-zero when it finds drift, in three categories:
   package — policy: every available rule gets an explicit entry, and
   anything set to `'off'` carries a comment explaining why.
 
-The audit is implemented in `scripts/checkRules.mjs` on ESLint 10's
+The audit is implemented in `scripts/checkRules.ts` on ESLint 10's
 own metadata (the composed config's registered plugins +
 `builtinRules`). eslint-find-rules was the original candidate, but its
 latest release (5.0.0) caps its peer range at ESLint ^9 and cannot run

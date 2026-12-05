@@ -38,7 +38,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "prepack": "npm run build",
-    "test": "node scripts/runTests.mjs",
+    "test": "tsx scripts/runTests.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "type": "module",
