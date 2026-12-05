@@ -1,5 +1,8 @@
 import type {ESLint} from 'eslint';
 
+import type {AstNode} from './ast-node.js';
+import {nameProp, nodeChild, nodeChildren} from './ast-node.js';
+
 /**
  * The `no-direct-stacks` plugin — a TypeScript port of the
  * design-system's local `design-system/no-direct-stacks` rule
@@ -44,19 +47,51 @@ import type {ESLint} from 'eslint';
  * detection are carried over exactly.
  */
 
-// AST nodes are handled structurally in the ported code, so this
-// alias is intentionally `any` (same as the other local ports).
-type AstNode = any;
+// AST nodes are handled structurally through the typed helpers
+// in ast-node.ts: a node is a `type` string plus unknown fields,
+// and those helpers are the narrowing point for every field read.
+type RuleContext = {
+  report: (descriptor: {
+    node: AstNode;
+    messageId: string;
+    data: {name: string};
+  }) => void;
+};
 
 export const stackNames: ReadonlySet<string> = new Set(['XStack', 'YStack']);
 
 function jsxElementName(node: AstNode): string | undefined {
-  const {name} = node;
-  if (name.type === 'JSXIdentifier') return name.name as string;
+  const name = nodeChild(node, 'name');
+  if (!name) return undefined;
+  if (name.type === 'JSXIdentifier') return nameProp(name);
   if (name.type === 'JSXMemberExpression') {
-    return name.property.name as string;
+    const property = nodeChild(name, 'property');
+    return property ? nameProp(property) : undefined;
   }
   return undefined;
+}
+
+function checkJsxOpening(context: RuleContext, node: AstNode): void {
+  const name = jsxElementName(node);
+  if (name !== undefined && stackNames.has(name)) {
+    context.report({node, messageId: 'stackElement', data: {name}});
+  }
+}
+
+function checkCall(context: RuleContext, node: AstNode): void {
+  const callee = nodeChild(node, 'callee');
+  if (callee?.type !== 'Identifier' || nameProp(callee) !== 'styled') {
+    return;
+  }
+  const base = nodeChildren(node, 'arguments')[0];
+  const baseName = base ? nameProp(base) : undefined;
+  if (
+    base?.type === 'Identifier' &&
+    baseName !== undefined &&
+    stackNames.has(baseName)
+  ) {
+    context.report({node, messageId: 'stackStyled', data: {name: baseName}});
+  }
 }
 
 const noDirectStacksPlugin: ESLint.Plugin = {
@@ -79,30 +114,10 @@ const noDirectStacksPlugin: ESLint.Plugin = {
       create(context) {
         return {
           JSXOpeningElement(node: AstNode) {
-            const name = jsxElementName(node);
-            if (name !== undefined && stackNames.has(name)) {
-              context.report({
-                node,
-                messageId: 'stackElement',
-                data: {name},
-              });
-            }
+            checkJsxOpening(context, node);
           },
           CallExpression(node: AstNode) {
-            if (
-              node.callee.type !== 'Identifier' ||
-              node.callee.name !== 'styled'
-            ) {
-              return;
-            }
-            const base = node.arguments[0];
-            if (base?.type === 'Identifier' && stackNames.has(base.name)) {
-              context.report({
-                node,
-                messageId: 'stackStyled',
-                data: {name: base.name as string},
-              });
-            }
+            checkCall(context, node);
           },
         };
       },
