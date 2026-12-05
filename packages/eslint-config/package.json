@@ -47,6 +47,7 @@
     "./no-direct-stacks": {
       "default": "./dist/no-direct-stacks.js",
       "types": "./dist/no-direct-stacks.d.ts"
+    },
     "./no-margin-spacing": {
       "default": "./dist/no-margin-spacing.js",
       "types": "./dist/no-margin-spacing.d.ts"

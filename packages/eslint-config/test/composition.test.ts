@@ -158,6 +158,9 @@ test('composition: noDirectStacks enables no-direct-stacks at warn (issue #89)',
     effectiveSeverity(noDirectStacks, 'no-direct-stacks/no-direct-stacks'),
     'warn',
     'no-direct-stacks starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
+  );
+});
+
 test('composition: noMarginSpacing enables no-margin-spacing at warn (issue #90)', () => {
   assert.equal(
     effectiveSeverity(noMarginSpacing, 'no-margin-spacing/no-margin-spacing'),
