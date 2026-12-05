@@ -17,18 +17,18 @@
         "src/react-native.ts",
         "src/tailwind.ts",
         "src/typescript.ts",
-        "scripts/*.mjs",
+        "scripts/*.ts",
         "test/*.test.ts"
       ],
       "ignore": ["src/react-native-plugin/util/variable.ts"],
       "project": ["src/**", "test/**", "scripts/**"]
     },
     "packages/commitlint-config": {
-      "entry": ["index.ts", "scripts/*.mjs", "test/*.test.ts"],
+      "entry": ["index.ts", "scripts/*.ts", "test/*.test.ts"],
       "project": ["**/*.ts", "scripts/**"]
     },
     "packages/tooling": {
-      "entry": ["index.ts", "cli.ts", "scripts/*.mjs", "test/*.test.ts"],
+      "entry": ["index.ts", "cli.ts", "scripts/*.ts", "test/*.test.ts"],
       "project": ["**/*.ts", "scripts/**"]
     }
   },

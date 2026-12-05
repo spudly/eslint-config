@@ -93,9 +93,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "clean": "rm -rf dist",
-    "check-rules": "npm run build && node scripts/checkRules.mjs",
+    "check-rules": "npm run build && tsx scripts/checkRules.ts",
     "prepublishOnly": "npm run build",
-    "test": "node scripts/runTests.mjs",
+    "test": "tsx scripts/runTests.ts",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo -p tsconfig.json && npm run build && tsc --noEmit --incremental --tsBuildInfoFile tsconfig.test.tsbuildinfo -p tsconfig.test.json"
   },
   "type": "module",

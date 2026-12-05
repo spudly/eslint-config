@@ -25,9 +25,9 @@ export default [
     // (kebab-case, e.g. packages/eslint-config), which can never
     // satisfy unicorn/filename-case's camelCase directory check.
     // The directory name is fixed by the package name, so the rule
-    // is off for the packages' JavaScript scripts; their file names
+    // is off for the packages' scripts; their file names
     // remain checked everywhere else.
-    files: ['packages/*/scripts/**/*.mjs'],
+    files: ['packages/*/scripts/**/*.ts'],
     rules: {'unicorn/filename-case': 'off'},
   },
   {

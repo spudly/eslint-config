@@ -36,7 +36,11 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function run(command, args, {shell = false} = {}) {
+function run(
+  command: string,
+  args: string[],
+  {shell = false}: {shell?: boolean} = {},
+): void {
   const result = spawnSync(command, args, {cwd: root, stdio: 'inherit', shell});
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
@@ -56,7 +60,7 @@ if (testFiles.length === 0) {
 // tsx is a devDependency of this package, but npm workspaces hoist it
 // to the monorepo root's node_modules, so walk up from this package
 // until a node_modules/tsx is found instead of assuming it is local.
-function findTsxCli(start) {
+function findTsxCli(start: string): string {
   for (let dir = start; ; dir = path.dirname(dir)) {
     const candidate = path.join(dir, 'node_modules', 'tsx', 'dist', 'cli.mjs');
     if (existsSync(candidate)) return candidate;

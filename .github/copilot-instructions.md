@@ -52,7 +52,7 @@ that follows them, and do not suggest patterns that contradict them.
 ## Rule currency
 
 - Deprecated/removed and new/missing rules are tracked by the
-  rule-currency audit (`packages/eslint-config/scripts/checkRules.mjs`, run via
+  rule-currency audit (`packages/eslint-config/scripts/checkRules.ts`, run via
   `npm run check-rules`). Any new or modified rule intentionally set to
   `'off'` must carry a rationale comment — flag unexplained `'off'`
   entries in changed code.

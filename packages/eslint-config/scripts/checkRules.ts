@@ -56,7 +56,7 @@
  *     already-current rule set, never a catch-up rewrite. (The audit
  *     runs on this package's own toolchain, where the pending export
  *     loads; the TS7 load failure is the consumer fixture's job —
- *     test/ts7Consumer.test.mjs.)
+ *     test/ts7Consumer.test.ts.)
  *   - Deprecated rules are never "missing": the policy for a deprecated
  *     rule is removal, not a fresh explicit entry.
  *   - Some plugins register one rule object under several names
@@ -87,40 +87,62 @@ const EXPORTS = [
   'typescriptPendingIgnores',
 ];
 
+type RuleObject = {
+  meta?: {
+    deprecated?: boolean | {replacedBy?: {rule?: {name?: string}}[]};
+  };
+};
+
+type RuleInfo = {deprecated: boolean; replacedBy: string[]; source: string};
+
+type FlatConfigBlock = {
+  plugins?: Record<string, {rules?: Record<string, unknown>}>;
+  rules?: Record<string, unknown>;
+};
+
 /** ruleId -> {deprecated: boolean, replacedBy: string[], source: string} */
-const available = new Map();
+const available = new Map<string, RuleInfo>();
 /**
  * ruleId -> Set of export names that configure it, in blocks this
  * package owns (the audit categories judge these). The prettier block
  * is upstream-owned and excluded here; see `decided` below.
  */
-const configured = new Map();
+const configured = new Map<string, Set<string>>();
 /**
  * Every ruleId decided anywhere in the shipped composition, including
  * the prettier block's still-existing core ids — the Missing category
  * judges this set.
  */
-const decided = new Map();
+const decided = new Map<string, Set<string>>();
 /** plugin prefixes registered by any export. */
-const registeredPrefixes = new Set();
+const registeredPrefixes = new Set<string>();
 /** rule object -> Set of ruleIds it is registered under (aliases). */
-const idsByRuleObject = new Map();
+const idsByRuleObject = new Map<object, Set<string>>();
 
-function deprecationOf(rule) {
-  const dep = rule?.meta?.deprecated;
+function deprecationOf(rule: unknown): {
+  deprecated: boolean;
+  replacedBy: string[];
+} {
+  const dep = (rule as RuleObject | undefined)?.meta?.deprecated;
   if (!dep) return {deprecated: false, replacedBy: []};
   const replacedBy =
     typeof dep === 'object' && Array.isArray(dep.replacedBy)
-      ? dep.replacedBy.map(entry => entry?.rule?.name).filter(Boolean)
+      ? dep.replacedBy
+          .map(entry => entry?.rule?.name)
+          .filter((name): name is string => Boolean(name))
       : [];
   return {deprecated: true, replacedBy};
 }
 
-function registerAvailable(ruleId, rule, source) {
+function registerAvailable(
+  ruleId: string,
+  rule: unknown,
+  source: string,
+): void {
   available.set(ruleId, {...deprecationOf(rule), source});
   if (rule && (typeof rule === 'object' || typeof rule === 'function')) {
     if (!idsByRuleObject.has(rule)) idsByRuleObject.set(rule, new Set());
-    idsByRuleObject.get(rule).add(ruleId);
+    idsByRuleObject.get(rule)?.add(ruleId);
   }
 }
 
@@ -131,14 +153,15 @@ for (const [name, rule] of builtinRules) {
 // The pending export ships subpath-only (issue #8), so it is not a
 // key of the root module; it is audited alongside the root exports
 // under the name 'reactPending' (see the header's scope notes).
-const EXPORT_SOURCES = [
-  ...EXPORTS.map(name => [name, pkg[name]]),
+const pkgExports = pkg as unknown as Record<string, unknown>;
+const EXPORT_SOURCES: [string, unknown][] = [
+  ...EXPORTS.map((name): [string, unknown] => [name, pkgExports[name]]),
   ['reactPending', reactPending],
 ];
 
 for (const [exportName, blocks] of EXPORT_SOURCES) {
   if (!Array.isArray(blocks)) continue;
-  for (const block of blocks) {
+  for (const block of blocks as FlatConfigBlock[]) {
     if (block.plugins) {
       for (const [prefix, plugin] of Object.entries(block.plugins)) {
         registeredPrefixes.add(prefix);
@@ -160,20 +183,20 @@ for (const [exportName, blocks] of EXPORT_SOURCES) {
         // plugins and ancient ESLint versions (see header).
         if (!ruleId.includes('/') && available.has(ruleId)) {
           if (!decided.has(ruleId)) decided.set(ruleId, new Set());
-          decided.get(ruleId).add(exportName);
+          decided.get(ruleId)?.add(exportName);
         }
         continue;
       }
       if (!configured.has(ruleId)) configured.set(ruleId, new Set());
-      configured.get(ruleId).add(exportName);
+      configured.get(ruleId)?.add(exportName);
       if (!decided.has(ruleId)) decided.set(ruleId, new Set());
-      decided.get(ruleId).add(exportName);
+      decided.get(ruleId)?.add(exportName);
     }
   }
 }
 
-const deprecated = [];
-const unknown = [];
+const deprecated: string[] = [];
+const unknown: string[] = [];
 for (const [ruleId, exportsSet] of configured) {
   const where = [...exportsSet].join(', ');
   const prefix = ruleId.includes('/')
@@ -181,7 +204,7 @@ for (const [ruleId, exportsSet] of configured) {
     : null;
   if (available.has(ruleId)) {
     const info = available.get(ruleId);
-    if (info.deprecated) {
+    if (info?.deprecated) {
       const hint =
         info.replacedBy.length > 0
           ? ` — replaced by ${info.replacedBy.join(', ')}`
@@ -195,7 +218,7 @@ for (const [ruleId, exportsSet] of configured) {
   }
 }
 
-const missing = [];
+const missing: string[] = [];
 for (const [ruleId, info] of available) {
   if (info.deprecated) continue; // deprecated rules are removed, not added
   // Alias grouping: decided if any registered name of the same rule
@@ -212,7 +235,7 @@ for (const [ruleId, info] of available) {
   if (!isDecided) missing.push(`${ruleId} (from ${info.source})`);
 }
 
-const sections = [
+const sections: [string, string[]][] = [
   ['DEPRECATED rules still configured (policy: remove them)', deprecated],
   ['REMOVED / UNKNOWN rules still configured (policy: remove them)', unknown],
   [
@@ -221,7 +244,7 @@ const sections = [
   ],
 ];
 
-const log = line => process.stdout.write(`${line}\n`);
+const log = (line: string) => process.stdout.write(`${line}\n`);
 let findings = 0;
 for (const [title, list] of sections) {
   list.sort();
