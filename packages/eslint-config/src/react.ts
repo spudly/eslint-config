@@ -3,6 +3,7 @@ import type {ESLint, Linter} from 'eslint';
 
 import {componentDeclaration} from './component-declaration.js';
 import {jsxNoLiterals} from './jsx-no-literals.js';
+import {oneComponentPerModule} from './one-component-per-module.js';
 
 // eslint-plugin-react-hooks' own plugin type conflicts with ESLint's
 // Plugin type on its legacy `configs.flat` shape; the runtime object is
@@ -44,7 +45,8 @@ const reactHooks = reactHooksPlugin as unknown as ESLint.Plugin;
  *
  * The final blocks are the local-plugin rules folded in from
  * src/jsx-no-literals.ts (issue #42) and
- * src/component-declaration.ts (issue #76): local plugins with no
+ * src/component-declaration.ts (issue #76) and
+ * src/one-component-per-module.ts (issue #77): local plugins with no
  * dependency chain, so they load under TypeScript 7 today, unlike
  * the pending @eslint-react set.
  */
@@ -105,6 +107,12 @@ export const react: Linter.Config[] = [
   // src/component-declaration.ts for the rationale and the scope
   // decisions (non-exported helpers, generics, call-wrapped).
   ...componentDeclaration,
+  // ─── one-component-per-module (issue #77) — local plugin, folded in ──
+  // A module exports at most one React component, named after the
+  // module, at 'warn' per the severity policy; see
+  // src/one-component-per-module.ts for the rationale and the scope
+  // decisions (barrel/index, test, and story exemptions).
+  ...oneComponentPerModule,
 ];
 
 export default react;
