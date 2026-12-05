@@ -1,138 +1,136 @@
-/**
- * Vendored from eslint-plugin-react-native 5.0.0 (MIT) — see NOTICE.
- *
- * @fileoverview Detects raw text outside of Text component
- * @author Alex Zhukov
- */
+/** Vendored from eslint-plugin-react-native 5.0.0 (MIT) — see NOTICE. */
 import type {Rule} from 'eslint';
 
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-type AstNode = any;
+import {
+  isAstNode,
+  nameProp,
+  nodeChild,
+  nodeChildren,
+  stringProp,
+  unknownProp,
+  type AstNode,
+} from '../../ast-node.js';
+
+function pushIdentifierName(parts: string[], node: AstNode | undefined) {
+  const name = node?.type === 'JSXIdentifier' ? nameProp(node) : undefined;
+  if (name !== undefined) parts.push(name);
+}
 
 const elementName = (node: AstNode): string => {
-  const reversedIdentifiers: string[] = [];
-  if (
-    node.type === 'JSXElement' &&
-    node.openingElement.type === 'JSXOpeningElement'
-  ) {
-    let object = node.openingElement.name;
-    while (object.type === 'JSXMemberExpression') {
-      if (object.property.type === 'JSXIdentifier') {
-        reversedIdentifiers.push(object.property.name);
-      }
-      object = object.object;
-    }
-    if (object.type === 'JSXIdentifier') {
-      reversedIdentifiers.push(object.name);
-    }
+  const parts: string[] = [];
+  const opening = nodeChild(node, 'openingElement');
+  if (node.type !== 'JSXElement' || opening?.type !== 'JSXOpeningElement')
+    return '';
+  let object = nodeChild(opening, 'name');
+  while (object?.type === 'JSXMemberExpression') {
+    pushIdentifierName(parts, nodeChild(object, 'property'));
+    object = nodeChild(object, 'object');
   }
-  return reversedIdentifiers.reverse().join('.');
+  pushIdentifierName(parts, object);
+  return parts.reverse().join('.');
 };
 
 const hasAllowedParent = (
-  parent: AstNode,
-  allowedElements: string[],
+  parent: AstNode | null | undefined,
+  allowed: string[],
 ): boolean => {
-  let curNode = parent;
-  while (curNode) {
-    if (curNode.type === 'JSXElement') {
-      const name = elementName(curNode);
-      if (allowedElements.includes(name)) {
-        return true;
-      }
-    }
-    curNode = curNode.parent;
-  }
-  return false;
+  if (!parent) return false;
+  const allowedHere =
+    parent.type === 'JSXElement' && allowed.includes(elementName(parent));
+  return allowedHere || hasAllowedParent(parent.parent, allowed);
 };
 
 const hasOnlyLineBreak = (value: string): boolean =>
   /^[\r\n\t\f\v]+$/.test(value.replaceAll(' ', ''));
 
+const isInvalid = (node: AstNode, allowed: string[]): boolean =>
+  !hasAllowedParent(node.parent, allowed);
+
 function reportRawText(context: Rule.RuleContext, node: AstNode): void {
+  const first = nodeChildren(node, 'expressions')[0];
+  const value: unknown = unknownProp(node, 'value');
   const errorValue =
     node.type === 'TemplateLiteral'
-      ? `TemplateLiteral: ${node.expressions[0].name}`
-      : (node.value as string).trim();
-  const formattedErrorValue =
+      ? `TemplateLiteral: ${first ? nameProp(first) : undefined}`
+      : typeof value === 'string'
+        ? value.trim()
+        : '';
+  const formatted =
     errorValue.length > 0 ? `Raw text (${errorValue})` : 'Whitespace(s)';
   context.report({
-    message: `${formattedErrorValue} cannot be used outside of a <Text> tag`,
+    message: `${formatted} cannot be used outside of a <Text> tag`,
     node,
   });
-}
-
-function isInvalid(node: AstNode, allowedElements: string[]): boolean {
-  return !hasAllowedParent(node.parent, allowedElements);
 }
 
 function onJSXText(
   context: Rule.RuleContext,
   allowed: string[],
   node: AstNode,
-): void {
-  if (typeof node.value !== 'string' || hasOnlyLineBreak(node.value)) return;
-  if (isInvalid(node, allowed)) {
-    reportRawText(context, node);
-  }
+) {
+  const value = stringProp(node, 'value');
+  if (value === undefined || hasOnlyLineBreak(value)) return;
+  if (isInvalid(node, allowed)) reportRawText(context, node);
 }
 
 function onLiteral(
   context: Rule.RuleContext,
   allowed: string[],
   node: AstNode,
-): void {
-  const parentType = node.parent.type;
-  const onlyFor = ['JSXExpressionContainer', 'JSXElement'];
+) {
+  const parent = node.parent;
+  if (!parent) return;
+  const parentType = parent.type;
+  const value = stringProp(node, 'value');
   if (
-    typeof node.value !== 'string' ||
-    hasOnlyLineBreak(node.value) ||
-    !onlyFor.includes(parentType) ||
-    (node.parent.parent && node.parent.parent.type === 'JSXAttribute')
+    value === undefined ||
+    hasOnlyLineBreak(value) ||
+    !['JSXExpressionContainer', 'JSXElement'].includes(parentType) ||
+    parent.parent?.type === 'JSXAttribute'
   )
     return;
-  const isStringLiteral = parentType === 'JSXExpressionContainer';
-  if (isInvalid(isStringLiteral ? node.parent : node, allowed)) {
-    reportRawText(context, node);
-  }
+  const target = parentType === 'JSXExpressionContainer' ? parent : node;
+  if (isInvalid(target, allowed)) reportRawText(context, node);
 }
 
 function onTemplateLiteral(
   context: Rule.RuleContext,
   allowed: string[],
   node: AstNode,
-): void {
-  if (
-    node.parent.type !== 'JSXExpressionContainer' ||
-    (node.parent.parent && node.parent.parent.type === 'JSXAttribute')
-  )
-    return;
-  if (isInvalid(node.parent, allowed)) {
-    reportRawText(context, node);
-  }
+) {
+  const parent = node.parent;
+  if (parent?.type !== 'JSXExpressionContainer') return;
+  if (parent.parent?.type === 'JSXAttribute') return;
+  if (isInvalid(parent, allowed)) reportRawText(context, node);
+}
+
+type Handler = (
+  context: Rule.RuleContext,
+  allowed: string[],
+  node: AstNode,
+) => void;
+
+function guarded(
+  context: Rule.RuleContext,
+  allowed: string[],
+  handler: Handler,
+) {
+  // Listener nodes arrive as the parser's concrete node types; this
+  // guard is the boundary where they become the structural AstNode.
+  return (node: unknown) => {
+    if (isAstNode(node)) handler(context, allowed, node);
+  };
 }
 
 const rule: Rule.RuleModule = {
   create(context) {
-    const options = (context.options[0] as {skip?: string[]} | undefined) || {};
-    const skippedElements = options.skip ? options.skip : [];
-    const allowedElements = [
-      'Text',
-      'TSpan',
-      'StyledText',
-      'Animated.Text',
-    ].concat(skippedElements);
+    const raw = context.options[0] as {skip?: string[]} | undefined;
+    const allowed = ['Text', 'TSpan', 'StyledText', 'Animated.Text'];
+    const allowedElements = [...allowed, ...(raw?.skip ?? [])];
     return {
-      JSXText: (node: AstNode) => {
-        onJSXText(context, allowedElements, node);
-      },
-      Literal: (node: AstNode) => {
-        onLiteral(context, allowedElements, node);
-      },
-      TemplateLiteral: (node: AstNode) => {
-        onTemplateLiteral(context, allowedElements, node);
-      },
+      JSXText: guarded(context, allowedElements, onJSXText),
+      Literal: guarded(context, allowedElements, onLiteral),
+      TemplateLiteral: guarded(context, allowedElements, onTemplateLiteral),
     };
   },
   meta: {
@@ -140,12 +138,7 @@ const rule: Rule.RuleModule = {
       {
         additionalProperties: false,
         properties: {
-          skip: {
-            items: {
-              type: 'string',
-            },
-            type: 'array',
-          },
+          skip: {items: {type: 'string'}, type: 'array'},
         },
         type: 'object',
       },
