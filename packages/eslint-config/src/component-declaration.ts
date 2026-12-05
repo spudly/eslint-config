@@ -51,4 +51,3 @@ export const componentDeclaration: Linter.Config[] = [
     rules: {'component-declaration/component-declaration': 'warn'},
   },
 ];
-
