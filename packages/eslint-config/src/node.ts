@@ -31,6 +31,7 @@ const node: Linter.Config[] = [
         {max: 220, skipBlankLines: true, skipComments: true},
       ],
       'max-lines-per-function': 'off', // route factories register many handlers in one function
+      'max-lines-per-function/max-lines-per-function': 'off', // same route-factory exemption for the custom replacement (issue #97)
       'no-restricted-syntax': [
         'error',
         {

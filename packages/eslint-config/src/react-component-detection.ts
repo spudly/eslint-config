@@ -1,7 +1,8 @@
 /**
  * Shared syntactic React-component detection for this package's
- * hand-written rules (`component-declaration`, issue #76, and
- * `one-component-per-module`, issue #77). Neither rule has type
+ * hand-written rules (`component-declaration`, issue #76,
+ * `one-component-per-module`, issue #77, and
+ * `max-lines-per-function`, issue #97). No rule here has type
  * information, so detection is a documented heuristic, shared here
  * so the two rules can never drift on what a component is:
  *
@@ -96,6 +97,29 @@ export function isFcAnnotation(annotation: AstNode): boolean {
     (path.length === 1 && path[0] === 'FC') ||
     (path.length === 2 && path[0] === 'React' && path[1] === 'FC')
   );
+}
+
+/**
+ * Is this function node a React component under the shared
+ * heuristic? Declarations are judged by their own name; arrows and
+ * function expressions by the declarator they initialize — an
+ * `FC`-annotated PascalCase declarator is a component whatever its
+ * body returns, any other PascalCase declarator only when the
+ * function's own body returns JSX.
+ */
+export function isComponentFunction(fn: AstNode): boolean {
+  const parent = fn.parent as AstNode | undefined;
+  if (parent?.type === 'VariableDeclarator') {
+    const id = parent.id as AstNode;
+    if (id?.type !== 'Identifier' || !isPascalCase(id.name as string)) {
+      return false;
+    }
+    if (isFcAnnotation(id.typeAnnotation as AstNode)) return true;
+    return returnsJsx(fn);
+  }
+  const name = fn.id?.name as string | undefined;
+  if (!name || !isPascalCase(name)) return false;
+  return returnsJsx(fn);
 }
 
 export function hasTypeParameters(fn: AstNode): boolean {
