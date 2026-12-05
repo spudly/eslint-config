@@ -22,7 +22,7 @@ const TEST_FILE_GLOBS = [
   '**/__tests__/**/*.{ts,tsx,js,jsx}',
 ];
 
-export const maxLinesPerFunction: Linter.Config[] = [
+const maxLinesPerFunction: Linter.Config[] = [
   {
     plugins: {'max-lines-per-function': maxLinesPerFunctionPlugin},
     rules: {
