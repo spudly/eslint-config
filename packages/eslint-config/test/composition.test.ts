@@ -75,6 +75,7 @@ test('composition: each export registers the plugins its rules need', () => {
       'eslint-comments',
       'import-x',
       'max-comment-lines',
+      'max-ternary-depth',
       'unicorn',
     ],
     jest: ['jest', 'no-source-reads-in-tests'],
@@ -182,6 +183,14 @@ test('composition: base enables core no-void at warn (issue #86)', () => {
     effectiveSeverity(base, 'no-void'),
     'warn',
     'no-void starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
+  );
+});
+
+test('composition: base enables max-ternary-depth at warn (issue #100)', () => {
+  assert.equal(
+    effectiveSeverity(base, 'max-ternary-depth/max-ternary-depth'),
+    'warn',
+    'max-ternary-depth starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
   );
 });
 

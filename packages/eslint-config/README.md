@@ -216,6 +216,17 @@ Hand-written rules live in this package:
   Anything needing more than the cap belongs in markdown
   documentation, not in code. Per the severity policy the rule
   starts at `warn` and promotes to `error` on/after 2027-01-04.
+- **`max-ternary-depth/max-ternary-depth`** (part of `base`,
+  source `src/max-ternary-depth-plugin.ts`, at `warn`) —
+  ternaries may nest no more than the configured maximum number
+  of levels deep (2 by default, via the rule's `max` option): a
+  ternary nested inside another ternary's consequent or
+  alternate counts toward the depth, so an else-if style chain
+  in the alternate counts — `a ? x : b ? y : c ? z : w` is
+  depth 3 (issue #100). Anything deeper must be rewritten as a
+  function with early returns or a switch block. Per the
+  severity policy the rule starts at `warn` and promotes to
+  `error` on/after 2027-01-04.
 - **`test-colocation/exact-base-name`** (part of `base`, source
   `src/test-colocation-plugin.ts`, at `warn`) — enforces the test-file
   convention: a test file is colocated with the file it tests and
@@ -711,6 +722,7 @@ by the monthly promotion run. The rules still at `'warn'`:
 | `max-comment-lines/max-comment-lines`               | `base`            | 2026-12-04 | 2027-01-04       |
 | `no-void`                                           | `base`            | 2026-12-05 | 2027-01-04       |
 | `@typescript-eslint/no-floating-promises`           | `typescript`      | 2026-12-05 | 2027-01-04       |
+| `max-ternary-depth/max-ternary-depth`               | `base`            | 2026-12-05 | 2027-01-04       |
 
 The `reactPending` export and `typescriptPendingIgnores` were
 checked as part of this audit: neither ships any rule at `'warn'`
