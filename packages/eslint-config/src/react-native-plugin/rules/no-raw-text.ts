@@ -23,12 +23,10 @@ const elementName = (node: AstNode): string => {
       }
       object = object.object;
     }
-
     if (object.type === 'JSXIdentifier') {
       reversedIdentifiers.push(object.name);
     }
   }
-
   return reversedIdentifiers.reverse().join('.');
 };
 
@@ -37,7 +35,6 @@ const hasAllowedParent = (
   allowedElements: string[],
 ): boolean => {
   let curNode = parent;
-
   while (curNode) {
     if (curNode.type === 'JSXElement') {
       const name = elementName(curNode);
@@ -47,29 +44,78 @@ const hasAllowedParent = (
     }
     curNode = curNode.parent;
   }
-
   return false;
 };
+
+const hasOnlyLineBreak = (value: string): boolean =>
+  /^[\r\n\t\f\v]+$/.test(value.replaceAll(' ', ''));
+
+function reportRawText(context: Rule.RuleContext, node: AstNode): void {
+  const errorValue =
+    node.type === 'TemplateLiteral'
+      ? `TemplateLiteral: ${node.expressions[0].name}`
+      : (node.value as string).trim();
+  const formattedErrorValue =
+    errorValue.length > 0 ? `Raw text (${errorValue})` : 'Whitespace(s)';
+  context.report({
+    message: `${formattedErrorValue} cannot be used outside of a <Text> tag`,
+    node,
+  });
+}
+
+function isInvalid(node: AstNode, allowedElements: string[]): boolean {
+  return !hasAllowedParent(node.parent, allowedElements);
+}
+
+function onJSXText(
+  context: Rule.RuleContext,
+  allowed: string[],
+  node: AstNode,
+): void {
+  if (typeof node.value !== 'string' || hasOnlyLineBreak(node.value)) return;
+  if (isInvalid(node, allowed)) {
+    reportRawText(context, node);
+  }
+}
+
+function onLiteral(
+  context: Rule.RuleContext,
+  allowed: string[],
+  node: AstNode,
+): void {
+  const parentType = node.parent.type;
+  const onlyFor = ['JSXExpressionContainer', 'JSXElement'];
+  if (
+    typeof node.value !== 'string' ||
+    hasOnlyLineBreak(node.value) ||
+    !onlyFor.includes(parentType) ||
+    (node.parent.parent && node.parent.parent.type === 'JSXAttribute')
+  )
+    return;
+  const isStringLiteral = parentType === 'JSXExpressionContainer';
+  if (isInvalid(isStringLiteral ? node.parent : node, allowed)) {
+    reportRawText(context, node);
+  }
+}
+
+function onTemplateLiteral(
+  context: Rule.RuleContext,
+  allowed: string[],
+  node: AstNode,
+): void {
+  if (
+    node.parent.type !== 'JSXExpressionContainer' ||
+    (node.parent.parent && node.parent.parent.type === 'JSXAttribute')
+  )
+    return;
+  if (isInvalid(node.parent, allowed)) {
+    reportRawText(context, node);
+  }
+}
 
 const rule: Rule.RuleModule = {
   create(context) {
     const options = (context.options[0] as {skip?: string[]} | undefined) || {};
-
-    const report = (node: AstNode): void => {
-      const errorValue =
-        node.type === 'TemplateLiteral'
-          ? `TemplateLiteral: ${node.expressions[0].name}`
-          : (node.value as string).trim();
-
-      const formattedErrorValue =
-        errorValue.length > 0 ? `Raw text (${errorValue})` : 'Whitespace(s)';
-
-      context.report({
-        message: `${formattedErrorValue} cannot be used outside of a <Text> tag`,
-        node,
-      });
-    };
-
     const skippedElements = options.skip ? options.skip : [];
     const allowedElements = [
       'Text',
@@ -77,49 +123,15 @@ const rule: Rule.RuleModule = {
       'StyledText',
       'Animated.Text',
     ].concat(skippedElements);
-
-    const hasOnlyLineBreak = (value: string): boolean =>
-      /^[\r\n\t\f\v]+$/.test(value.replaceAll(' ', ''));
-
-    const getValidation = (node: AstNode): boolean =>
-      !hasAllowedParent(node.parent, allowedElements);
-
     return {
-      JSXText(node: AstNode) {
-        if (typeof node.value !== 'string' || hasOnlyLineBreak(node.value))
-          return;
-        if (getValidation(node)) {
-          report(node);
-        }
+      JSXText: (node: AstNode) => {
+        onJSXText(context, allowedElements, node);
       },
-
-      Literal(node: AstNode) {
-        const parentType = node.parent.type;
-        const onlyFor = ['JSXExpressionContainer', 'JSXElement'];
-        if (
-          typeof node.value !== 'string' ||
-          hasOnlyLineBreak(node.value) ||
-          !onlyFor.includes(parentType) ||
-          (node.parent.parent && node.parent.parent.type === 'JSXAttribute')
-        )
-          return;
-
-        const isStringLiteral = parentType === 'JSXExpressionContainer';
-        if (getValidation(isStringLiteral ? node.parent : node)) {
-          report(node);
-        }
+      Literal: (node: AstNode) => {
+        onLiteral(context, allowedElements, node);
       },
-
-      TemplateLiteral(node: AstNode) {
-        if (
-          node.parent.type !== 'JSXExpressionContainer' ||
-          (node.parent.parent && node.parent.parent.type === 'JSXAttribute')
-        )
-          return;
-
-        if (getValidation(node.parent)) {
-          report(node);
-        }
+      TemplateLiteral: (node: AstNode) => {
+        onTemplateLiteral(context, allowedElements, node);
       },
     };
   },

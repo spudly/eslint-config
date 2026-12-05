@@ -8,17 +8,15 @@ import tseslint from 'typescript-eslint';
 import componentDeclarationPlugin from '../dist/component-declaration-plugin.js';
 import {react} from '../dist/index.js';
 
-// Behavior tests for the component-declaration rule (issue #76;
-// Stephen's directive, 2026-12-04): React function components
-// must be const arrow functions typed with FC<Props> — no
-// `function` declarations for components, no untyped arrow
-// components.
+// Behavior tests for the component-declaration rule (issue #76):
+// React function components must be const arrow functions typed
+// with FC<Props> — no `function` declarations for components, no
+// untyped arrow components.
 //
-// Driven through ESLint's Linter with the typescript-eslint
-// parser (no type information / project service — the rule is
-// purely syntactic): the canonical form carries a TypeScript
-// type annotation, so the plain-JS parser used by the sibling
-// rules' tests cannot parse the snippets here.
+// Driven through ESLint's Linter with the typescript-eslint parser
+// (no type information — the rule is purely syntactic): the
+// canonical form carries a type annotation, so the plain-JS parser
+// used by the sibling rules' tests cannot parse the snippets here.
 const linter = new Linter();
 
 type RuleOptions = {onlyExported?: boolean};

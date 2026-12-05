@@ -1,21 +1,10 @@
 /**
- * Shared syntactic React-component detection for this package's
- * hand-written rules (`component-declaration`, issue #76,
- * `one-component-per-module`, issue #77, and
- * `max-lines-per-function`, issue #97). No rule here has type
- * information, so detection is a documented heuristic, shared here
- * so the two rules can never drift on what a component is:
- *
- * A component is a PascalCase-named function — declaration,
- * function expression, or arrow — whose own body returns JSX (a
- * JSX element or fragment, possibly inside a conditional/logical
- * expression in a `return` or as an arrow's expression body),
- * without crossing a nested function boundary. A PascalCase
- * declarator annotated `FC<...>` / `React.FC<...>` is a component
- * by declaration, whatever its initializer's body looks like.
- * PascalCase helpers that never return JSX (factories,
- * formatters) are not components, and neither are lowercase
- * functions.
+ * Shared syntactic component detection for the hand-written rules
+ * (issues #76/#77), shared so they cannot drift on what a component
+ * is: a PascalCase function whose own body returns JSX without
+ * crossing a nested function boundary, or a PascalCase declarator
+ * annotated `FC<...>` / `React.FC<...>`. Long form:
+ * docs/react-native-rationale.md.
  */
 
 // AST nodes are handled structurally, as in the other local
@@ -98,65 +87,6 @@ export function isFcAnnotation(annotation: AstNode): boolean {
   );
 }
 
-/**
- * Is this function node a React component under the shared
- * heuristic? Declarations are judged by their own name; arrows and
- * function expressions by the declarator they initialize — an
- * `FC`-annotated PascalCase declarator is a component whatever its
- * body returns, any other PascalCase declarator only when the
- * function's own body returns JSX.
- */
-export function isComponentFunction(fn: AstNode): boolean {
-  const parent = fn.parent as AstNode | undefined;
-  if (parent?.type === 'VariableDeclarator') {
-    const id = parent.id as AstNode;
-    if (id?.type !== 'Identifier' || !isPascalCase(id.name as string)) {
-      return false;
-    }
-    if (isFcAnnotation(id.typeAnnotation as AstNode)) return true;
-    return returnsJsx(fn);
-  }
-  const name = fn.id?.name as string | undefined;
-  if (!name || !isPascalCase(name)) return false;
-  return returnsJsx(fn);
-}
-
 export function hasTypeParameters(fn: AstNode): boolean {
   return Boolean(fn.typeParameters ?? fn.typeParams);
-}
-
-/**
- * Whether a declaration is exported — directly, as the parent (or
- * grandparent, for a declarator inside its declaration) export
- * node, or through a specifier list collected by
- * `addExportedSpecifiers`.
- */
-export function isExportedDeclaration(
-  node: AstNode,
-  name: string,
-  exportedNames: ReadonlySet<string>,
-): boolean {
-  const parent = node.parent as AstNode;
-  const grandparent = parent?.parent as AstNode | undefined;
-  if (
-    parent?.type === 'ExportNamedDeclaration' ||
-    parent?.type === 'ExportDefaultDeclaration' ||
-    grandparent?.type === 'ExportNamedDeclaration' ||
-    grandparent?.type === 'ExportDefaultDeclaration'
-  ) {
-    return true;
-  }
-  return exportedNames.has(name);
-}
-
-/** Collect the local names a statement exports through a specifier list. */
-export function addExportedSpecifiers(
-  statement: AstNode,
-  exportedNames: Set<string>,
-): void {
-  if (statement.type !== 'ExportNamedDeclaration') return;
-  for (const specifier of (statement.specifiers ?? []) as AstNode[]) {
-    const local = specifier.local?.name as string | undefined;
-    if (local) exportedNames.add(local);
-  }
 }

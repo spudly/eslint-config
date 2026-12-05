@@ -1,10 +1,8 @@
 import type {ESLint} from 'eslint';
 
 import {
-  addExportedSpecifiers,
   annotationPath,
   hasTypeParameters,
-  isExportedDeclaration,
   isFcAnnotation,
   isPascalCase,
   returnsJsx,
@@ -12,66 +10,113 @@ import {
 import type {AstNode} from './react-component-detection.js';
 
 /**
- * The `component-declaration` plugin — a hand-written rule for
- * this package (issue #76). Stephen's directive (2026-12-04,
- * reviewing design-system PR #1006): React function components
- * are declared in exactly this form:
- *
- * ```tsx
- * export const GuestLead: FC<GuestLeadProps> = ({...}) => {...};
- * ```
- *
- * — a `const` declaration, an arrow function, and an
- * `FC<Props>` annotation. No `function` declarations for
- * components, and no untyped arrow components.
- *
- * What counts as a component (the rule has no type information,
- * so detection is a documented heuristic): a PascalCase-named
- * function — declaration, function expression, or arrow — whose
- * own body returns JSX (a JSX element or fragment, possibly
- * inside a conditional/logical expression in a `return` or as an
- * arrow's expression body), without crossing a nested function
- * boundary. A PascalCase declarator annotated `FC<...>` /
- * `React.FC<...>` is a component by declaration, whatever its
- * initializer's body looks like. PascalCase helpers that never
- * return JSX (factories, formatters) are not components and are
- * left alone, as are lowercase functions.
- *
- * What the rule flags:
- *
- * 1. `function` declarations / function expressions for
- *    components (`functionDeclaration`).
- * 2. Arrow components with no type annotation at all
- *    (`missingFc`).
- * 3. Arrow components annotated with something other than `FC`
- *    / `React.FC` (`notFc`).
- *
- * Documented scope decisions:
- *
- * - NON-EXPORTED HELPER COMPONENTS are checked by default: a
- *   private helper component is still a component, and the form
- *   applies to it. A consumer that wants only its exported
- *   surface checked sets the `onlyExported` option.
- * - GENERIC COMPONENTS are exempt entirely: a component with
- *   its own type parameters (`const List = <T,>(...) => ...`,
- *   `function List<T>(...)`) cannot be annotated `FC<Props>`
- *   without losing its type parameter — `FC` has no slot for
- *   the component's own generics — so generic components are a
- *   documented out-of-scope case, whatever declaration form
- *   they use.
- * - CALL-WRAPPED COMPONENTS are exempt: a declarator whose
- *   initializer is a call expression (`memo(...)`,
- *   `forwardRef(...)`, an HOC application) is not a plain arrow
- *   declaration, and wrapping changes what an `FC` annotation
- *   would mean; those stay with the wrapper's own typing.
- * - ANONYMOUS components (a default-exported arrow with no
- *   name) cannot carry the named `const` form and are exempt.
- * - CLASS components are out of scope (this project's code
- *   style has no classes).
- *
- * Wiring: folded into the shared `react` export (see
- * `src/component-declaration.ts`), at 'warn'.
+ * Components must be const arrow functions typed `FC<Props>`:
+ * `function` declarations and untyped arrows do not give a
+ * component a single, checkable declaration form. Detection is
+ * the heuristic in `react-component-detection.ts`; generic,
+ * call-wrapped, and anonymous components are exempt.
+ * Long form: docs/plugin-rationale.md.
  */
+
+type ReportData = {name: string; annotation?: string};
+
+type Checker = {
+  report(descriptor: {
+    node: AstNode;
+    messageId: string;
+    data: ReportData;
+  }): void;
+  onlyExported: boolean;
+  exportedNames: Set<string>;
+};
+
+function isExported(checker: Checker, node: AstNode, name: string): boolean {
+  // A function declaration's parent is the export node itself; a
+  // variable declarator's parent is its VariableDeclaration,
+  // whose parent is the export node.
+  const parent = node.parent;
+  const grandparent = parent?.parent;
+  if (
+    parent?.type === 'ExportNamedDeclaration' ||
+    parent?.type === 'ExportDefaultDeclaration' ||
+    grandparent?.type === 'ExportNamedDeclaration' ||
+    grandparent?.type === 'ExportDefaultDeclaration'
+  ) {
+    return true;
+  }
+  return checker.exportedNames.has(name);
+}
+
+function collectExportedNames(node: AstNode, exportedNames: Set<string>): void {
+  for (const statement of node.body as AstNode[]) {
+    if (statement.type !== 'ExportNamedDeclaration') continue;
+    for (const specifier of (statement.specifiers ?? []) as AstNode[]) {
+      const local = specifier.local?.name as string | undefined;
+      if (local) exportedNames.add(local);
+    }
+  }
+}
+
+function checkFunctionDeclaration(checker: Checker, node: AstNode): void {
+  const name = node.id?.name as string | undefined;
+  if (!name || !isPascalCase(name)) return;
+  if (hasTypeParameters(node)) return; // generic: exempt
+  if (!returnsJsx(node)) return;
+  if (checker.onlyExported && !isExported(checker, node, name)) return;
+  checker.report({node, messageId: 'functionDeclaration', data: {name}});
+}
+
+function checkFunctionExpressionDeclarator(
+  checker: Checker,
+  node: AstNode,
+  name: string,
+  init: AstNode,
+): void {
+  if (hasTypeParameters(init)) return; // generic: exempt
+  if (!returnsJsx(init)) return;
+  if (checker.onlyExported && !isExported(checker, node, name)) return;
+  checker.report({node, messageId: 'functionDeclaration', data: {name}});
+}
+
+function checkArrowDeclarator(
+  checker: Checker,
+  node: AstNode,
+  name: string,
+  init: AstNode,
+): void {
+  if (hasTypeParameters(init)) return; // generic: exempt
+  // An FC-annotated declarator is a component by declaration; any
+  // other arrow declarator must return JSX to count as one.
+  const annotation = (node as {id: AstNode}).id.typeAnnotation;
+  const declaredComponent = annotation ? isFcAnnotation(annotation) : false;
+  if (!declaredComponent && !returnsJsx(init)) return;
+  if (checker.onlyExported && !isExported(checker, node, name)) return;
+  if (!annotation) {
+    checker.report({node, messageId: 'missingFc', data: {name}});
+  } else if (!isFcAnnotation(annotation)) {
+    const path = annotationPath(annotation);
+    checker.report({
+      node,
+      messageId: 'notFc',
+      data: {name, annotation: path ? path.join('.') : 'unknown'},
+    });
+  }
+}
+
+function checkDeclarator(checker: Checker, node: AstNode): void {
+  const {id, init} = node as {id: AstNode; init: AstNode};
+  if (id?.type !== 'Identifier' || !init) return;
+  const name = id.name as string;
+  if (!isPascalCase(name)) return;
+  if (init.type === 'FunctionExpression') {
+    checkFunctionExpressionDeclarator(checker, node, name, init);
+    return;
+  }
+  // Call-wrapped (memo / forwardRef / HOC) and every other
+  // initializer shape: exempt by scope decision.
+  if (init.type !== 'ArrowFunctionExpression') return;
+  checkArrowDeclarator(checker, node, name, init);
+}
 
 const componentDeclarationPlugin: ESLint.Plugin = {
   rules: {
@@ -103,81 +148,23 @@ const componentDeclarationPlugin: ESLint.Plugin = {
       create(context) {
         const options = (context.options[0] ?? {}) as {onlyExported?: boolean};
         const onlyExported = options.onlyExported ?? false;
-
-        // Names exported through a specifier list
-        // (`const X = ...; export {X}`), collected at Program so
-        // declaration order does not matter for `onlyExported`.
-        const exportedNames = new Set<string>();
-
-        function isExported(node: AstNode, name: string): boolean {
-          return isExportedDeclaration(node, name, exportedNames);
-        }
-
-        function checkFunctionDeclaration(node: AstNode) {
-          const name = node.id?.name as string | undefined;
-          if (!name || !isPascalCase(name)) return;
-          if (hasTypeParameters(node)) return; // generic: exempt
-          if (!returnsJsx(node)) return;
-          if (onlyExported && !isExported(node, name)) return;
-          context.report({
-            node,
-            messageId: 'functionDeclaration',
-            data: {name},
-          });
-        }
-
-        function checkDeclarator(node: AstNode) {
-          const {id, init} = node as {id: AstNode; init: AstNode};
-          if (id?.type !== 'Identifier' || !init) return;
-          const name = id.name as string;
-          if (!isPascalCase(name)) return;
-          const annotation = id.typeAnnotation as AstNode | undefined;
-
-          if (init.type === 'FunctionExpression') {
-            if (hasTypeParameters(init)) return; // generic: exempt
-            if (!returnsJsx(init)) return;
-            if (onlyExported && !isExported(node, name)) return;
-            context.report({
-              node,
-              messageId: 'functionDeclaration',
-              data: {name},
-            });
-            return;
-          }
-          if (init.type !== 'ArrowFunctionExpression') {
-            // Call-wrapped (memo / forwardRef / HOC) and every
-            // other initializer shape: exempt by scope decision.
-            return;
-          }
-          if (hasTypeParameters(init)) return; // generic: exempt
-          // An FC-annotated declarator is a component by
-          // declaration; any other arrow declarator must return
-          // JSX in its own body to count as a component.
-          const declaredComponent = annotation
-            ? isFcAnnotation(annotation)
-            : false;
-          if (!declaredComponent && !returnsJsx(init)) return;
-          if (onlyExported && !isExported(node, name)) return;
-          if (!annotation) {
-            context.report({node, messageId: 'missingFc', data: {name}});
-          } else if (!isFcAnnotation(annotation)) {
-            const path = annotationPath(annotation);
-            context.report({
-              node,
-              messageId: 'notFc',
-              data: {name, annotation: path ? path.join('.') : 'unknown'},
-            });
-          }
-        }
-
+        // Names exported through a specifier list, collected at
+        // Program so declaration order does not matter.
+        const checker: Checker = {
+          report: context.report.bind(context),
+          onlyExported,
+          exportedNames: new Set<string>(),
+        };
         return {
-          Program(node: AstNode) {
-            for (const statement of node.body as AstNode[]) {
-              addExportedSpecifiers(statement, exportedNames);
-            }
+          Program: (node: AstNode) => {
+            collectExportedNames(node, checker.exportedNames);
           },
-          FunctionDeclaration: checkFunctionDeclaration,
-          VariableDeclarator: checkDeclarator,
+          FunctionDeclaration: (node: AstNode) => {
+            checkFunctionDeclaration(checker, node);
+          },
+          VariableDeclarator: (node: AstNode) => {
+            checkDeclarator(checker, node);
+          },
         };
       },
     },

@@ -1,71 +1,13 @@
 #!/usr/bin/env node
 /**
- * check-rules — config-currency audit for @spudly/eslint-config (issue #2).
- *
- * Stephen's policy: this config stays complete and current as ESLint and
- * its plugins evolve. Every rule available in the installed ESLint core
- * and in every plugin this package composes gets an explicit entry
- * somewhere in the package; deprecated/removed entries do not linger.
- *
- * The issue names eslint-find-rules as the intended engine, but
- * eslint-find-rules 5.0.0 (latest, Jan 2025) declares peer
- * `eslint: ^8.57.1 || ^9.18.0` — it cannot run under this repo's
- * ESLint 10. Per the issue's own allowance ("or an equivalent tool if
- * research shows a better fit for flat config / ESLint 10"), this script
- * is that equivalent: it enumerates the rules of the *built* composed
- * config directly from ESLint 10's own metadata —
- *
- *   - available core rules + their deprecation flags come from
- *     `builtinRules` in `eslint/use-at-your-own-risk`;
- *   - available plugin rules come from the plugin objects the config
- *     itself registers in its flat-config blocks (so the audit always
- *     matches the exact plugin versions the config composes);
- *   - configured rules are the union of `rules` across every export.
- *
- * Report categories (exit 1 when any is non-empty):
- *   1. DEPRECATED — configured rules whose installed version marks
- *      them deprecated. Policy: remove them from the config.
- *   2. REMOVED / UNKNOWN — configured rules that no longer exist in
- *      core or in any registered plugin. Policy: remove them.
- *   3. MISSING — available rules (core or registered plugin) with no
- *      explicit entry anywhere in the package. Policy: add an explicit
- *      entry; 'off' is allowed only with a rationale comment.
- *
- * Scope notes:
- *   - A rule id whose plugin prefix is never registered by any export
- *     cannot be verified and is skipped in categories 1–2. The composed
- *     config carries such ids only as defensive 'off' entries for
- *     uninstalled plugins (defensive 'off' entries).
- *   - The eslint-config-prettier block inside `base` is upstream-owned:
- *     its entire purpose is switching stylistic rules off (358 entries,
- *     including deprecated ones), so it is excluded from the Deprecated
- *     and Unknown categories by object identity — auditing upstream's
- *     block is upstream's job. Its core-rule ids that still exist
- *     (curly, no-unexpected-multiline, the stylistic set) DO count as
- *     decided for the Missing category, since they ship in `base`.
- *   - "Missing" is judged against the union of all exports, because the
- *     package is composable: a jest rule is decided in the jest export,
- *     not in base. What matters is that every available rule is decided
- *     *somewhere* in the package.
- *   - The pending export (`reactPending`, subpath-only — issue #8) is
- *     audited exactly like a composed export: the plugin it registers
- *     counts as registered and its entries as configured/decided.
- *     Holding the @eslint-react rules out of `react` pending TypeScript
- *     7 support must not let them silently rot — the weekly audit keeps
- *     them current, so restoration is a composition change against an
- *     already-current rule set, never a catch-up rewrite. (The audit
- *     runs on this package's own toolchain, where the pending export
- *     loads; the TS7 load failure is the consumer fixture's job —
- *     test/ts7Consumer.test.ts.)
- *   - Deprecated rules are never "missing": the policy for a deprecated
- *     rule is removal, not a fresh explicit entry.
- *   - Some plugins register one rule object under several names
- *     (@eslint-react v5 registers every rule under both its plain name
- *     and an `x-` prefixed alias — the identical object). A rule counts
- *     as decided when ANY of its registered names is configured; the
- *     report names the plain (non-alias) name.
- *
- * Run `npm run build` first (the `check-rules` npm script does).
+ * check-rules — config-currency audit for @spudly/eslint-config
+ * (issue #2): every rule available in the installed ESLint core and
+ * in every plugin this package composes gets an explicit entry
+ * somewhere in the package; deprecated/removed entries do not
+ * linger. It enumerates the built composed config from ESLint 10's
+ * own metadata (eslint-find-rules cannot run under ESLint 10).
+ * Report categories, scope notes, and policy: docs/config-rationale.md,
+ * "check-rules audit". Run `npm run build` first.
  */
 import process from 'node:process';
 
@@ -74,6 +16,9 @@ import prettierConfig from 'eslint-config-prettier';
 
 import * as pkg from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
+
+import {computeDeprecatedUnknown, computeMissing} from './checkRulesAudit.js';
+import type {RuleInfo} from './checkRulesAudit.js';
 
 const EXPORTS = [
   'base',
@@ -96,8 +41,6 @@ type RuleObject = {
     deprecated?: boolean | {replacedBy?: {rule?: {name?: string}}[]};
   };
 };
-
-type RuleInfo = {deprecated: boolean; replacedBy: string[]; source: string};
 
 type FlatConfigBlock = {
   plugins?: Record<string, {rules?: Record<string, unknown>}>;
@@ -199,45 +142,12 @@ for (const [exportName, blocks] of EXPORT_SOURCES) {
   }
 }
 
-const deprecated: string[] = [];
-const unknown: string[] = [];
-for (const [ruleId, exportsSet] of configured) {
-  const where = [...exportsSet].join(', ');
-  const prefix = ruleId.includes('/')
-    ? ruleId.slice(0, ruleId.lastIndexOf('/'))
-    : null;
-  if (available.has(ruleId)) {
-    const info = available.get(ruleId);
-    if (info?.deprecated) {
-      const hint =
-        info.replacedBy.length > 0
-          ? ` — replaced by ${info.replacedBy.join(', ')}`
-          : '';
-      deprecated.push(`${ruleId} (configured in: ${where})${hint}`);
-    }
-  } else if (prefix === null || registeredPrefixes.has(prefix)) {
-    // Core rule that no longer exists, or a rule of a plugin this
-    // package registers that no longer exists in the installed plugin.
-    unknown.push(`${ruleId} (configured in: ${where})`);
-  }
-}
-
-const missing: string[] = [];
-for (const [ruleId, info] of available) {
-  if (info.deprecated) continue; // deprecated rules are removed, not added
-  // Alias grouping: decided if any registered name of the same rule
-  // object is configured.
-  let isDecided = decided.has(ruleId);
-  if (!isDecided) {
-    for (const ids of idsByRuleObject.values()) {
-      if (ids.has(ruleId)) {
-        isDecided = [...ids].some(id => decided.has(id));
-        break;
-      }
-    }
-  }
-  if (!isDecided) missing.push(`${ruleId} (from ${info.source})`);
-}
+const {deprecated, unknown} = computeDeprecatedUnknown(
+  available,
+  configured,
+  registeredPrefixes,
+);
+const missing = computeMissing(available, decided, idsByRuleObject);
 
 const sections: [string, string[]][] = [
   ['DEPRECATED rules still configured (policy: remove them)', deprecated],

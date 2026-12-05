@@ -2,16 +2,12 @@ import importXPlugin from 'eslint-plugin-import-x';
 import type {Linter} from 'eslint';
 
 /**
- * import-x rules for all packages.
+ * import-x rules for all packages. Every rule is explicitly
+ * configured with its rationale inline.
  *
- * Ported from section 3 of Eciperay's eslint.config.ts. Every rule is
- * explicitly configured with its rationale inline.
- *
- * Eciperay's section 8b relaxation (`import-x/no-cycle` off for its
- * web/client packages) is NOT ported: it is scoped to one repo's
- * directory layout, and this package carries no repo-layout `files:`
- * globs (Stephen, 2026-10-24). That override belongs in Eciperay's
- * own config.
+ * Repo-layout relaxations are NOT ported: this package carries no
+ * repo-layout `files:` globs, so they belong in each consumer's own
+ * config. See docs/config-rationale.md, "import-x and coverage-ignore".
  */
 const importX: Linter.Config[] = [
   {

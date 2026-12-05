@@ -1,20 +1,13 @@
 #!/usr/bin/env node
 /**
  * spudly-tooling CLI (issue #49, tranche 3).
- *
- * - `affected-tests [--staged] [files...]` — print the colocated test
- *   files affected by the changed files, one per line, for the
- *   consumer's own test runner.
- * - `actionlint [files...]` — run the standard actionlint invocation
- *   over the workflow files among the given (or staged) files. Files
- *   outside .github/workflows/ are ignored; when the actionlint binary
- *   is not installed, warn and succeed so a hook never blocks on a
- *   missing optional binary.
+ * - `affected-tests [--staged] [files...]` — print the colocated
+ *   test files affected by the changed files, one per line.
+ * - `actionlint [files...]` — lint the workflow files among the
+ *   given (or staged) files; warn and succeed if actionlint is
+ *   not installed, so a hook never blocks on a missing binary.
  * - `check-drift [root]` — verify a repo carries the common check
  *   contract; exit 1 with the named missing pieces when it does not.
- *
- * Written in TypeScript and run through tsx (the package's bin entry),
- * so there is no build step.
  */
 import {spawnSync} from 'node:child_process';
 

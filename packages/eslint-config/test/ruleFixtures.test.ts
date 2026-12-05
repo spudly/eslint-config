@@ -11,20 +11,14 @@ import {EXPORTS, loadEnabledRules} from './enabledRules.ts';
 import {parseRuleDoc, ruleIdForPath} from './ruleDocs.ts';
 import type {RuleDoc} from './ruleDocs.ts';
 
-// Markdown-driven rule behavior tests (Stephen's design, 2026-10-24,
-// follow-up to the Option A suite from issue #3): every enabled rule
-// has one markdown file under test/rules/ that is its documentation
-// AND its behavior fixture. The parser (ruleDocs.ts) turns each file
+// Markdown-driven rule behavior tests: every enabled rule has one
+// markdown file under test/rules/ that is its documentation AND
+// its behavior fixture. The parser (ruleDocs.ts) turns each file
 // into a test: the Bad snippet must trigger the rule and the Good
-// snippet must not, both linted with the real ESLint class under the
-// composed export the file names. Other rules firing on a snippet is
-// fine — with this many rules composed, cross-fire is expected; only
-// the named rule is asserted. A fatal parse error in either snippet
-// fails the test.
-//
-// This harness replaces the hand-written fixtures in the former
-// behavior.test.mjs (PR #11): those seven rules are fixtures here
-// like every other. Composition and smoke tests are untouched.
+// snippet must not, both linted with the real ESLint class under
+// the composed export the file names. Other rules firing on a
+// snippet is fine — cross-fire is expected; only the named rule
+// is asserted. A fatal parse error in either snippet fails it.
 
 const rulesDir = fileURLToPath(new URL('rules', import.meta.url));
 

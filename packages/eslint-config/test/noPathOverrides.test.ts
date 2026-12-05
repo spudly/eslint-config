@@ -18,18 +18,15 @@ import {
 } from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
 
-// Stephen (2026-10-24): the shared config must not bake in any repo's
-// directory layout. Extension/language scoping is intrinsic to the
-// rules and may stay; directory-layout scoping moves to consumers.
+// The shared config must not bake in any repo's directory layout:
+// extension/language scoping is intrinsic to the rules and may
+// stay; directory-layout scoping moves to consumers.
 //
-// A glob segment counts as directory layout when it is a bare literal
-// name — no wildcard, no extension dot: `packages`, `src`, `server`,
-// `{server,mcp-server}`, ... A segment carrying a wildcard or a dot
-// is a filename/extension pattern (`*.{ts,tsx}`, `jest.setup.{ts,js}`,
-// `*.test.ts`): a language/tooling convention, and allowed.
-//
-// Sole exception: `__tests__` is part of Jest's default testMatch —
-// a Jest-ecosystem convention, not one repo's layout.
+// A glob segment counts as directory layout when it is a bare
+// literal name — no wildcard, no extension dot (`packages`, `src`,
+// `server`). A segment with a wildcard or a dot is a filename
+// pattern: a language/tooling convention, and allowed. Sole
+// exception: `__tests__`, part of Jest's default testMatch.
 const ALLOWED_LITERAL_SEGMENTS = new Set(['__tests__']);
 
 function layoutSegments(pattern: string) {

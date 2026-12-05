@@ -1,42 +1,13 @@
-// Parser for the per-rule markdown fixtures in test/rules/ — the
-// files that are documentation and behavior tests at the same time
-// (Stephen's design, 2026-10-24). The format is deliberately small
-// and strict:
-//
-//   # Rule: <ruleId>
-//
-//   ## Rule Description
-//   <one or two plain sentences>
-//
-//   ## Configuration
-//   ```js
-//   { // ... '<ruleId>': '<severity>', ... }
-//   ```
-//
-//   ## Test setup
-//   - Export: <export the snippets run under>
-//   - File: <virtual filename the snippets are linted as>
-//
-//   ## Bad
-//   ```js
-//   <snippet that must trigger the rule>
-//   ```
-//
-//   ## Good
-//   ```js
-//   <snippet that must not trigger the rule>
-//   ```
-//
-// A rule that no snippet can trigger (it needs real files on disk,
-// module resolution, or a real filename) replaces Bad/Good with:
-//
-//   ## Not snippet-testable
-//   <the concrete reason>
-//
-// Anything malformed — a missing section, a missing or unterminated
-// code fence, an empty description — throws an error naming the file,
-// so a broken fixture fails the suite with a readable message instead
-// of silently testing nothing.
+// Parser for the per-rule markdown fixtures in test/rules/ — files
+// that are documentation and behavior tests at the same time. The
+// format is deliberately small and strict: `# Rule: <ruleId>`, then
+// `## Rule Description` (one or two plain sentences), `## Configuration`
+// (a js fence holding the rule's severity entry), `## Test setup`
+// (Export and File lines), and `## Bad` / `## Good` js fences whose
+// snippets must / must not trigger the rule. A rule no snippet can
+// trigger replaces Bad/Good with `## Not snippet-testable` plus the
+// concrete reason. Anything malformed throws an error naming the
+// file, so a broken fixture fails loudly instead of testing nothing.
 
 const SECTION_ORDER = ['Rule Description', 'Configuration', 'Test setup'];
 const FENCE = /^```(\w*)$/;
