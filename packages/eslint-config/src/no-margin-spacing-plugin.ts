@@ -139,7 +139,11 @@ function checkObjectKeys(context: RuleContext, node: AstNode): void {
       continue;
     }
     if (isMarginKey(key)) {
-      context.report({node: property, messageId: 'marginKey', data: {name: key}});
+      context.report({
+        node: property,
+        messageId: 'marginKey',
+        data: {name: key},
+      });
     } else if (isStyleBearingAttribute(key)) {
       // A style-bearing property nested in the object (e.g. the
       // `style` key of a JSX spread's props object) carries a
@@ -221,7 +225,10 @@ function checkAttribute(context: RuleContext, attribute: AstNode): void {
   // the `style` prop, a `$`-media/variant object, a pseudo-style
   // object — can carry margin keys; check the keys it visibly holds.
   const value = attribute.value as AstNode;
-  if (isStyleBearingAttribute(name) && value?.type === 'JSXExpressionContainer') {
+  if (
+    isStyleBearingAttribute(name) &&
+    value?.type === 'JSXExpressionContainer'
+  ) {
     checkStyleObject(context, value.expression);
   }
 }

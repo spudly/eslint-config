@@ -93,7 +93,10 @@ test('no-margin-spacing: the margin-prop set excludes padding, gap, offsets and 
     'scrollMarginTop',
   ];
   for (const name of otherNames) {
-    assert.ok(!marginProps.has(name), `${name} must NOT count as a margin prop`);
+    assert.ok(
+      !marginProps.has(name),
+      `${name} must NOT count as a margin prop`,
+    );
   }
 });
 
@@ -101,7 +104,9 @@ test('no-margin-spacing: margin props are banned on any element, token values in
   assert.deepEqual(messageIds(`<YStack marginBottom="$4" />`, atError), [
     'marginProp',
   ]);
-  assert.deepEqual(messageIds(`<Text marginTop={8} />`, atError), ['marginProp']);
+  assert.deepEqual(messageIds(`<Text marginTop={8} />`, atError), [
+    'marginProp',
+  ]);
   assert.deepEqual(messageIds(`<Card marginBlockEnd="$3" />`, atError), [
     'marginProp',
   ]);
@@ -125,10 +130,10 @@ test('no-margin-spacing: margin keys inside style objects are banned', () => {
     messageIds(`<View style={cond ? { marginTop: 8 } : {}} />`, atError),
     ['marginKey'],
   );
-  assert.deepEqual(messageIds(`<View style={{ margin: 4, marginTop: 2 }} />`, atError), [
-    'marginKey',
-    'marginKey',
-  ]);
+  assert.deepEqual(
+    messageIds(`<View style={{ margin: 4, marginTop: 2 }} />`, atError),
+    ['marginKey', 'marginKey'],
+  );
 });
 
 test('no-margin-spacing: margin keys inside media, variant and pseudo style objects are banned', () => {
@@ -138,7 +143,10 @@ test('no-margin-spacing: margin keys inside media, variant and pseudo style obje
   assert.deepEqual(messageIds(`<Card hoverStyle={{ margin: 4 }} />`, atError), [
     'marginKey',
   ]);
-  assert.deepEqual(messageIds(`<View pressStyle={{ opacity: 0.8 }} />`, atError), []);
+  assert.deepEqual(
+    messageIds(`<View pressStyle={{ opacity: 0.8 }} />`, atError),
+    [],
+  );
 });
 
 test('no-margin-spacing: margin keys in spread objects are banned; unseen objects are out of sight', () => {
@@ -154,21 +162,32 @@ test('no-margin-spacing: margin keys in spread objects are banned; unseen object
 });
 
 test('no-margin-spacing: margin keys inside objects spread into a style object are banned', () => {
-  assert.deepEqual(messageIds(`<View style={{ ...{ marginTop: 8 } }} />`, atError), [
-    'marginKey',
-  ]);
   assert.deepEqual(
-    messageIds(`<View style={{ ...(cond ? { marginTop: 8 } : {}) }} />`, atError),
+    messageIds(`<View style={{ ...{ marginTop: 8 } }} />`, atError),
     ['marginKey'],
   );
-  assert.deepEqual(messageIds(`<View $gtSm={{ ...{ marginBlockEnd: 4 } }} />`, atError), [
-    'marginKey',
-  ]);
-  assert.deepEqual(messageIds(`<View style={{ ...sharedStyle }} />`, atError), []);
+  assert.deepEqual(
+    messageIds(
+      `<View style={{ ...(cond ? { marginTop: 8 } : {}) }} />`,
+      atError,
+    ),
+    ['marginKey'],
+  );
+  assert.deepEqual(
+    messageIds(`<View $gtSm={{ ...{ marginBlockEnd: 4 } }} />`, atError),
+    ['marginKey'],
+  );
+  assert.deepEqual(
+    messageIds(`<View style={{ ...sharedStyle }} />`, atError),
+    [],
+  );
 });
 
 test('no-margin-spacing: inline objects on non-style attributes are data, not styling', () => {
-  assert.deepEqual(messageIds(`<Widget options={{ marginTop: 8 }} />`, atError), []);
+  assert.deepEqual(
+    messageIds(`<Widget options={{ marginTop: 8 }} />`, atError),
+    [],
+  );
   assert.deepEqual(messageIds(`<Widget data={{ margin: 4 }} />`, atError), []);
   assert.deepEqual(
     messageIds(`<View contentContainerStyle={{ marginTop: 8 }} />`, atError),
@@ -188,57 +207,80 @@ test('no-margin-spacing: margin keys inside style arrays are banned', () => {
 });
 
 test('no-margin-spacing: style-bearing properties nested in spread objects are inspected; data properties are not', () => {
-  assert.deepEqual(messageIds(`<View {...{ style: { marginTop: 8 } }} />`, atError), [
-    'marginKey',
-  ]);
-  assert.deepEqual(messageIds(`<View {...{ hoverStyle: { margin: 4 } }} />`, atError), [
-    'marginKey',
-  ]);
-  assert.deepEqual(messageIds(`<View {...{ options: { marginTop: 8 } }} />`, atError), []);
+  assert.deepEqual(
+    messageIds(`<View {...{ style: { marginTop: 8 } }} />`, atError),
+    ['marginKey'],
+  );
+  assert.deepEqual(
+    messageIds(`<View {...{ hoverStyle: { margin: 4 } }} />`, atError),
+    ['marginKey'],
+  );
+  assert.deepEqual(
+    messageIds(`<View {...{ options: { marginTop: 8 } }} />`, atError),
+    [],
+  );
 });
 
 test('no-margin-spacing: namespaced attribute names are skipped, not crashed on', () => {
   assert.deepEqual(messageIds(`<svg xlink:href="#icon" />`, atError), []);
-  assert.deepEqual(messageIds(`<svg xlink:href="#icon" marginTop={8} />`, atError), [
-    'marginProp',
-  ]);
+  assert.deepEqual(
+    messageIds(`<svg xlink:href="#icon" marginTop={8} />`, atError),
+    ['marginProp'],
+  );
 });
 
 test('no-margin-spacing: computed property keys are classified only when statically known', () => {
   // A member-expression key has no static name — no crash, no report.
-  assert.deepEqual(messageIds(`<View style={{ [styles.key]: 8 }} />`, atError), []);
+  assert.deepEqual(
+    messageIds(`<View style={{ [styles.key]: 8 }} />`, atError),
+    [],
+  );
   // A computed identifier is a variable name, not the key itself:
   // the object it labels may be a data prop, so it stays unchecked.
-  assert.deepEqual(messageIds(`<View {...{ [style]: { marginTop: 8 } }} />`, atError), []);
+  assert.deepEqual(
+    messageIds(`<View {...{ [style]: { marginTop: 8 } }} />`, atError),
+    [],
+  );
   // A computed string Literal IS the key, statically known.
-  assert.deepEqual(messageIds(`<View style={{ ["marginTop"]: 8 }} />`, atError), [
-    'marginKey',
-  ]);
+  assert.deepEqual(
+    messageIds(`<View style={{ ["marginTop"]: 8 }} />`, atError),
+    ['marginKey'],
+  );
 });
 
 test('no-margin-spacing: visible objects on either side of a logical style expression are inspected', () => {
-  assert.deepEqual(messageIds(`<View style={fallback || { marginTop: 8 }} />`, atError), [
-    'marginKey',
-  ]);
-  assert.deepEqual(messageIds(`<View style={{ marginTop: 8 } || fallback} />`, atError), [
-    'marginKey',
-  ]);
-  assert.deepEqual(messageIds(`<View style={maybe ?? { marginTop: 8 }} />`, atError), [
-    'marginKey',
-  ]);
+  assert.deepEqual(
+    messageIds(`<View style={fallback || { marginTop: 8 }} />`, atError),
+    ['marginKey'],
+  );
+  assert.deepEqual(
+    messageIds(`<View style={{ marginTop: 8 } || fallback} />`, atError),
+    ['marginKey'],
+  );
+  assert.deepEqual(
+    messageIds(`<View style={maybe ?? { marginTop: 8 }} />`, atError),
+    ['marginKey'],
+  );
   // `a && b` never applies a left-hand object (objects are truthy).
-  assert.deepEqual(messageIds(`<View style={{ marginTop: 8 } && fallback} />`, atError), []);
+  assert.deepEqual(
+    messageIds(`<View style={{ marginTop: 8 } && fallback} />`, atError),
+    [],
+  );
 });
 
 test('no-margin-spacing: margin keys inside arrays spread into style arrays are banned', () => {
-  assert.deepEqual(messageIds(`<View style={[...[{ marginTop: 8 }]]} />`, atError), [
-    'marginKey',
-  ]);
+  assert.deepEqual(
+    messageIds(`<View style={[...[{ marginTop: 8 }]]} />`, atError),
+    ['marginKey'],
+  );
 });
 
 test('no-margin-spacing: marginTrim is not a margin: it trims children\u2019s margins, it adds none', () => {
   assert.deepEqual(messageIds(`<View marginTrim="block" />`, atError), []);
-  assert.deepEqual(messageIds(`<View style={{ marginTrim: "block" }} />`, atError), []);
+  assert.deepEqual(
+    messageIds(`<View style={{ marginTrim: "block" }} />`, atError),
+    [],
+  );
 });
 
 test('no-margin-spacing: gap, padding and positioning offsets are untouched', () => {
@@ -248,7 +290,10 @@ test('no-margin-spacing: gap, padding and positioning offsets are untouched', ()
     messageIds(`<View position="absolute" top={8} right={8} />`, atError),
     [],
   );
-  assert.deepEqual(messageIds(`<Text variant="heading" color="$primary" />`, atError), []);
+  assert.deepEqual(
+    messageIds(`<Text variant="heading" color="$primary" />`, atError),
+    [],
+  );
 });
 
 test('no-margin-spacing: the rule only applies where the consumer scopes it', () => {
@@ -258,11 +303,17 @@ test('no-margin-spacing: the rule only applies where the consumer scopes it', ()
     ...block,
     files: ['src/widgets/**/*.tsx', 'src/views/**/*.tsx', 'src/pages/**/*.tsx'],
   }));
-  assert.deepEqual(messageIds(`<YStack marginTop="$4" />`, scoped), ['marginProp']);
+  assert.deepEqual(messageIds(`<YStack marginTop="$4" />`, scoped), [
+    'marginProp',
+  ]);
   for (const filename of ['src/tokens/example.tsx', 'src/icons/example.tsx']) {
-    const messages = linter.verify(`<YStack marginTop="$4" />`, [jsxLang, ...scoped], {
-      filename,
-    });
+    const messages = linter.verify(
+      `<YStack marginTop="$4" />`,
+      [jsxLang, ...scoped],
+      {
+        filename,
+      },
+    );
     const ruleReports = messages.filter(
       message => message.ruleId === 'no-margin-spacing/no-margin-spacing',
     );
@@ -284,9 +335,15 @@ test('no-margin-spacing: a consumer story off block wins over the shipped fragme
       rules: {'no-margin-spacing/no-margin-spacing': 'off'},
     },
   ];
-  assert.deepEqual(messageIds(`<YStack marginTop="$4" />`, consumed), ['marginProp']);
+  assert.deepEqual(messageIds(`<YStack marginTop="$4" />`, consumed), [
+    'marginProp',
+  ]);
   assert.deepEqual(
-    messageIds(`<YStack marginTop="$4" />`, consumed, 'src/widgets/Example.stories.tsx'),
+    messageIds(
+      `<YStack marginTop="$4" />`,
+      consumed,
+      'src/widgets/Example.stories.tsx',
+    ),
     [],
   );
 });
@@ -296,7 +353,9 @@ test('no-margin-spacing: shipped severity is warn, with no baked-in file globs',
   const [block] = noMarginSpacing;
   assert.ok(block);
   assert.ok(!('files' in block), 'the fragment must not bake in file globs');
-  assert.deepEqual(block.rules, {'no-margin-spacing/no-margin-spacing': 'warn'});
+  assert.deepEqual(block.rules, {
+    'no-margin-spacing/no-margin-spacing': 'warn',
+  });
   // Linting through the shipped fragment requires a consumer's
   // `files:` glob before ESLint matches .tsx files (the `node`
   // export's rules-only shape has the same property).
@@ -304,5 +363,7 @@ test('no-margin-spacing: shipped severity is warn, with no baked-in file globs',
     ...b,
     files: ['**/*.tsx'],
   }));
-  assert.deepEqual(messageIds(`<YStack marginTop="$4" />`, consumed), ['marginProp']);
+  assert.deepEqual(messageIds(`<YStack marginTop="$4" />`, consumed), [
+    'marginProp',
+  ]);
 });
