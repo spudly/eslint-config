@@ -7,7 +7,11 @@
 import type {Rule} from 'eslint';
 
 import {Components} from '../util/Components.js';
-import {StyleSheets, astHelpers} from '../util/stylesheet.js';
+import {
+  astHelpers,
+  createStyleSheets,
+  type StyleSheets,
+} from '../util/stylesheet.js';
 
 import {reportStyles} from './report-styles.js';
 
@@ -40,7 +44,7 @@ function onJSXAttribute(
 }
 
 const create = Components.detect(context => {
-  const styleSheets = new StyleSheets();
+  const styleSheets = createStyleSheets();
   return {
     'CallExpression': (node: AstNode) => {
       onCallExpression(context, styleSheets, node);

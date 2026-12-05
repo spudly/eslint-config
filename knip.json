@@ -19,7 +19,6 @@
         "scripts/*.ts",
         "test/*.test.ts"
       ],
-      "ignore": ["src/react-native-plugin/util/variable.ts"],
       "project": ["src/**", "test/**", "scripts/**"]
     },
     "packages/commitlint-config": {

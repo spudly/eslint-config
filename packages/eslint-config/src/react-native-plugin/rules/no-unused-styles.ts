@@ -7,7 +7,11 @@
 import type {Rule} from 'eslint';
 
 import {Components} from '../util/Components.js';
-import {StyleSheets, astHelpers} from '../util/stylesheet.js';
+import {
+  astHelpers,
+  createStyleSheets,
+  type StyleSheets,
+} from '../util/stylesheet.js';
 
 // AST nodes are handled structurally in the vendored code, so this
 // alias is intentionally `any` (same as the untyped upstream source).
@@ -66,7 +70,7 @@ function onProgramExit(
 const create = Components.detect((context, components) => {
   const state = {
     styleReferences: new Set<string>(),
-    styleSheets: new StyleSheets(),
+    styleSheets: createStyleSheets(),
   };
   return {
     'CallExpression': (node: AstNode) => {
