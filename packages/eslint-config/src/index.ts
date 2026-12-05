@@ -16,6 +16,7 @@
  *   base,
  *   jest,
  *   node,
+ *   noDirectStacks,
  *   noPageStyling,
  *   react,
  *   reactNative,
@@ -39,6 +40,12 @@
  *     ...block,
  *     files: ['src/pages/**', 'src/views/**'],
  *   })),
+ *   // `noDirectStacks` is the same shape: attach the component
+ *   // directories whose files must not render raw stacks.
+ *   ...noDirectStacks.map(block => ({
+ *     ...block,
+ *     files: ['src/widgets/**', 'src/views/**'],
+ *   })),
  *   ...jest,
  *   ...tailwind,
  * ];
@@ -59,6 +66,7 @@
 export {base} from './base.js';
 export {default as jest} from './jest.js';
 export {default as node} from './node.js';
+export {default as noDirectStacks} from './no-direct-stacks.js';
 export {default as noPageStyling} from './no-page-styling.js';
 export {default as react} from './react.js';
 export {default as reactNative} from './react-native.js';

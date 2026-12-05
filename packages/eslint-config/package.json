@@ -45,6 +45,10 @@
       "default": "./dist/node.js",
       "types": "./dist/node.d.ts"
     },
+    "./no-direct-stacks": {
+      "default": "./dist/no-direct-stacks.js",
+      "types": "./dist/no-direct-stacks.d.ts"
+    },
     "./no-page-styling": {
       "default": "./dist/no-page-styling.js",
       "types": "./dist/no-page-styling.d.ts"

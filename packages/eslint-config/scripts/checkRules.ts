@@ -79,6 +79,7 @@ const EXPORTS = [
   'base',
   'jest',
   'node',
+  'noDirectStacks',
   'noPageStyling',
   'react',
   'reactNative',

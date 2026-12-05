@@ -26,6 +26,7 @@ import {
   base,
   jest,
   node,
+  noDirectStacks,
   noPageStyling,
   react,
   reactNative,
@@ -37,6 +38,7 @@ export const EXPORTS = {
   base,
   jest,
   node,
+  noDirectStacks,
   noPageStyling,
   react,
   reactNative,
@@ -75,6 +77,8 @@ const PROBES = {
   // Rules-only export like `node`: as shipped it carries no `files:`
   // globs, so only ESLint's default-matched extensions enumerate it;
   // consumers attach their own page/view globs (see the README).
+  // Same rules-only shape as noPageStyling below.
+  noDirectStacks: ['fixture.js'],
   noPageStyling: ['fixture.js'],
   react: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],
   reactNative: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],

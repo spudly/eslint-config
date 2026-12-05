@@ -5,6 +5,7 @@ import {
   base,
   jest,
   node,
+  noDirectStacks,
   noPageStyling,
   react,
   reactNative,
@@ -77,6 +78,7 @@ test('composition: each export registers the plugins its rules need', () => {
     ],
     jest: ['jest', 'no-source-reads-in-tests'],
     node: ['n'],
+    noDirectStacks: ['no-direct-stacks'],
     noPageStyling: ['no-page-styling'],
     react: [
       'component-declaration',
@@ -94,6 +96,7 @@ test('composition: each export registers the plugins its rules need', () => {
     base,
     jest,
     node,
+    noDirectStacks,
     noPageStyling,
     react,
     reactNative,
@@ -114,6 +117,7 @@ test('composition: base does not absorb the opt-in or scoped groups', () => {
   for (const plugin of [
     'jest',
     'n',
+    'no-direct-stacks',
     'no-page-styling',
     'react-hooks',
     'react-native',
@@ -142,6 +146,14 @@ test('composition: base enables core new-cap at warn (issue #82)', () => {
     effectiveSeverity(base, 'new-cap'),
     'warn',
     'new-cap starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
+  );
+});
+
+test('composition: noDirectStacks enables no-direct-stacks at warn (issue #89)', () => {
+  assert.equal(
+    effectiveSeverity(noDirectStacks, 'no-direct-stacks/no-direct-stacks'),
+    'warn',
+    'no-direct-stacks starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
   );
 });
 

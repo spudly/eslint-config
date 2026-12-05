@@ -37,6 +37,7 @@ import {
   base,
   jest,
   node,
+  noDirectStacks,
   noPageStyling,
   react,
   reactNative,
@@ -60,6 +61,12 @@ export default [
   ...noPageStyling.map(block => ({
     ...block,
     files: ['src/pages/**/*.tsx', 'src/views/**/*.tsx'],
+  })),
+  // `noDirectStacks` is rules-only too: attach the component
+  // directories whose files must not render raw Tamagui stacks.
+  ...noDirectStacks.map(block => ({
+    ...block,
+    files: ['src/widgets/**/*.tsx', 'src/views/**/*.tsx'],
   })),
   ...jest,
   ...tailwind,
@@ -90,6 +97,7 @@ below).
 | `reactNative`              | `@spudly/eslint-config/react-native`    | The 7 react-native rules, **vendored** (see below): 5 on, 2 off, matching Eciperay severities                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Section 5 (react-native part)                             |
 | `node`                     | `@spudly/eslint-config/node`            | eslint-plugin-n for server code, every rule explicit, plus the Oct 2026 additions held `off`. **Rules only — no `files:` globs**; the consuming repo attaches its own server paths (see Usage)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Sections 6, 12 (n part)                                   |
 | `noPageStyling`            | `@spudly/eslint-config/no-page-styling` | The ported `no-page-styling/no-page-styling` rule at `warn` (no direct Tamagui imports, no `className`, no inline `style` in scoped files, issue #60). **Rules only — no `files:` globs**; the consuming repo attaches its own page/view or app paths (see Usage and Custom rules)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | design-system `eslintRules/noPageStyling.mjs` (#119/#297) |
+| `noDirectStacks` | `@spudly/eslint-config/no-direct-stacks` | The ported `no-direct-stacks/no-direct-stacks` rule at `warn` (no direct `XStack`/`YStack` elements and no `styled()` derivations from them in scoped files, issue #89). **Rules only — no `files:` globs**; the consuming repo attaches its own component/view/page/icon paths and states its allowlist as its own off blocks (see Usage and Custom rules) | design-system `eslintRules/noDirectStacks.mjs` (#746) |
 | `jest`                     | `@spudly/eslint-config/jest`            | eslint-plugin-jest for test/setup files (with the core/unicorn relaxations Eciperay applies in test scope), every rule explicit, plus the Oct 2026 additions held `off`, plus the ported `no-source-reads-in-tests/no-source-reads-in-tests` rule at `warn` (issue #59). Scoped by Jest naming conventions only (test/spec suffixes, `jest.setup*` filenames, `__tests__/`)                                                                                                                                                                                                                                                                                                                                                                                                | Sections 7, 12 (jest part)                                |
 | `tailwind`                 | `@spudly/eslint-config/tailwind`        | eslint-plugin-better-tailwindcss (pinned 4.5.0, the version the source config was tuned against)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Sections 8, 8a                                            |
 | `typescript`               | `@spudly/eslint-config/typescript`      | The real typescript-eslint section: parser (`projectService`) + every `@typescript-eslint/*` rule explicitly configured, restored under the side-by-side TS6/TS7 shape (issue #67, see below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Section 2                                                 |
@@ -336,6 +344,29 @@ Hand-written rules live in this package:
   TS/TSX files in consumers that compose the restored `typescript`
   section (issue #67); under the legacy `typescriptPendingIgnores`
   block those files are not linted at all.
+
+- **`no-direct-stacks/no-direct-stacks`** (standalone
+  `noDirectStacks` export, source
+  `src/no-direct-stacks-plugin.ts`, at `warn`) — layout composes
+  through the Row/Col/Spacer primitives, never through Tamagui's
+  raw stacks (design-system #746; promoted here by issue #89 from
+  the design-system's local `eslintRules/noDirectStacks.mjs`).
+  Two checks: no JSX elements named `XStack` or `YStack`
+  (including the member form, e.g. `<Tamagui.XStack>`), and no
+  `styled()` derivations from them. Type-only derivations (e.g.
+  `GetProps<typeof YStack>`), aliased stacks, and `styled()`
+  derivations from non-stack primitives are deliberately not
+  flagged — the rule is name-based and inspects JSX and styled()
+  calls only. The export carries no `files:` globs — the consumer
+  scopes it: the design system attaches it to
+  `src/widgets/**/*.tsx` + `src/views/**/*.tsx` +
+  `src/pages/**/*.tsx` + `src/icons/**/*.tsx` at `error` in its own
+  config, with its recorded allowlist (the Row/Col primitives' own
+  implementations and SearchField's retained styled container)
+  and story files turned off through its own off blocks; the
+  apps' adoption is settled in their own plans (eciperay #854,
+  memorize #136). Per the severity policy the rule starts at
+  `warn` and promotes to `error` on/after 2027-01-05.
 
 - **`no-source-reads-in-tests/no-source-reads-in-tests`** (part of
   `jest`, source `src/no-source-reads-in-tests-plugin.ts`, at
@@ -652,6 +683,7 @@ by the monthly promotion run. The rules still at `'warn'`:
 | `test-colocation/exact-base-name`                   | `base`          | 2026-11-07 | 2026-12-07       |
 | `jsx-no-literals/no-literals`                       | `react`         | 2026-11-07 | 2026-12-07       |
 | `no-page-styling/no-page-styling`                   | `noPageStyling` | 2026-11-21 | 2026-12-21       |
+| `no-direct-stacks/no-direct-stacks` | `noDirectStacks` | 2026-12-05 | 2027-01-05 |
 | `no-source-reads-in-tests/no-source-reads-in-tests` | `jest`          | 2026-11-23 | 2026-12-23       |
 | `no-create-element/no-create-element`               | `react`         | 2026-12-04 | 2027-01-04       |
 | `component-declaration/component-declaration`       | `react`         | 2026-12-04 | 2027-01-04       |

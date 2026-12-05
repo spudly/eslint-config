@@ -5,6 +5,7 @@ import {
   base,
   jest,
   node,
+  noDirectStacks,
   noPageStyling,
   react,
   reactNative,
@@ -47,6 +48,7 @@ const allExports = {
   base,
   jest,
   node,
+  noDirectStacks,
   noPageStyling,
   react,
   reactNative,
@@ -77,6 +79,7 @@ test('the export surface is exactly the small list Stephen approved', async () =
   assert.deepEqual(Object.keys(index).sort(), [
     'base',
     'jest',
+    'noDirectStacks',
     'noPageStyling',
     'node',
     'react',
