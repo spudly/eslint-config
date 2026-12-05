@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 
 import coverageIgnorePlugin from '../dist/coverage-ignore-plugin.js';
 import coverageIgnoreSubpath from '../dist/coverage-ignore.js';
 import {base, coverageIgnore} from '../dist/index.js';
+
+import {test} from './nodeTest.ts';
 
 // Ported from Eciperay's eslint-rules/coverage-ignore-require-description
 // .test.ts, adapted to this package's node:test harness: the rule is
@@ -17,11 +18,14 @@ const runRuleOnComments = (comments: TestComment[]) => {
   const reports: {messageId: string | undefined}[] = [];
   const rule = coverageIgnorePlugin.rules?.['require-description'];
   if (!rule) throw new Error('coverage-ignore rule missing');
-  const listeners = rule.create({
+  const context = {
     report: (descriptor: {messageId?: string}) => {
       reports.push({messageId: descriptor.messageId});
     },
-  } as never);
+  };
+  const listeners = rule.create(
+    context as unknown as Parameters<typeof rule.create>[0],
+  );
   const program = listeners.Program as unknown as (node: {
     comments: unknown[];
   }) => void;

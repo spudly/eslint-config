@@ -1,26 +1,25 @@
+import type {AstNode as TypedNode} from './ast-node.js';
+import {
+  childNodes,
+  hasProp,
+  isAstNode,
+  nodeChild,
+  nodeChildren,
+  stringProp,
+} from './ast-node.js';
+
 /**
- * Shared syntactic React-component detection for this package's
- * hand-written rules (`component-declaration`, issue #76,
- * `one-component-per-module`, issue #77, and
- * `max-lines-per-function`, issue #97). No rule here has type
- * information, so detection is a documented heuristic, shared here
- * so the two rules can never drift on what a component is:
- *
- * A component is a PascalCase-named function — declaration,
- * function expression, or arrow — whose own body returns JSX (a
- * JSX element or fragment, possibly inside a conditional/logical
- * expression in a `return` or as an arrow's expression body),
- * without crossing a nested function boundary. A PascalCase
- * declarator annotated `FC<...>` / `React.FC<...>` is a component
- * by declaration, whatever its initializer's body looks like.
- * PascalCase helpers that never return JSX (factories,
- * formatters) are not components, and neither are lowercase
- * functions.
+ * Shared syntactic component detection for the hand-written rules
+ * (issues #76/#77), shared so they cannot drift on what a component
+ * is: a PascalCase function whose own body returns JSX without
+ * crossing a nested function boundary, or a PascalCase declarator
+ * annotated `FC<...>` / `React.FC<...>`. Long form:
+ * docs/react-native-rationale.md.
  */
 
-// AST nodes are handled structurally, as in the other local
-// plugins, so this alias is intentionally `any`.
-export type AstNode = any;
+// AST nodes cross plugin boundaries through the typed structural
+// shape in ast-node.ts; this re-export keeps existing imports.
+export type AstNode = TypedNode;
 
 const FUNCTION_TYPES = new Set([
   'FunctionDeclaration',
@@ -33,60 +32,54 @@ export function isPascalCase(name: string): boolean {
 }
 
 /** Does this expression contain JSX, without crossing a function boundary? */
-function containsJsx(node: AstNode): boolean {
-  if (!node || typeof node.type !== 'string') return false;
+function containsJsx(node: TypedNode): boolean {
   if (node.type === 'JSXElement' || node.type === 'JSXFragment') return true;
-  if (FUNCTION_TYPES.has(node.type as string)) return false;
-  for (const key of Object.keys(node)) {
-    if (key === 'parent') continue;
-    const value = node[key] as AstNode;
-    if (Array.isArray(value)) {
-      if (value.some(item => containsJsx(item))) return true;
-    } else if (value && typeof value.type === 'string') {
-      if (containsJsx(value)) return true;
-    }
-  }
-  return false;
+  if (FUNCTION_TYPES.has(node.type)) return false;
+  return childNodes(node).some(child => containsJsx(child));
 }
 
 /** Does a function node's own body return JSX? */
 export function returnsJsx(fn: AstNode): boolean {
-  if (fn.body?.type !== 'BlockStatement') {
-    return containsJsx(fn.body);
+  if (!isAstNode(fn)) return false;
+  const body = nodeChild(fn, 'body');
+  if (body?.type !== 'BlockStatement') {
+    return body ? containsJsx(body) : false;
   }
   // Only this function's own return statements count — a return
   // inside a nested function belongs to that function, so the
   // walk stops at nested function boundaries.
-  const stack: AstNode[] = [...(fn.body.body as AstNode[])];
+  const stack: TypedNode[] = [...childNodes(body)];
   while (stack.length > 0) {
-    const node = stack.pop() as AstNode;
-    if (!node || typeof node.type !== 'string') continue;
+    const node = stack.pop();
+    if (!node) continue;
     if (node.type === 'ReturnStatement') {
-      if (containsJsx(node.argument)) return true;
+      const argument = nodeChild(node, 'argument');
+      if (argument && containsJsx(argument)) return true;
       continue;
     }
-    if (FUNCTION_TYPES.has(node.type as string)) continue;
-    for (const key of Object.keys(node)) {
-      if (key === 'parent') continue;
-      const value = node[key] as AstNode;
-      if (Array.isArray(value)) stack.push(...value);
-      else if (value && typeof value.type === 'string') stack.push(value);
-    }
+    if (FUNCTION_TYPES.has(node.type)) continue;
+    stack.push(...childNodes(node));
   }
   return false;
 }
 
 /** The annotation's type name path, e.g. ['FC'] or ['React', 'FC']. */
 export function annotationPath(annotation: AstNode): string[] | undefined {
-  const typeNode = annotation?.typeAnnotation as AstNode;
+  if (!isAstNode(annotation)) return undefined;
+  const typeNode = nodeChild(annotation, 'typeAnnotation');
   if (typeNode?.type !== 'TSTypeReference') return undefined;
   const parts: string[] = [];
-  let current = typeNode.typeName as AstNode;
+  let current = nodeChild(typeNode, 'typeName');
   while (current?.type === 'TSQualifiedName') {
-    parts.unshift(current.right.name as string);
-    current = current.left as AstNode;
+    const right = nodeChild(current, 'right');
+    const rightName = right ? stringProp(right, 'name') : undefined;
+    if (rightName) parts.unshift(rightName);
+    current = nodeChild(current, 'left');
   }
-  if (current?.type === 'Identifier') parts.unshift(current.name as string);
+  if (current?.type === 'Identifier') {
+    const name = stringProp(current, 'name');
+    if (name) parts.unshift(name);
+  }
   return parts.length > 0 ? parts : undefined;
 }
 
@@ -99,6 +92,11 @@ export function isFcAnnotation(annotation: AstNode): boolean {
   );
 }
 
+export function hasTypeParameters(fn: AstNode): boolean {
+  if (!isAstNode(fn)) return false;
+  return hasProp(fn, 'typeParameters') || hasProp(fn, 'typeParams');
+}
+
 /**
  * Is this function node a React component under the shared
  * heuristic? Declarations are judged by their own name; arrows and
@@ -108,22 +106,24 @@ export function isFcAnnotation(annotation: AstNode): boolean {
  * function's own body returns JSX.
  */
 export function isComponentFunction(fn: AstNode): boolean {
-  const parent = fn.parent as AstNode | undefined;
+  if (!isAstNode(fn)) return false;
+  const parent = nodeChild(fn, 'parent');
   if (parent?.type === 'VariableDeclarator') {
-    const id = parent.id as AstNode;
-    if (id?.type !== 'Identifier' || !isPascalCase(id.name as string)) {
+    const id = nodeChild(parent, 'id');
+    if (
+      id?.type !== 'Identifier' ||
+      !isPascalCase(stringProp(id, 'name') ?? '')
+    ) {
       return false;
     }
-    if (isFcAnnotation(id.typeAnnotation as AstNode)) return true;
+    const annotation = nodeChild(id, 'typeAnnotation');
+    if (annotation && isFcAnnotation(annotation)) return true;
     return returnsJsx(fn);
   }
-  const name = fn.id?.name as string | undefined;
+  const id = nodeChild(fn, 'id');
+  const name = id ? stringProp(id, 'name') : undefined;
   if (!name || !isPascalCase(name)) return false;
   return returnsJsx(fn);
-}
-
-export function hasTypeParameters(fn: AstNode): boolean {
-  return Boolean(fn.typeParameters ?? fn.typeParams);
 }
 
 /**
@@ -137,8 +137,8 @@ export function isExportedDeclaration(
   name: string,
   exportedNames: ReadonlySet<string>,
 ): boolean {
-  const parent = node.parent as AstNode;
-  const grandparent = parent?.parent as AstNode | undefined;
+  const parent = node.parent;
+  const grandparent = parent?.parent;
   if (
     parent?.type === 'ExportNamedDeclaration' ||
     parent?.type === 'ExportDefaultDeclaration' ||
@@ -156,8 +156,9 @@ export function addExportedSpecifiers(
   exportedNames: Set<string>,
 ): void {
   if (statement.type !== 'ExportNamedDeclaration') return;
-  for (const specifier of (statement.specifiers ?? []) as AstNode[]) {
-    const local = specifier.local?.name as string | undefined;
-    if (local) exportedNames.add(local);
+  for (const specifier of nodeChildren(statement, 'specifiers')) {
+    const local = nodeChild(specifier, 'local');
+    const name = local ? stringProp(local, 'name') : undefined;
+    if (name) exportedNames.add(name);
   }
 }

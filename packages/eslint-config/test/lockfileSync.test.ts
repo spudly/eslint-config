@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {test} from 'node:test';
 import {URL} from 'node:url';
 
 import {satisfies} from 'semver';
+
+import {test} from './nodeTest.ts';
 
 // Lockfile-sync guard (issue #34, sibling of eciperay #445): a
 // Dependabot-style bump can raise a manifest spec while the lockfile
@@ -20,7 +21,7 @@ type Manifest = {
 };
 type Lockfile = {packages?: Record<string, {version?: string}>};
 
-function readJson(relativePath: string) {
+function readJson(relativePath: string): unknown {
   return JSON.parse(
     readFileSync(new URL(relativePath, import.meta.url), 'utf8'),
   );
@@ -140,8 +141,8 @@ test('the checker reports missing and out-of-range locked entries', () => {
 });
 
 test('every direct dependency locked version satisfies its spec', () => {
-  const manifest = readJson('../package.json');
+  const manifest = readJson('../package.json') as Manifest;
   // The lockfile lives at the monorepo root, above this package.
-  const lockfile = readJson('../../../package-lock.json');
+  const lockfile = readJson('../../../package-lock.json') as Lockfile;
   assert.deepEqual(staleEntries(manifest, lockfile), []);
 });

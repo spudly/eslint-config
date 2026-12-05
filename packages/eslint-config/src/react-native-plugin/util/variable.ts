@@ -1,14 +1,9 @@
 /**
  * Vendored from eslint-plugin-react-native 5.0.0 (MIT) — see NOTICE.
- *
  * Utility functions for React component detection.
- *
  * @author Yannick Croissant
- *
- * ESLint 10 adaptation: the upstream code resolved scopes through
- * `(context.sourceCode || context).getScope(node)` with a fallback to the
- * removed `context.getScope()`. Only `context.sourceCode.getScope(node)`
- * remains (that API has existed since ESLint 8.40).
+ * Scopes resolve via `context.sourceCode.getScope(node)` only, because
+ * the `context.getScope()` fallback was removed in ESLint 9.
  */
 import type {Rule, Scope} from 'eslint';
 
@@ -32,7 +27,7 @@ export function markVariableAsUsed(
 
   // Special Node.js scope means we need to start one level deeper
   if (scope.type === 'global') {
-    while (scope.childScopes.length) {
+    while (scope.childScopes.length > 0) {
       [scope] = scope.childScopes as [Scope.Scope];
     }
   }
@@ -83,11 +78,11 @@ export function variablesInScope(
     scope = scope.upper as Scope.Scope;
     variables = scope.variables.concat(variables);
   }
-  if (scope.childScopes.length) {
+  if (scope.childScopes.length > 0) {
     variables = (scope.childScopes[0] as Scope.Scope).variables.concat(
       variables,
     );
-    if ((scope.childScopes[0] as Scope.Scope).childScopes.length) {
+    if ((scope.childScopes[0] as Scope.Scope).childScopes.length > 0) {
       variables = (
         (scope.childScopes[0] as Scope.Scope).childScopes[0] as Scope.Scope
       ).variables.concat(variables);

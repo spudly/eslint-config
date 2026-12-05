@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
+
+import type {Linter} from 'eslint';
 
 import {
   base,
   coverageIgnore,
   jest,
   node,
+  noClassnameOutsideComponents,
   noDirectStacks,
   noMarginSpacing,
-  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -18,6 +19,8 @@ import {
 } from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
 
+import {test} from './nodeTest.ts';
+
 // Composition assertions (issue #3, Option A): targeted, load-bearing
 // facts about how each export is assembled — the plugin registrations,
 // the groups folded into `base`, and the ordering those folds depend
@@ -26,8 +29,6 @@ import reactPending from '../dist/react-pending.js';
 // while these assertions change only when the composition itself
 // changes. Rule presence per se is covered by the behavior fixtures
 // and by check-rules; base.test.ts asserts the folded rule ids.
-
-import type {Linter} from 'eslint';
 
 type ConfigBlock = Linter.Config;
 
@@ -42,7 +43,7 @@ function pluginNamespaces(blocks: readonly ConfigBlock[]) {
 }
 
 function severityOf(entry: unknown) {
-  const severity = Array.isArray(entry) ? entry[0] : entry;
+  const severity = Array.isArray(entry) ? (entry as unknown[])[0] : entry;
   if (severity === 2 || severity === 'error') return 'error';
   if (severity === 1 || severity === 'warn') return 'warn';
   return 'off';
@@ -83,9 +84,9 @@ test('composition: each export registers the plugins its rules need', () => {
     coverageIgnore: ['coverage-ignore'],
     jest: ['jest', 'no-source-reads-in-tests'],
     node: ['n'],
+    noClassnameOutsideComponents: ['no-classname-outside-components'],
     noDirectStacks: ['no-direct-stacks'],
     noMarginSpacing: ['no-margin-spacing'],
-    noClassnameOutsideComponents: ['no-classname-outside-components'],
     noPageStyling: ['no-page-styling'],
     react: [
       'component-declaration',
@@ -105,9 +106,9 @@ test('composition: each export registers the plugins its rules need', () => {
     coverageIgnore,
     jest,
     node,
+    noClassnameOutsideComponents,
     noDirectStacks,
     noMarginSpacing,
-    noClassnameOutsideComponents,
     noPageStyling,
     react,
     reactNative,
@@ -128,9 +129,9 @@ test('composition: base does not absorb the opt-in or scoped groups', () => {
   for (const plugin of [
     'jest',
     'n',
+    'no-classname-outside-components',
     'no-direct-stacks',
     'no-margin-spacing',
-    'no-classname-outside-components',
     'no-page-styling',
     'react-hooks',
     'react-native',
@@ -216,7 +217,7 @@ test('composition: base enables max-ternary-depth at warn (issue #100)', () => {
 test('composition: typescript is a real typescript-eslint section (issue #67)', () => {
   assert.ok(typescript.length > 0);
   const [block] = typescript;
-  assert.ok(block && block.plugins && '@typescript-eslint' in block.plugins);
+  assert.ok(block?.plugins && '@typescript-eslint' in block.plugins);
   assert.ok(
     block.languageOptions?.parser,
     'typescript section sets the parser',

@@ -9,8 +9,9 @@
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "strict": true,
-    "target": "ES2022"
+    "target": "ES2022",
+    "types": ["node"]
   },
   "exclude": ["node_modules"],
-  "include": ["index.ts", "test"]
+  "include": ["index.ts", "test", "scripts"]
 }

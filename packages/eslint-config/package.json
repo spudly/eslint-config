@@ -48,6 +48,10 @@
       "default": "./dist/node.js",
       "types": "./dist/node.d.ts"
     },
+    "./no-classname-outside-components": {
+      "default": "./dist/no-classname-outside-components.js",
+      "types": "./dist/no-classname-outside-components.d.ts"
+    },
     "./no-direct-stacks": {
       "default": "./dist/no-direct-stacks.js",
       "types": "./dist/no-direct-stacks.d.ts"
@@ -55,10 +59,6 @@
     "./no-margin-spacing": {
       "default": "./dist/no-margin-spacing.js",
       "types": "./dist/no-margin-spacing.d.ts"
-    },
-    "./no-classname-outside-components": {
-      "default": "./dist/no-classname-outside-components.js",
-      "types": "./dist/no-classname-outside-components.d.ts"
     },
     "./no-page-styling": {
       "default": "./dist/no-page-styling.js",
@@ -106,12 +106,12 @@
     "url": "git+https://github.com/spudly/eslint-config.git"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
     "clean": "rm -rf dist",
     "check-rules": "npm run build && tsx scripts/checkRules.ts",
     "prepublishOnly": "npm run build",
     "test": "tsx scripts/runTests.ts",
-    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo -p tsconfig.json && npm run build && tsc --noEmit --incremental --tsBuildInfoFile tsconfig.test.tsbuildinfo -p tsconfig.test.json"
+    "typecheck": "npm run build && tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo -p tsconfig.json && tsc --noEmit --incremental --tsBuildInfoFile tsconfig.test.tsbuildinfo -p tsconfig.test.json"
   },
   "type": "module",
   "types": "./dist/index.d.ts",

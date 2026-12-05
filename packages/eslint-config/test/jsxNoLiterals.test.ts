@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 import type {ESLint} from 'eslint';
 
 import jsxNoLiteralsPlugin from '../dist/jsx-no-literals-plugin.js';
 import {react} from '../dist/index.js';
+
+import {test} from './nodeTest.ts';
 
 // Behavior tests for the ported jsx-no-literals rule (issue #42),
 // driven through the Linter API under the `react` export's shipped
@@ -148,27 +149,27 @@ test('jsx-no-literals (in react): expression-container attribute literals follow
 test('jsx-no-literals (in react): copy-free template interpolations pass, hard-coded template strings are flagged', () => {
   assert.ok(
     !ruleIds(
-      'export const C = ({count, total}) => <div>{`${count}/${total}`}</div>;\n',
+      `export const C = ({count, total}) => <div>{\`\${count}/\${total}\`}</div>;\n`,
       react,
     ).includes('jsx-no-literals/no-literals'),
   );
   assert.ok(
     !ruleIds(
-      'export const C = ({name}) => <div>{`${name}`}</div>;\n',
+      `export const C = ({name}) => <div>{\`\${name}\`}</div>;\n`,
       react,
     ).includes('jsx-no-literals/no-literals'),
   );
   // A template whose quasis carry copy is hard-coded text.
   assert.ok(
     ruleIds(
-      'export const C = ({count}) => <div>{`${count} items`}</div>;\n',
+      `export const C = ({count}) => <div>{\`\${count} items\`}</div>;\n`,
       react,
     ).includes('jsx-no-literals/no-literals'),
   );
   // A string literal with copy inside a template expression is too.
   assert.ok(
     ruleIds(
-      "export const C = () => <div>{`${'Hello'}`}</div>;\n",
+      `export const C = () => <div>{\`\${'Hello'}\`}</div>;\n`,
       react,
     ).includes('jsx-no-literals/no-literals'),
   );

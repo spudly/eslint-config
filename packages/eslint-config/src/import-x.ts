@@ -2,16 +2,12 @@ import importXPlugin from 'eslint-plugin-import-x';
 import type {Linter} from 'eslint';
 
 /**
- * import-x rules for all packages.
+ * import-x rules for all packages. Every rule is explicitly
+ * configured with its rationale inline.
  *
- * Ported from section 3 of Eciperay's eslint.config.ts. Every rule is
- * explicitly configured with its rationale inline.
- *
- * Eciperay's section 8b relaxation (`import-x/no-cycle` off for its
- * web/client packages) is NOT ported: it is scoped to one repo's
- * directory layout, and this package carries no repo-layout `files:`
- * globs (Stephen, 2026-10-24). That override belongs in Eciperay's
- * own config.
+ * Repo-layout relaxations are NOT ported: this package carries no
+ * repo-layout `files:` globs, so they belong in each consumer's own
+ * config. See docs/config-rationale.md, "import-x and coverage-ignore".
  */
 const importX: Linter.Config[] = [
   {
@@ -20,7 +16,7 @@ const importX: Linter.Config[] = [
     settings: {
       // react-native/index.js ships Flow-typed source that the TypeScript parser
       // cannot handle. Tell import-x to skip it rather than attempting to parse it.
-      'import-x/ignore': ['node_modules/react-native/.*\\.js$'],
+      'import-x/ignore': [String.raw`node_modules/react-native/.*\.js$`],
     },
     rules: {
       'import-x/consistent-type-specifier-style': 'off', // verbatimModuleSyntax in tsconfig handles type imports

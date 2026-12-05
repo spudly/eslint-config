@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, mkdirSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import test from 'node:test';
 
 import {
   actionlintInvocation,
@@ -11,6 +10,8 @@ import {
   checkDriftForRepo,
   findAffectedTests,
 } from '../index.ts';
+
+import {test} from './nodeTest.ts';
 
 const EXISTING = [
   'packages/tooling/index.ts',

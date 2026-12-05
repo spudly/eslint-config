@@ -1,30 +1,24 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {test} from 'node:test';
 import {URL, fileURLToPath} from 'node:url';
 
 import {ESLint} from 'eslint';
 import type {Linter} from 'eslint';
 
+import {test} from './nodeTest.ts';
 import {EXPORTS, loadEnabledRules} from './enabledRules.ts';
 import {parseRuleDoc, ruleIdForPath} from './ruleDocs.ts';
 import type {RuleDoc} from './ruleDocs.ts';
 
-// Markdown-driven rule behavior tests (Stephen's design, 2026-10-24,
-// follow-up to the Option A suite from issue #3): every enabled rule
-// has one markdown file under test/rules/ that is its documentation
-// AND its behavior fixture. The parser (ruleDocs.ts) turns each file
+// Markdown-driven rule behavior tests: every enabled rule has one
+// markdown file under test/rules/ that is its documentation AND
+// its behavior fixture. The parser (ruleDocs.ts) turns each file
 // into a test: the Bad snippet must trigger the rule and the Good
-// snippet must not, both linted with the real ESLint class under the
-// composed export the file names. Other rules firing on a snippet is
-// fine — with this many rules composed, cross-fire is expected; only
-// the named rule is asserted. A fatal parse error in either snippet
-// fails the test.
-//
-// This harness replaces the hand-written fixtures in the former
-// behavior.test.mjs (PR #11): those seven rules are fixtures here
-// like every other. Composition and smoke tests are untouched.
+// snippet must not, both linted with the real ESLint class under
+// the composed export the file names. Other rules firing on a
+// snippet is fine — cross-fire is expected; only the named rule
+// is asserted. A fatal parse error in either snippet fails it.
 
 const rulesDir = fileURLToPath(new URL('rules', import.meta.url));
 
@@ -54,23 +48,24 @@ const jsxScaffold: Linter.Config = {
 
 const eslintByExport = new Map<string, ESLint>();
 function eslintFor(exportName: string) {
-  if (!eslintByExport.has(exportName)) {
-    const config: Linter.Config[] = [
-      jsxScaffold,
-      ...EXPORTS[exportName as keyof typeof EXPORTS],
-    ];
-    // This repo does not install jest itself, so the version is
-    // pinned via settings (consumers with jest installed get
-    // auto-detection).
-    if (exportName === 'jest') {
-      config.push({settings: {jest: {version: 30}}});
-    }
-    eslintByExport.set(
-      exportName,
-      new ESLint({overrideConfig: config, overrideConfigFile: true}),
-    );
+  const cached = eslintByExport.get(exportName);
+  if (cached) return cached;
+  const config: Linter.Config[] = [
+    jsxScaffold,
+    ...EXPORTS[exportName as keyof typeof EXPORTS],
+  ];
+  // This repo does not install jest itself, so the version is
+  // pinned via settings (consumers with jest installed get
+  // auto-detection).
+  if (exportName === 'jest') {
+    config.push({settings: {jest: {version: 30}}});
   }
-  return eslintByExport.get(exportName) as ESLint;
+  const eslint = new ESLint({
+    overrideConfig: config,
+    overrideConfigFile: true,
+  });
+  eslintByExport.set(exportName, eslint);
+  return eslint;
 }
 
 async function messagesFor(fixture: RuleDoc, code: string) {

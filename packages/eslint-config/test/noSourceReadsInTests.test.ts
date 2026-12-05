@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 
 import {jest} from '../dist/index.js';
 import noSourceReadsInTestsPlugin from '../dist/no-source-reads-in-tests-plugin.js';
+
+import {test} from './nodeTest.ts';
 
 // Behavior tests for the ported no-source-reads-in-tests rule
 // (issue #59), carried over from the design-system's
@@ -23,8 +24,7 @@ const testConfig: LinterTypes.Config[] = [
   {
     files: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     plugins: {
-      'no-source-reads-in-tests':
-        noSourceReadsInTestsPlugin as unknown as ESLint.Plugin,
+      'no-source-reads-in-tests': noSourceReadsInTestsPlugin,
     },
     languageOptions: {
       parserOptions: {ecmaVersion: 2022, sourceType: 'module'},
@@ -51,7 +51,7 @@ test('no-source-reads-in-tests: direct source reads are flagged', () => {
     ['sourceRead'],
   );
   assert.deepEqual(
-    messageIds('readFileSync(join(here, `${name}.tsx`), "utf8");'),
+    messageIds(`readFileSync(join(here, \`\${name}.tsx\`), "utf8");`),
     ['sourceRead'],
   );
   assert.deepEqual(

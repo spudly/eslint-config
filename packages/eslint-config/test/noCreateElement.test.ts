@@ -1,29 +1,23 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
 import {react} from '../dist/index.js';
 import noCreateElementPlugin from '../dist/no-create-element-plugin.js';
 
-// Behavior tests for the no-create-element rule (issue #75;
-// Stephen's directive, 2026-12-04): component code is written in
-// JSX, not assembled with React.createElement / createElement
-// calls and not invoked as plain functions. For createElement,
-// only callees provably bound to React's createElement are
+import {test} from './nodeTest.ts';
+
+// Behavior tests for the no-create-element rule (issue #75):
+// component code is written in JSX, not assembled with
+// React.createElement calls and not invoked as plain functions.
+// Only callees provably bound to React's createElement are
 // flagged; for direct invocation, imported PascalCase bindings
-// are treated as components, while local PascalCase bindings
-// must be components per the shared detection (returns JSX or
-// FC-typed). The false-positive guards (unrelated createElement
-// identifiers, other objects' createElement methods, shadowed
-// React bindings, lowercase helpers, hooks, PascalCase
-// factories/classes) are tested as first-class cases.
-//
-// Driven through ESLint's Linter on plain-JS snippets, except
-// the FC-annotation cases, which need the typescript-eslint
-// parser (mirroring componentDeclaration.test.ts).
+// are components, and local ones must be components per the
+// shared detection. The false-positive guards are first-class
+// cases. Driven through the Linter on plain-JS snippets, except
+// the FC-annotation cases, which need the typescript-eslint parser.
 const linter = new Linter();
 
 type RuleOptions = {allowFiles?: string[]; allowFunctions?: string[]};
@@ -34,7 +28,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'no-create-element': noCreateElementPlugin as unknown as ESLint.Plugin,
+        'no-create-element': noCreateElementPlugin,
       },
       languageOptions: {
         parserOptions: {
@@ -63,7 +57,7 @@ function tsConfigWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'no-create-element': noCreateElementPlugin as unknown as ESLint.Plugin,
+        'no-create-element': noCreateElementPlugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,

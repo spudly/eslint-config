@@ -1,16 +1,8 @@
 /**
  * Vendored eslint-plugin-react-native 5.0.0 (MIT) — see NOTICE.
- *
- * Upstream 5.0.0 is the latest release and caps its peer range at
- * eslint ^9, so it cannot be installed alongside ESLint 10. The seven
- * rules are vendored here with the removed ESLint 10 rule-context APIs
- * adapted (`context.getSourceCode()` -> `context.sourceCode`,
- * `context.getFilename()` -> `context.filename`, `context.getScope()`
- * fallbacks dropped).
- *
- * Not ported: upstream's legacy `environments.react-native` globals
- * (from eslint-plugin-react-native-globals) — Eciperay never used the
- * environment, only the rules.
+ * Vendored because upstream caps its peer range at eslint ^9, and the
+ * legacy react-native globals environment is not ported because only
+ * the rules are used. Long form: docs/react-native-rationale.md.
  */
 import type {ESLint} from 'eslint';
 
