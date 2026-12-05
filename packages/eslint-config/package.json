@@ -36,6 +36,10 @@
       "default": "./dist/base.js",
       "types": "./dist/base.d.ts"
     },
+    "./coverage-ignore": {
+      "default": "./dist/coverage-ignore.js",
+      "types": "./dist/coverage-ignore.d.ts"
+    },
     "./jest": {
       "default": "./dist/jest.js",
       "types": "./dist/jest.d.ts"

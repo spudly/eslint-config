@@ -24,6 +24,7 @@ import {ESLint} from 'eslint';
 
 import {
   base,
+  coverageIgnore,
   jest,
   node,
   noDirectStacks,
@@ -38,6 +39,7 @@ import reactPending from '../dist/react-pending.js';
 
 export const EXPORTS = {
   base,
+  coverageIgnore,
   jest,
   node,
   noDirectStacks,
@@ -59,6 +61,7 @@ const PROBES = {
     'fixture.cjs',
     'fixture.mjs',
   ],
+  coverageIgnore: ['fixture.ts', 'fixture.js'],
   jest: [
     'fixture.test.ts',
     'fixture.test.js',

@@ -14,6 +14,7 @@
  * ```ts
  * import {
  *   base,
+ *   coverageIgnore,
  *   jest,
  *   node,
  *   noDirectStacks,
@@ -79,6 +80,7 @@
  * into `react` and the subpath disappears.
  */
 export {default as base} from './base.js';
+export {default as coverageIgnore} from './coverage-ignore.js';
 export {default as jest} from './jest.js';
 export {default as node} from './node.js';
 export {default as noDirectStacks} from './no-direct-stacks.js';

@@ -3,6 +3,7 @@ import {test} from 'node:test';
 
 import {
   base,
+  coverageIgnore,
   jest,
   node,
   noDirectStacks,
@@ -79,6 +80,7 @@ test('composition: each export registers the plugins its rules need', () => {
       'max-ternary-depth',
       'unicorn',
     ],
+    coverageIgnore: ['coverage-ignore'],
     jest: ['jest', 'no-source-reads-in-tests'],
     node: ['n'],
     noDirectStacks: ['no-direct-stacks'],
@@ -99,6 +101,7 @@ test('composition: each export registers the plugins its rules need', () => {
   };
   const byName = {
     base,
+    coverageIgnore,
     jest,
     node,
     noDirectStacks,

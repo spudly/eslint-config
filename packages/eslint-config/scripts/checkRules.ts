@@ -77,6 +77,7 @@ import reactPending from '../dist/react-pending.js';
 
 const EXPORTS = [
   'base',
+  'coverageIgnore',
   'jest',
   'node',
   'noDirectStacks',

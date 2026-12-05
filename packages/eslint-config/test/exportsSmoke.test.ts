@@ -16,6 +16,7 @@ import {ESLint} from 'eslint';
 const EXPORTS = {
   '.': '../dist/index.js',
   './base': '../dist/base.js',
+  './coverage-ignore': '../dist/coverage-ignore.js',
   './jest': '../dist/jest.js',
   './node': '../dist/node.js',
   './no-direct-stacks': '../dist/no-direct-stacks.js',
