@@ -46,7 +46,7 @@ const maxTernaryDepthPlugin: ESLint.Plugin = {
         const option = (context.options[0] ?? {}) as {max?: number};
         const max = option.max ?? 2;
         const sourceCode = context.sourceCode;
-        const visitorKeys = sourceCode.visitorKeys;
+        const visitorKeys = sourceCode.visitorKeys ?? {};
 
         const walkChildren = (node: AstNode, enclosingDepth: number) => {
           for (const key of visitorKeys[node.type] ?? []) {
