@@ -8,10 +8,7 @@ import {
   type AstNode,
 } from '../../ast-node.js';
 
-import {
-  getSourceCodeText,
-  type StyleExpression,
-} from './stylesheet-context.js';
+import {getSourceCodeText, type StyleExpression} from './stylesheet-context.js';
 
 /**
  * The name a style property is stored under: identifier keys carry
@@ -105,9 +102,7 @@ function colorValueFromProperty(
   return false;
 }
 
-function getColorLiteralsFromNode(
-  node: AstNode,
-): StyleExpression | undefined {
+function getColorLiteralsFromNode(node: AstNode): StyleExpression | undefined {
   const obj: Record<string, unknown> = {};
   let invalid = false;
   for (const p of nodeChildren(node, 'properties')) {

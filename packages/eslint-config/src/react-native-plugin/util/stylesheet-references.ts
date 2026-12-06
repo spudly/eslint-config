@@ -1,9 +1,4 @@
-import {
-  isAstNode,
-  nameProp,
-  nodeChild,
-  type AstNode,
-} from '../../ast-node.js';
+import {isAstNode, nameProp, nodeChild, type AstNode} from '../../ast-node.js';
 
 import type {StyleExpression} from './stylesheet-context.js';
 import {expressionHelpers} from './stylesheet-expressions.js';
@@ -41,10 +36,7 @@ function collectFromBranches(
   collect: (n: AstNode) => StyleExpression[],
 ): StyleExpression[] {
   const [first, second] = branchNodes(node);
-  return [
-    ...(first ? collect(first) : []),
-    ...(second ? collect(second) : []),
-  ];
+  return [...(first ? collect(first) : []), ...(second ? collect(second) : [])];
 }
 
 function getStyleObjectExpressionFromNodeInNode(
@@ -120,9 +112,7 @@ function getStyleReferenceFromNode(node: unknown): string[] {
 }
 
 function getStyleObjectExpressionFromNode(node: unknown): StyleExpression[] {
-  return isAstNode(node)
-    ? getStyleObjectExpressionFromNodeInNode(node)
-    : [];
+  return isAstNode(node) ? getStyleObjectExpressionFromNodeInNode(node) : [];
 }
 
 function getColorLiteralsFromNode(node: unknown): StyleExpression[] {
