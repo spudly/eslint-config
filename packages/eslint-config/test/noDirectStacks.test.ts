@@ -7,22 +7,15 @@ import {stackNames} from '../dist/no-direct-stacks-rule.js';
 import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noDirectStacks} from '../dist/index.js';
 
-// Behavior tests for the ported no-direct-stacks rule (issue #89),
-// carried over from the design-system's `noDirectStacks.test.ts`
+// Behavior tests for the ported no-direct-stacks rule (issue
+// #89), carried over from the design-system's suite
 // (design-system #746): layout composes through Row/Col/Spacer,
-// never through Tamagui's raw XStack/YStack.
-//
-// Driven through ESLint's Linter on plain-JSX snippets: the default
-// parser cannot parse TypeScript syntax, but the rule operates
-// purely on JSX elements and styled() calls, so JSX snippets
-// exercise it fully. The DS suite's two config-level cases (the DS
-// repo's own eslint.config.ts wiring, and dormancy under that
-// repo's config) do not carry over — they tested the design-system
-// repo's config, not this package. Their counterparts here are the
-// shipped-config cases at the bottom: the fragment registers the
-// rule at 'warn' with no baked-in `files:` globs, and a consumer's
-// own scoping (plus its allowlist off blocks) decides where it
-// fires.
+// never Tamagui's raw XStack/YStack. Driven through ESLint's
+// Linter on plain-JSX snippets (the rule is purely syntactic).
+// The DS suite's config-level cases tested that repo's own
+// config and do not carry over; their counterparts are the
+// shipped-config cases at the bottom. See
+// docs/plugin-rationale.md.
 const linter = new Linter();
 const jsxLang: Linter.Config = {
   languageOptions: {
