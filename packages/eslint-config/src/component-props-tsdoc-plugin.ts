@@ -1,13 +1,7 @@
 import type {ESLint} from 'eslint';
 
-import {
-  addExportedSpecifiers,
-  isExportedDeclaration,
-  isFcAnnotation,
-  isPascalCase,
-  returnsJsx,
-} from './react-component-detection.js';
-import {nodeChild, nodeChildren, stringProp, unknownProp} from './ast-node.js';
+import {createPropsChecker} from './component-props-tsdoc-visitors.js';
+import type {TsdocSourceCode} from './component-props-tsdoc-helpers.js';
 import type {AstNode} from './react-component-detection.js';
 
 /**
@@ -58,37 +52,6 @@ import type {AstNode} from './react-component-detection.js';
  * `src/component-props-tsdoc.ts`), at 'warn'.
  */
 
-type TypeDecl = {kind: 'alias' | 'interface'; node: AstNode};
-
-function typeArgumentsOf(node: AstNode): AstNode[] {
-  const args = (node.typeArguments ?? node.typeParameters) as
-    AstNode | undefined;
-  return (args?.params ?? []) as AstNode[];
-}
-
-function referenceName(node: AstNode): string | undefined {
-  const typeName = nodeChild(node, 'typeName');
-  return typeName?.type === 'Identifier'
-    ? stringProp(typeName, 'name')
-    : undefined;
-}
-
-/** The description text of a TSDoc block comment, or '' if none. */
-function tsdocDescription(commentValue: string): string {
-  // commentValue excludes the delimiters; a TSDoc comment's
-  // value starts with '*'. Strip it and each line's leading '*'.
-  const lines = commentValue
-    .slice(1)
-    .split('\n')
-    .map(line => line.replace(/^\s*\*\s?/u, ''));
-  const description: string[] = [];
-  for (const line of lines) {
-    if (line.trim().startsWith('@')) break;
-    description.push(line);
-  }
-  return description.join(' ').trim();
-}
-
 const componentPropsTsdocPlugin: ESLint.Plugin = {
   rules: {
     'component-props-tsdoc': {
@@ -105,171 +68,18 @@ const componentPropsTsdocPlugin: ESLint.Plugin = {
         schema: [],
       },
       create(context) {
-        const sourceCode = context.sourceCode as unknown as {
-          getCommentsBefore(node: AstNode): AstNode[];
-        };
-        const exportedNames = new Set<string>();
-        const typeDecls = new Map<string, TypeDecl>();
-        const reported = new Set<number>();
-
-        function isExported(node: AstNode, name: string): boolean {
-          return isExportedDeclaration(node, name, exportedNames);
-        }
-
-        function hasTsdoc(member: AstNode): boolean {
-          for (const comment of sourceCode.getCommentsBefore(member)) {
-            if (comment.type !== 'Block') continue;
-            if (!(comment.value as string).startsWith('*')) continue;
-            if (tsdocDescription(comment.value as string) !== '') {
-              return true;
-            }
-          }
-          return false;
-        }
-
-        function checkMembers(members: AstNode[], component: string) {
-          for (const member of members) {
-            if (member.type !== 'TSPropertySignature') continue;
-            const start = (member.range as number[])[0] as number;
-            if (reported.has(start) || hasTsdoc(member)) continue;
-            reported.add(start);
-            const key = nodeChild(member, 'key');
-            const keyValue = key ? unknownProp(key, 'value') : undefined;
-            const prop =
-              (key ? stringProp(key, 'name') : undefined) ??
-              (typeof keyValue === 'string' || typeof keyValue === 'number'
-                ? String(keyValue)
-                : 'unknown');
-            context.report({
-              node: member,
-              messageId: 'missingDescription',
-              data: {prop, component},
-            });
-          }
-        }
-
-        function checkType(
-          typeNode: AstNode,
-          component: string,
-          followReference: boolean,
-          seen: Set<string>,
-        ) {
-          if (typeNode.type === 'TSTypeLiteral') {
-            checkMembers((typeNode.members ?? []) as AstNode[], component);
-            return;
-          }
-          if (typeNode.type === 'TSIntersectionType') {
-            for (const part of (typeNode.types ?? []) as AstNode[]) {
-              // A named member's props are checked where that
-              // type is declared, not re-flagged here.
-              if (part.type === 'TSTypeReference') continue;
-              checkType(part, component, false, seen);
-            }
-            return;
-          }
-          if (typeNode.type === 'TSTypeReference' && followReference) {
-            const name = referenceName(typeNode);
-            if (!name || seen.has(name)) return;
-            seen.add(name);
-            const decl = typeDecls.get(name);
-            if (!decl) return; // imported: checked in its own module
-            if (decl.kind === 'interface') {
-              const body = nodeChild(decl.node, 'body');
-              // Interface `extends` members are inherited: the
-              // body alone is what this declaration declares.
-              checkMembers(body ? nodeChildren(body, 'body') : [], component);
-            } else {
-              checkType(
-                decl.node.typeAnnotation as AstNode,
-                component,
-                true,
-                seen,
-              );
-            }
-          }
-        }
-
-        function checkFunction(fn: AstNode, name: string, owner: AstNode) {
-          if (!isExported(owner, name)) return;
-          const first = ((fn.params ?? []) as AstNode[])[0];
-          const annotation = first
-            ? nodeChild(first, 'typeAnnotation')
-            : undefined;
-          const propsType = annotation
-            ? nodeChild(annotation, 'typeAnnotation')
-            : undefined;
-          if (propsType) checkType(propsType, name, true, new Set());
-        }
-
-        function checkFunctionDeclaration(node: AstNode) {
-          const id = nodeChild(node, 'id');
-          const name = id ? stringProp(id, 'name') : undefined;
-          if (!name || !isPascalCase(name)) return;
-          if (!returnsJsx(node)) return;
-          checkFunction(node, name, node);
-        }
-
-        function checkDeclarator(node: AstNode) {
-          const {id, init} = node as unknown as {
-            id: AstNode;
-            init: AstNode | null;
-          };
-          if (id.type !== 'Identifier' || !init) return;
-          const name = id.name as string;
-          if (!isPascalCase(name)) return;
-          const annotation = id.typeAnnotation as AstNode | undefined;
-          if (annotation && isFcAnnotation(annotation)) {
-            if (!isExported(node, name)) return;
-            const typeNode = annotation.typeAnnotation as AstNode;
-            const propsType = typeArgumentsOf(typeNode)[0];
-            if (propsType) checkType(propsType, name, true, new Set());
-            return;
-          }
-          if (
-            init.type === 'ArrowFunctionExpression' ||
-            init.type === 'FunctionExpression'
-          ) {
-            if (!returnsJsx(init)) return;
-            checkFunction(init, name, node);
-            return;
-          }
-          if (init.type === 'CallExpression') {
-            const wrapped = ((init.arguments ?? []) as AstNode[]).find(
-              arg =>
-                arg.type === 'ArrowFunctionExpression' ||
-                arg.type === 'FunctionExpression',
-            );
-            if (!wrapped || !returnsJsx(wrapped)) return;
-            checkFunction(wrapped, name, node);
-          }
-        }
-
+        const sourceCode = context.sourceCode as unknown as TsdocSourceCode;
+        const checker = createPropsChecker(context, sourceCode);
         return {
           Program(node: AstNode) {
-            for (const statement of node.body as AstNode[]) {
-              const decl =
-                statement.type === 'ExportNamedDeclaration' &&
-                statement.declaration
-                  ? (statement.declaration as AstNode)
-                  : statement;
-              const declId = nodeChild(decl, 'id');
-              const declName = declId ? stringProp(declId, 'name') : undefined;
-              if (declName && decl.type === 'TSTypeAliasDeclaration') {
-                typeDecls.set(declName, {
-                  kind: 'alias',
-                  node: decl,
-                });
-              } else if (declName && decl.type === 'TSInterfaceDeclaration') {
-                typeDecls.set(declName, {
-                  kind: 'interface',
-                  node: decl,
-                });
-              }
-              addExportedSpecifiers(statement, exportedNames);
-            }
+            checker.collectProgram(node);
           },
-          FunctionDeclaration: checkFunctionDeclaration,
-          VariableDeclarator: checkDeclarator,
+          FunctionDeclaration(node: AstNode) {
+            checker.checkFunctionDeclaration(node);
+          },
+          VariableDeclarator(node: AstNode) {
+            checker.checkDeclarator(node);
+          },
         };
       },
     },
