@@ -8,7 +8,8 @@ import spudlyPlugin from './spudly-plugin.js';
  * user-facing props below, so copy flows through i18n. A blanket
  * `noAttributeStrings` would also ban non-copy strings such as
  * `type="button"`, so only named props are restricted. Folded
- * into the `react` export, at 'warn'. Full rationale:
+ * into the `react` export, at 'warn'. Stories and test files
+ * are exempt (issue #117). Full rationale:
  * docs/jsx-and-create-element-rationale.md.
  */
 export const jsxNoLiterals: Linter.Config[] = [
@@ -24,5 +25,9 @@ export const jsxNoLiterals: Linter.Config[] = [
         },
       ],
     },
+  },
+  {
+    files: ['**/*.stories.*', '**/*.test.*'],
+    rules: {'jsx-no-literals/no-literals': 'off'},
   },
 ];

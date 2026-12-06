@@ -70,7 +70,31 @@ const typescript: Linter.Config[] = [
       // warn since 2026-12-05 with ignoreVoid: false; promotes to
       // 'error' on/after 2027-01-04 (issue #86: void must not silence
       // floating promises — handle them instead)
-      '@typescript-eslint/no-floating-promises': ['warn', {ignoreVoid: false}],
+      // The node:test entry points return promises the test runner owns;
+      // there is nothing for the call site to handle, so they are exempt
+      // (issue #114). Any other floating promise still warns.
+      '@typescript-eslint/no-floating-promises': [
+        'warn',
+        {
+          ignoreVoid: false,
+          allowForKnownSafeCalls: [
+            {
+              from: 'package',
+              package: 'node:test',
+              name: [
+                'describe',
+                'suite',
+                'test',
+                'it',
+                'before',
+                'after',
+                'beforeEach',
+                'afterEach',
+              ],
+            },
+          ],
+        },
+      ],
       '@typescript-eslint/no-for-in-array': 'error',
       '@typescript-eslint/no-generated-empty-object-type': 'error', // added at restoration (#67): type operations resolving to the empty-object type are the no-empty-object-type hazard in computed form; the no-unsafe family is 'error'
       '@typescript-eslint/no-implied-eval': 'error',
