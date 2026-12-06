@@ -23,9 +23,16 @@ import jsxNoLiteralsPlugin from './jsx-no-literals-plugin.js';
  *
  * Consumption (the two forms in issue #42 differ by consumer-side
  * scoping, which this package does not bake in — no repo-layout
- * globs): the design system attaches the `react` export across `src/`
- * and exempts Storybook fixtures through its own `ignores`; the apps
- * attach it to UI code. The README documents both patterns.
+ * globs): the design system attaches the `react` export across `src/`;
+ * the apps attach it to UI code. The README documents both patterns.
+ *
+ * Stories and test files are exempt (issue #117, Stephen
+ * 2026-12-05): they are development fixtures, not shipped UI, so
+ * their literal copy does not need to flow through i18n. The second
+ * config block below turns the rule off for `**/*.stories.*` and
+ * `**/*.test.*`; it comes after the enabling block so it wins under
+ * flat-config ordering, and consumers no longer need their own
+ * `ignores` carve-out for stories.
  *
  * Severity: 'warn' since 2026-11-07 (issue #27 severity policy: a
  * newly enabled rule starts at 'warn' and promotes to 'error' after
@@ -45,5 +52,9 @@ export const jsxNoLiterals: Linter.Config[] = [
         },
       ],
     },
+  },
+  {
+    files: ['**/*.stories.*', '**/*.test.*'],
+    rules: {'jsx-no-literals/no-literals': 'off'},
   },
 ];

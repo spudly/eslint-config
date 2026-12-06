@@ -299,9 +299,11 @@ Hand-written rules live in this package:
   the rule per element or allowlist specific strings. Per the
   severity policy the rule starts at `warn` and promotes to `error`
   on/after 2026-12-07. Consumption patterns: the design system
-  composes `react` across `src/` and exempts Storybook fixtures
-  through its own `ignores`; the apps compose `react` on their UI
-  code — the scoping lives with the consumer, not in this package.
+  composes `react` across `src/`; the apps compose `react` on their
+  UI code. Storybook stories (`**/*.stories.*`) and test files
+  (`**/*.test.*`) are exempt in this package (issue #117): they are
+  development fixtures, not shipped UI, so consumers no longer need
+  their own `ignores` carve-out for them.
 - **`no-create-element/no-create-element`** (part of `react`,
   source `src/no-create-element-plugin.ts`, at `warn`) — component
   code must be written in JSX (Stephen's directive, 2026-12-04,

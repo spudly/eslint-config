@@ -174,6 +174,46 @@ test('jsx-no-literals (in react): copy-free template interpolations pass, hard-c
   );
 });
 
+test('jsx-no-literals (in react): story files are exempt (issue #117)', () => {
+  for (const filename of ['Comp.stories.tsx', 'src/Comp.stories.jsx']) {
+    const ids = ruleIds(
+      'export const C = () => <div>Hello</div>;\n',
+      react,
+      filename,
+    );
+    assert.ok(
+      !ids.includes('jsx-no-literals/no-literals'),
+      `${filename} got: ${ids.join(', ')}`,
+    );
+  }
+});
+
+test('jsx-no-literals (in react): test files are exempt (issue #117)', () => {
+  for (const filename of ['Comp.test.tsx', 'src/Comp.test.jsx']) {
+    const ids = ruleIds(
+      'export const C = () => <div>Hello</div>;\n',
+      react,
+      filename,
+    );
+    assert.ok(
+      !ids.includes('jsx-no-literals/no-literals'),
+      `${filename} got: ${ids.join(', ')}`,
+    );
+  }
+});
+
+test('jsx-no-literals (in react): non-story, non-test files still warn with the same literals (issue #117)', () => {
+  const ids = ruleIds(
+    'export const C = () => <div>Hello</div>;\n',
+    react,
+    'src/Comp.tsx',
+  );
+  assert.ok(
+    ids.includes('jsx-no-literals/no-literals'),
+    `got: ${ids.join(', ')}`,
+  );
+});
+
 test('jsx-no-literals (in react): shipped severity is warn with the planned options', () => {
   const block = react.find(
     b => b.rules && 'jsx-no-literals/no-literals' in b.rules,
