@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {Linter as LinterTypes} from 'eslint';
+import type {ESLint, Linter as LinterTypes} from 'eslint';
 
 import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noClassnameOutsideComponents} from '../dist/index.js';

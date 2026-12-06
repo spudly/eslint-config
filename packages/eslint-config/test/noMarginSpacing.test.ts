@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
+import type {ESLint} from 'eslint';
 
 import {marginProps} from '../dist/no-margin-spacing-rule.js';
 import spudlyPlugin from '../dist/spudly-plugin.js';
