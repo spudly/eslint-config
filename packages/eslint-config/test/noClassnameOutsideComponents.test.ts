@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 
 import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noClassnameOutsideComponents} from '../dist/index.js';
@@ -57,7 +57,7 @@ function withSeverity(severity: 'error' | 'warn'): LinterTypes.Config[] {
       // needs a `files:` glob before ESLint matches .tsx files.
       files: ['**/*.tsx'],
       plugins: {
-        spudly: spudlyPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin,
       },
       rules: {
         'spudly/no-classname-outside-components': severity,

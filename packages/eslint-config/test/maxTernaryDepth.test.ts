@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 
 import spudlyPlugin from '../dist/spudly-plugin.js';
 import {base} from '../dist/index.js';
@@ -21,7 +21,7 @@ function ruleIds(code: string, entry: unknown = 'warn', filename = 'x.ts') {
       files: ['**/*.{ts,tsx,jsx}'],
       languageOptions: {parserOptions: {ecmaFeatures: {jsx: true}}},
       plugins: {
-        spudly: spudlyPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin,
       },
       rules: {[RULE_ID]: entry as LinterTypes.RuleEntry},
     },

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint} from 'eslint';
 
 import {marginProps} from '../dist/no-margin-spacing-rule.js';
 import spudlyPlugin from '../dist/spudly-plugin.js';
@@ -48,7 +47,7 @@ function withSeverity(severity: 'error' | 'warn'): Linter.Config[] {
       // a `files:` glob before ESLint matches .tsx files at all.
       files: ['**/*.tsx'],
       plugins: {
-        spudly: spudlyPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin,
       },
       rules: {'spudly/no-margin-spacing': severity},
     },
