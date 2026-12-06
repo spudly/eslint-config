@@ -1,5 +1,33 @@
 # @spudly/eslint-config
 
+## 1.0.1
+
+### Patch Changes
+
+- 0a78322: Move the long header explanations of the component-props-tsdoc,
+  no-classname-outside-components, no-direct-stacks, and
+  no-margin-spacing rules (and the coverage-ignore wrapper) out of
+  the source files into `docs/plugin-rationale.md` and
+  `docs/config-rationale.md`, leaving short headers with pointers.
+  No rule or config behavior changes — this clears every
+  `spudly/max-comment-lines` warning in the repo (issue #98,
+  tranche 5).
+- 3ac6cfc: Test harness: fixtures tagged `- Real file: yes` in their markdown
+  `## Test setup` section now have their Bad/Good snippets materialized
+  as real files in a temporary, gitignored in-package project and are
+  linted via their real on-disk paths, so type-aware rules can carry
+  behavior fixtures (issue #116). The pilot fixture covers
+  `@typescript-eslint/no-floating-promises`, including the node:test
+  exemption from issue #114; untagged fixtures keep the existing
+  virtual-file path untouched.
+- 083a31f: Clear the last three lint warnings when this repo lints its own
+  TypeScript sources (issue #98, residual burn-down): use nullish
+  coalescing (`??`) instead of logical or (`||`) for the
+  `sort-styles` rule's option defaults, and use
+  `String#includes()` instead of a literal `RegExp#test()` in the
+  max-ternary-depth test. No rule or config behavior changes for
+  valid inputs — this brings the repo's own lint to zero warnings.
+
 ## 1.0.0
 
 ### Major Changes
