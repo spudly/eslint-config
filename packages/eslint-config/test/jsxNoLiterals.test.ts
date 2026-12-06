@@ -170,7 +170,7 @@ test('jsx-no-literals (in react): story files are exempt (issue #117)', () => {
       filename,
     );
     assert.ok(
-      !ids.includes('jsx-no-literals/no-literals'),
+      !ids.includes('spudly/no-literals'),
       `${filename} got: ${ids.join(', ')}`,
     );
   }
@@ -184,7 +184,7 @@ test('jsx-no-literals (in react): test files are exempt (issue #117)', () => {
       filename,
     );
     assert.ok(
-      !ids.includes('jsx-no-literals/no-literals'),
+      !ids.includes('spudly/no-literals'),
       `${filename} got: ${ids.join(', ')}`,
     );
   }
@@ -197,7 +197,7 @@ test('jsx-no-literals (in react): non-story, non-test files still warn with the 
     'src/Comp.tsx',
   );
   assert.ok(
-    ids.includes('jsx-no-literals/no-literals'),
+    ids.includes('spudly/no-literals'),
     `got: ${ids.join(', ')}`,
   );
 });

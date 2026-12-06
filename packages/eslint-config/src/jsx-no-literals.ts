@@ -28,6 +28,6 @@ export const jsxNoLiterals: Linter.Config[] = [
   },
   {
     files: ['**/*.stories.*', '**/*.test.*'],
-    rules: {'jsx-no-literals/no-literals': 'off'},
+    rules: {'spudly/no-literals': 'off'},
   },
 ];
