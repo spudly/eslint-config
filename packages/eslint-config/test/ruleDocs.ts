@@ -72,7 +72,11 @@ function parseTestSetup(lines: string[], fileLabel: string) {
     fail(fileLabel, 'Test setup needs "- Export: ..." and "- File: ..."');
   }
   const realFileRaw = setup.get('Real file');
-  if (realFileRaw !== undefined && realFileRaw !== 'yes' && realFileRaw !== 'no') {
+  if (
+    realFileRaw !== undefined &&
+    realFileRaw !== 'yes' &&
+    realFileRaw !== 'no'
+  ) {
     fail(fileLabel, '"- Real file:" must be "yes" or "no" when present');
   }
   return {exportName, fileName, realFile: realFileRaw === 'yes'};
