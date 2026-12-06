@@ -65,7 +65,7 @@ test('max-ternary-depth: the 5-deep PayPage chain shape is flagged', () => {
   const messages = ruleIds(code);
   assert.equal(messages.length, 3);
   assert.ok(
-    messages.some(message => /5 levels deep/.test(message.message)),
+    messages.some(message => message.message.includes('5 levels deep')),
     `got: ${messages.map(message => message.message).join(' | ')}`,
   );
 });

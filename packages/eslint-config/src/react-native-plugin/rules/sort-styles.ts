@@ -17,11 +17,11 @@ const {isStyleSheetDeclaration} = astHelpers;
 
 const rule: Rule.RuleModule = {
   create(context) {
-    const order = (context.options[0] as string | undefined) || 'asc';
+    const order = (context.options[0] as string | undefined) ?? 'asc';
     const options =
       (context.options[1] as
         | {ignoreClassNames?: boolean; ignoreStyleProperties?: boolean}
-        | undefined) || {};
+        | undefined) ?? {};
     const ctx: SortContext = {
       context,
       ignoreClassNames: options.ignoreClassNames,
