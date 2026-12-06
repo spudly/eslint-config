@@ -196,10 +196,7 @@ test('jsx-no-literals (in react): non-story, non-test files still warn with the 
     react,
     'src/Comp.tsx',
   );
-  assert.ok(
-    ids.includes('spudly/no-literals'),
-    `got: ${ids.join(', ')}`,
-  );
+  assert.ok(ids.includes('spudly/no-literals'), `got: ${ids.join(', ')}`);
 });
 
 test('jsx-no-literals (in react): shipped severity is warn with the planned options', () => {
