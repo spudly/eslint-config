@@ -22,6 +22,7 @@ import {
   react,
   reactNative,
   tailwind,
+  typescript,
 } from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
 
@@ -83,7 +84,15 @@ const PROBES = {
   reactPending: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],
 };
 
-function severityOf(value: unknown) {
+// Exports whose rules are exercised only through real-file fixtures
+// (issue #116): the `typescript` export is deliberately NOT part of
+// EXPORTS above — enumerating it here would demand fixtures for all
+// ~120 type-aware rules at once. Real-file fixtures name these
+// exports in their Test setup and are linted / config-checked
+// against them individually (see ruleFixtures.test.ts).
+export const REAL_FILE_EXPORTS = {typescript};
+
+export function severityOf(value: unknown) {
   const severity = Array.isArray(value) ? (value as unknown[])[0] : value;
   const byNumber: Record<number, string> = {0: 'off', 1: 'warn', 2: 'error'};
   return (

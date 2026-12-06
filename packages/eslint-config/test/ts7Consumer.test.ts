@@ -106,8 +106,6 @@ const results = await eslint.lintFiles(['src/sample.ts', 'src/sample.tsx', 'src/
 for (const r of results) {
   console.log('FILE', r.filePath.split('/').pop(), 'FATAL', r.messages.filter(m => m.fatal).length, 'RULES', [...new Set(r.messages.map(m => m.ruleId))].sort().join(','), 'MSGS', r.messages.map(m => m.message).join(' | '));
 }
-const testFile = results.find(r => r.filePath.endsWith('sample.test.ts'));
-console.log('TESTFILE_FLOATING_LINES', testFile.messages.filter(m => m.ruleId === '@typescript-eslint/no-floating-promises').map(m => m.line).join(','));
 `;
 
 const SAMPLE_TS = `
@@ -130,9 +128,12 @@ export const label = String(anything);
 `;
 
 // Issue #114: the node:test entry points are exempt from
-// no-floating-promises (the runner owns their promises), while a
-// genuinely floating promise in the same file still warns. The
-// bare loadValue() call is on line 14 of this sample.
+// no-floating-promises (the runner owns their promises). The
+// exemption's behavior regression test is the real-file pilot
+// fixture in test/rules/@typescript-eslint/no-floating-promises.md
+// (issue #116); this sample stays so the file is linted in the
+// consumer shape, and the options-shape assertion below still
+// guards the exemption's configuration.
 const SAMPLE_TEST_TS = `
 import {describe, test} from 'node:test';
 
@@ -223,11 +224,6 @@ test(
       assert.ok(
         testFile?.includes('FATAL 0'),
         `sample.test.ts fatals:\n${stdout}`,
-      );
-      assert.equal(
-        line('TESTFILE_FLOATING_LINES'),
-        '14',
-        `node:test entry points must stay silent while the bare loadValue() call (line 14) still warns:\n${stdout}`,
       );
       assert.equal(line('LEGACY_IGNORES_OK'), 'true', stdout);
       const tsFile = stdout

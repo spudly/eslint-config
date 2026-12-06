@@ -11,7 +11,16 @@ import {base, typescript} from './packages/eslint-config/src/index.ts';
 // packages/eslint-config/package.json; the consumer fixture in
 // test/ts7Consumer.test.ts proves the TS7-by-path typecheck).
 export default [
-  {ignores: ['**/dist/**', '**/node_modules/**']},
+  {
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      // Real-file fixture materializations (issue #116): intentionally
+      // bad code generated under packages/eslint-config/.tmp-*/ by the
+      // fixture harness and removed after the run — never lint it.
+      '**/.tmp-*/**',
+    ],
+  },
   ...typescript,
   ...base,
   {

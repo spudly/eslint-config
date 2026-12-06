@@ -63,7 +63,7 @@ function readSections(lines: string[], fileLabel: string) {
 function parseTestSetup(lines: string[], fileLabel: string) {
   const setup = new Map<string, string>();
   for (const line of lines) {
-    const entry = /^- (Export|File): (.+)$/.exec(line.trim());
+    const entry = /^- (Export|File|Real file): (.+)$/.exec(line.trim());
     if (entry?.[1] && entry[2]) setup.set(entry[1], entry[2].trim());
   }
   const exportName = setup.get('Export');
@@ -71,7 +71,15 @@ function parseTestSetup(lines: string[], fileLabel: string) {
   if (exportName === undefined || fileName === undefined) {
     fail(fileLabel, 'Test setup needs "- Export: ..." and "- File: ..."');
   }
-  return {exportName, fileName};
+  const realFileRaw = setup.get('Real file');
+  if (
+    realFileRaw !== undefined &&
+    realFileRaw !== 'yes' &&
+    realFileRaw !== 'no'
+  ) {
+    fail(fileLabel, '"- Real file:" must be "yes" or "no" when present');
+  }
+  return {exportName, fileName, realFile: realFileRaw === 'yes'};
 }
 
 type RuleDocBase = {
@@ -80,6 +88,7 @@ type RuleDocBase = {
   fileLabel: string;
   exportName: string;
   fileName: string;
+  realFile: boolean;
 };
 
 export type RuleDoc = RuleDocBase & {

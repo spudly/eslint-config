@@ -7,7 +7,17 @@ import {ESLint} from 'eslint';
 import type {Linter} from 'eslint';
 
 import {test} from './nodeTest.ts';
-import {EXPORTS, loadEnabledRules} from './enabledRules.ts';
+import {
+  EXPORTS,
+  REAL_FILE_EXPORTS,
+  loadEnabledRules,
+  severityOf,
+} from './enabledRules.ts';
+import {
+  materializeRealFileFixtures,
+  removeRealFileFixtures,
+} from './realFileFixtures.ts';
+import type {MaterializedFixture} from './realFileFixtures.ts';
 import {parseRuleDoc, ruleIdForPath} from './ruleDocs.ts';
 import type {RuleDoc} from './ruleDocs.ts';
 
@@ -46,14 +56,23 @@ const jsxScaffold: Linter.Config = {
   languageOptions: {parserOptions: {ecmaFeatures: {jsx: true}}},
 };
 
+// Fixtures tagged `- Real file: yes` (issue #116) are materialized
+// as real files in a real on-disk project before any test runs, and
+// the folder is removed when this test process exits.
+const materialized = materializeRealFileFixtures(fixtures);
+const materializedByRule = new Map<string, MaterializedFixture>(
+  materialized.map(entry => [entry.fixture.ruleId, entry]),
+);
+process.on('exit', removeRealFileFixtures);
+
+const EXPORT_BLOCKS = {...EXPORTS, ...REAL_FILE_EXPORTS};
+
 const eslintByExport = new Map<string, ESLint>();
 function eslintFor(exportName: string) {
   const cached = eslintByExport.get(exportName);
   if (cached) return cached;
-  const config: Linter.Config[] = [
-    jsxScaffold,
-    ...EXPORTS[exportName as keyof typeof EXPORTS],
-  ];
+  const blocks = EXPORT_BLOCKS[exportName as keyof typeof EXPORT_BLOCKS];
+  const config: Linter.Config[] = [jsxScaffold, ...blocks];
   // This repo does not install jest itself, so the version is
   // pinned via settings (consumers with jest installed get
   // auto-detection).
@@ -75,6 +94,35 @@ async function messagesFor(fixture: RuleDoc, code: string) {
   return result?.messages ?? [];
 }
 
+async function messagesForRealFile(fixture: RuleDoc, filePath: string) {
+  const results = await eslintFor(fixture.exportName).lintFiles([filePath]);
+  const result = results.find(entry => entry.filePath === filePath);
+  return result?.messages ?? [];
+}
+
+function assertBadGood(
+  fixture: RuleDoc,
+  bad: Awaited<ReturnType<typeof messagesFor>>,
+  good: Awaited<ReturnType<typeof messagesFor>>,
+) {
+  assert.ok(
+    !bad.some(message => message.fatal),
+    `${fixture.ruleId}: Bad snippet has a fatal parse error: ${bad.find(message => message.fatal)?.message ?? ''}`,
+  );
+  assert.ok(
+    bad.some(message => message.ruleId === fixture.ruleId),
+    `${fixture.ruleId}: Bad snippet did not trigger the rule (got: ${bad.map(message => message.ruleId).join(', ') || 'nothing'})`,
+  );
+  assert.ok(
+    !good.some(message => message.fatal),
+    `${fixture.ruleId}: Good snippet has a fatal parse error: ${good.find(message => message.fatal)?.message ?? ''}`,
+  );
+  assert.ok(
+    !good.some(message => message.ruleId === fixture.ruleId),
+    `${fixture.ruleId}: Good snippet must not trigger the rule`,
+  );
+}
+
 for (const fixture of fixtures) {
   const name = `rule ${fixture.ruleId}: bad triggers, good passes`;
   if (fixture.notTestable) {
@@ -83,25 +131,20 @@ for (const fixture of fixtures) {
     });
     continue;
   }
+  if (fixture.realFile) {
+    test(name, async () => {
+      const entry = materializedByRule.get(fixture.ruleId);
+      assert.ok(entry, `${fixture.ruleId}: fixture was not materialized`);
+      const bad = await messagesForRealFile(fixture, entry.badPath);
+      const good = await messagesForRealFile(fixture, entry.goodPath);
+      assertBadGood(fixture, bad, good);
+    });
+    continue;
+  }
   test(name, async () => {
     const bad = await messagesFor(fixture, fixture.bad ?? '');
-    assert.ok(
-      !bad.some(message => message.fatal),
-      `${fixture.ruleId}: Bad snippet has a fatal parse error: ${bad.find(message => message.fatal)?.message ?? ''}`,
-    );
-    assert.ok(
-      bad.some(message => message.ruleId === fixture.ruleId),
-      `${fixture.ruleId}: Bad snippet did not trigger the rule (got: ${bad.map(message => message.ruleId).join(', ') || 'nothing'})`,
-    );
     const good = await messagesFor(fixture, fixture.good ?? '');
-    assert.ok(
-      !good.some(message => message.fatal),
-      `${fixture.ruleId}: Good snippet has a fatal parse error: ${good.find(message => message.fatal)?.message ?? ''}`,
-    );
-    assert.ok(
-      !good.some(message => message.ruleId === fixture.ruleId),
-      `${fixture.ruleId}: Good snippet must not trigger the rule`,
-    );
+    assertBadGood(fixture, bad, good);
   });
 }
 
@@ -109,7 +152,17 @@ test('rule fixtures: one markdown file per enabled rule', async () => {
   const enabled = await loadEnabledRules();
   const fixtureIds = new Set<string>(fixtures.map(fixture => fixture.ruleId));
   const missing = [...enabled.keys()].filter(id => !fixtureIds.has(id));
-  const stale = [...fixtureIds].filter(id => !enabled.has(id));
+  // Real-file fixtures (issue #116) are exempt from the enumeration
+  // path: their exports (e.g. `typescript`) are not enumerated, so a
+  // tagged fixture is never "stale" here — its enablement is verified
+  // by config calculation against its materialized path below. The
+  // completeness direction (every enumerated rule has a fixture) is
+  // unchanged.
+  const stale = [...fixtureIds].filter(
+    id =>
+      !enabled.has(id) &&
+      !fixtures.some(fixture => fixture.ruleId === id && fixture.realFile),
+  );
   assert.deepEqual(
     missing,
     [],
@@ -121,6 +174,23 @@ test('rule fixtures: one markdown file per enabled rule', async () => {
     `fixtures for rules no export enables: ${stale.join(', ')}`,
   );
   for (const fixture of fixtures) {
+    if (fixture.realFile) {
+      // calculateConfigForFile merges config blocks for the real
+      // on-disk path without invoking the parser — no fatals — and
+      // proves the named export enables the rule for that file.
+      const entry = materializedByRule.get(fixture.ruleId);
+      assert.ok(entry, `${fixture.ruleId}: fixture was not materialized`);
+      const config = (await eslintFor(
+        fixture.exportName,
+      ).calculateConfigForFile(entry.badPath)) as
+        {rules?: Record<string, unknown>} | undefined;
+      assert.ok(
+        severityOf(config?.rules?.[fixture.ruleId]) !== 'off' &&
+          config?.rules?.[fixture.ruleId] !== undefined,
+        `${fixture.ruleId}: export "${fixture.exportName}" does not enable it for the materialized path`,
+      );
+      continue;
+    }
     assert.ok(
       enabled.get(fixture.ruleId)?.has(fixture.exportName),
       `${fixture.ruleId}: export "${fixture.exportName}" does not enable it`,
