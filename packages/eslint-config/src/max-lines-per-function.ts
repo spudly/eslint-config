@@ -4,14 +4,11 @@ import spudlyPlugin from './spudly-plugin.js';
 
 /**
  * Max lines per function (issue #97): the custom rule replaces
- * the core rule of the same name, keeping its exact limit and
- * counting for non-component functions while exempting React
- * components entirely. Folded into the `base` export (following
- * the max-comment-lines precedent) — not a standalone export.
- * The test-file exemption from base section 1c (issue #29) is
- * repeated here because this section composes after it.
- * Severity: 'error' — this strictly narrows the existing core
- * 'error' rule, so the issue #27 warn-month ramp does not apply.
+ * the core rule, keeping its limit/counting for non-component
+ * functions while exempting React components. Folded into
+ * `base`; the test-file exemption from base section 1c (issue
+ * #29) is repeated here. Severity: 'error' (it strictly
+ * narrows the existing core 'error' rule; no warn ramp).
  */
 const TEST_FILE_GLOBS = [
   '**/*.test.{ts,js,tsx,jsx,cjs}',

@@ -8,21 +8,13 @@ import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noClassnameOutsideComponents} from '../dist/index.js';
 
 // Behavior tests for the ported no-classname-outside-components
-// rule (issue #93), carried over from Eciperay's local suite
-// (`eslint-rules/no-classname-outside-components.test.ts`,
-// section 10a of its eslint.config.ts): `className` belongs
-// inside reusable components; pages, screens, and other code
-// outside them must not apply classes directly.
-//
-// Driven through ESLint's Linter on plain-JSX snippets: the
-// default parser cannot parse TypeScript syntax, but the rule
-// operates purely on JSX attributes, so JSX snippets exercise
-// it fully. The Eciperay suite drove the rule object directly
-// with hand-built filenames because the local rule gated itself
-// on the filename (app/web source only, components and test
-// files exempt). That gating is the consumer's scoping in the
-// shared shape, so those cases are covered here by the
-// Eciperay-shaped consumption cases at the bottom instead.
+// rule (issue #93), carried over from Eciperay's local suite:
+// `className` belongs inside reusable components; code outside
+// them must not apply classes directly. Driven through ESLint's
+// Linter on plain-JSX snippets (the rule is purely syntactic).
+// The local suite's filename gating is the consumer's scoping
+// in the shared shape — covered by the Eciperay-shaped
+// consumption cases at the bottom. See docs/plugin-rationale.md.
 const linter = new Linter();
 const jsxLang: LinterTypes.Config = {
   languageOptions: {

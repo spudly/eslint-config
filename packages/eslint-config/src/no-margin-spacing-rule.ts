@@ -11,62 +11,12 @@ import {
 
 /**
  * The `no-margin-spacing` rule — a TypeScript port of the
- * design-system's local `design-system/no-margin-spacing` rule
- * (`eslintRules/noMarginSpacing.mjs` in spudly/design-system),
- * promoted into this shared package by issue #90 so the design
- * system, Eciperay, and Memorize can all consume it instead of the
- * rule living DS-locally. Provenance: design-system #209, from
- * Stephen's direction on design-system PR #195:
- *
- * > we need to change how we add space between items. Space between
- * > items should be controlled by the parent (via gap and padding),
- * > not by setting margin on individual elements.
- *
- * Semantics are the DS rule's, unchanged: in the files the
- * consumer's config scopes it to, the rule reports:
- *
- * - Any Tamagui margin prop set on an element: `margin`,
- *   `marginTop`, `marginBottom`, `marginLeft`, `marginRight`,
- *   `marginHorizontal`, `marginVertical`, and the logical family
- *   (`marginStart`, `marginEnd`, `marginInline*`, `marginBlock*`).
- *   The set is derived from the Tamagui style-prop table (the DS
- *   rule's `styleProps.mjs`), so it tracks Tamagui rather than
- *   being hand-curated. A `$`-token value (`marginTop="$4"`) is
- *   the same prop and is reported the same way.
- * - Any margin key inside a style object carried by a
- *   style-bearing attribute: the `style` prop's object, a
- *   media/variant object (`$gtSm={{ ... }}`), a pseudo-style
- *   object (`hoverStyle`, `pressStyle`, ...), or a spread whose
- *   visible keys include one — whether the spread is the
- *   attribute itself (`{...(cond ? { marginTop: ... } : {})}`)
- *   or nested inside the object (`style={{ ...{ marginTop: 8 } }}`).
- *   Objects the rule cannot see into (opaque spreads, variables)
- *   are not inspected — the same sight limit the no-page-styling
- *   rule documents. An inline object on a NON-style attribute
- *   (e.g. `options={{ ... }}`) is data, not styling, and is
- *   likewise not inspected. Style arrays (`style={[...]}`) and
- *   style-bearing properties nested inside a spread object
- *   (`{...{ style: { ... } }}`) ARE inspected: their visible
- *   objects are style objects in every sense that matters here.
- *
- * Deliberately NOT reported:
- *
- * - Positioning offsets (`top`, `right`, `bottom`, `left`,
- *   `inset`, ...): positioning is not inter-item spacing.
- * - `styled()` config objects and other non-JSX objects: the
- *   issue scopes the rule to style props and `style` objects.
- * - Padding and gap: those are the parent-side mechanisms this
- *   rule exists to steer code toward.
- * - `marginTrim`: it adds no margin to the element — it controls
- *   how a container trims its CHILDREN's margins, which is
- *   parent-owned spacing behavior.
- *
- * Margins that are not inter-item spacing at all — e.g. an `auto`
- * margin aligning an element inside its row — are still reported:
- * the rule is name-based and cannot judge intent. Such a line
- * carries an eslint-disable comment stating why it stays, which
- * is the explicit, in-code call-out #209 asks for instead of a
- * silent exemption.
+ * design-system's local rule (design-system #209), promoted
+ * into this package by issue #90: Tamagui margin props and
+ * margin keys in style objects are reported, so inter-item
+ * spacing is controlled by the parent (gap/padding), never by
+ * margins on individual elements. Full semantics and sight
+ * limits: `docs/plugin-rationale.md`.
  */
 
 // AST nodes are handled structurally through the typed helpers
