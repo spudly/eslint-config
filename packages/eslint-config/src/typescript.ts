@@ -1,49 +1,17 @@
 import type {Linter} from 'eslint';
 import tseslint from 'typescript-eslint';
 
+import typescriptPrefer from './typescript-prefer.js';
+
 /**
- * TypeScript — the real typescript-eslint section, RESTORED under the
- * side-by-side TypeScript 6 / TypeScript 7 shape (issue #67,
- * Stephen's 2026-11-27 direction).
+ * TypeScript — the real typescript-eslint section, under the
+ * side-by-side TypeScript 6 / TypeScript 7 shape (issue #67): the
+ * parser resolves the consumer's TS 6 package while compilation runs
+ * the TS 7 compiler by path, and type-aware rules fire via
+ * `projectService` with no baked-in `tsconfigRootDir`.
  *
- * History: typescript-eslint was uninstalled pending TypeScript 7
- * support and this subpath shipped only `typescriptPendingIgnores`
- * (below). That wait was unnecessary: typescript-eslint resolves the
- * consumer's `typescript` package, and under the side-by-side shape
- * that package is TypeScript 6 (aliased to @typescript/typescript6,
- * which satisfies typescript-eslint's `typescript <6.1.0` peer cap),
- * while compilation/typecheck runs the TypeScript 7 compiler from
- * the `typescript7` alias by path. Verified empirically 2026-11-27:
- * clean install, and type-aware rules fire via `projectService`. The
- * parser building its programs with the TS 6 API is the accepted
- * trade-off of the side-by-side shape (same shape as reactPending,
- * issue #8). See the README's TypeScript section for the consumer
- * setup.
- *
- * The rule set is ported from section 2 of Eciperay's
- * pre-extraction eslint.config.ts — all rules explicitly configured,
- * severities and rationale comments preserved. Two reconciliations
- * against the installed typescript-eslint 8.74.0, per this package's
- * check-rules policy (deprecated rules are removed, every available
- * rule gets an explicit entry):
- * - Nine rules deprecated in 8.74.0 are dropped: no-empty-interface
- *   (superseded by no-empty-object-type, kept below),
- *   no-loss-of-precision and no-loop-func and no-restricted-imports
- *   (superseded by the core rules of the same name in `base`),
- *   no-type-alias (superseded by consistent-type-definitions),
- *   no-var-requires (superseded by no-require-imports),
- *   prefer-ts-expect-error (superseded by ban-ts-comment),
- *   sort-type-constituents (no successor in this package), and
- *   typedef (upstream: no longer recommended).
- * - Three rules new since the port source are added at 'error' with
- *   the no-unsafe family they belong to: no-generated-empty-object-type,
- *   no-unsafe-class-instance-assignment, no-unsafe-enum-assignment.
- *
- * Parser options: `projectService: true` with no baked-in
- * `tsconfigRootDir` — this package carries no repo-layout paths, so
- * the project service discovers each consumer's own tsconfig;
- * consumers whose layout needs it override `tsconfigRootDir` in a
- * local block.
+ * Why that shape works, and the rules dropped/added at restoration:
+ * docs/config-rationale.md, "TypeScript (side-by-side TS6/TS7)".
  */
 const typescript: Linter.Config[] = [
   {
@@ -194,40 +162,9 @@ const typescript: Linter.Config[] = [
       '@typescript-eslint/non-nullable-type-assertion-style': 'warn',
       '@typescript-eslint/only-throw-error': 'error',
       '@typescript-eslint/parameter-properties': 'off', // no classes in this project
-      '@typescript-eslint/prefer-as-const': 'error',
-      '@typescript-eslint/prefer-destructuring': 'off', // too opinionated; destructuring is not always clearer
-      '@typescript-eslint/prefer-enum-initializers': 'off', // we avoid enums in favour of plain objects/unions
-      '@typescript-eslint/prefer-find': 'warn',
-      '@typescript-eslint/prefer-for-of': 'warn',
-      '@typescript-eslint/prefer-function-type': 'warn',
-      '@typescript-eslint/prefer-includes': 'warn',
-      '@typescript-eslint/prefer-literal-enum-member': 'error',
-      '@typescript-eslint/prefer-namespace-keyword': 'error',
-      '@typescript-eslint/prefer-nullish-coalescing': 'warn',
-      '@typescript-eslint/prefer-optional-chain': 'warn',
-      '@typescript-eslint/prefer-promise-reject-errors': 'error',
-      '@typescript-eslint/prefer-readonly': 'off', // too strict; mutability is fine in local scope
-      '@typescript-eslint/prefer-readonly-parameter-types': 'off', // too strict and very noisy
-      '@typescript-eslint/prefer-reduce-type-parameter': 'error',
-      '@typescript-eslint/prefer-regexp-exec': 'warn',
-      '@typescript-eslint/prefer-return-this-type': 'error',
-      '@typescript-eslint/prefer-string-starts-ends-with': 'warn',
-      '@typescript-eslint/promise-function-async': 'off', // too strict; sync wrappers of async functions are valid
-      '@typescript-eslint/related-getter-setter-pairs': 'error',
-      '@typescript-eslint/require-array-sort-compare': 'off', // too strict; default numeric sort is often intentional
-      '@typescript-eslint/require-await': 'error',
-      '@typescript-eslint/restrict-plus-operands': 'error',
-      '@typescript-eslint/restrict-template-expressions': 'error',
-      '@typescript-eslint/return-await': 'off', // conflicts with our try/catch patterns where returning a promise is valid
-      '@typescript-eslint/strict-boolean-expressions': 'off', // too strict; idiomatic JS truthiness is intentional
-      '@typescript-eslint/strict-void-return': 'off', // too strict; void callbacks are common in React event handlers
-      '@typescript-eslint/switch-exhaustiveness-check': 'off', // TypeScript's never-type handles this at compile time
-      '@typescript-eslint/triple-slash-reference': 'error',
-      '@typescript-eslint/unbound-method': 'error',
-      '@typescript-eslint/unified-signatures': 'error',
-      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
     },
   },
+  ...typescriptPrefer,
 ];
 
 /**

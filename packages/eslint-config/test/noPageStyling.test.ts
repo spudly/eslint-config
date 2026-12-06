@@ -1,28 +1,22 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint} from 'eslint';
 
-import noPageStylingPlugin from '../dist/no-page-styling-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noPageStyling} from '../dist/index.js';
 
-// Behavior tests for the ported no-page-styling rule (issue #60),
-// carried over from the design-system's `noPageStyling.test.ts`
-// (design-system #119, simplified shape per #297): scoped files
-// must not apply styling directly — no direct Tamagui imports, no
-// className, no inline style prop.
+import {test} from './nodeTest.ts';
+
+// Behavior tests for the ported no-page-styling rule (issue #60):
+// scoped files must not apply styling directly — no direct
+// Tamagui imports, no className, no inline style prop.
 //
-// Driven through ESLint's Linter on plain-JSX snippets: the default
-// parser cannot parse TypeScript syntax, but the rule operates
-// purely on import and JSX nodes, so JSX snippets exercise it
-// fully. The DS suite's two config-level cases (the DS repo's own
-// eslint.config.ts wiring, and dormancy under that repo's config)
-// do not carry over — they tested the design-system repo's config,
-// not this package. Their counterparts here are the shipped-config
-// cases at the bottom: the fragment registers the rule at 'warn'
-// with no baked-in `files:` globs, and a consumer's own scoping
-// decides where it fires.
+// Driven through ESLint's Linter on plain-JSX snippets: the rule
+// operates purely on import and JSX nodes, so JSX snippets
+// exercise it fully. The source suite's config-level cases tested
+// that repo's own config, not this package, and do not carry over;
+// their counterparts here are the shipped-config cases at the
+// bottom (rule at 'warn', no baked-in `files:` globs).
 const linter = new Linter();
 const jsxLang: Linter.Config = {
   languageOptions: {
@@ -48,9 +42,9 @@ function withSeverity(severity: 'error' | 'warn'): Linter.Config[] {
       // a `files:` glob before ESLint matches .tsx files at all.
       files: ['**/*.tsx'],
       plugins: {
-        'no-page-styling': noPageStylingPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin,
       },
-      rules: {'no-page-styling/no-page-styling': severity},
+      rules: {'spudly/no-page-styling': severity},
     },
   ];
 }
@@ -89,7 +83,7 @@ test('no-page-styling: dynamic Tamagui imports are banned in scoped files', () =
     'tamaguiImport',
   ]);
   assert.deepEqual(messageIds('const m = import(`react`);', atError), []);
-  assert.deepEqual(messageIds('const m = import(`${name}`);', atError), []);
+  assert.deepEqual(messageIds(`const m = import(\`\${name}\`);`, atError), []);
 });
 
 test('no-page-styling: className and the inline style prop are banned in scoped files', () => {
@@ -150,7 +144,7 @@ test('no-page-styling: the rule only applies where the consumer scopes it', () =
     },
   );
   const ruleReports = widgetMessages.filter(
-    message => message.ruleId === 'no-page-styling/no-page-styling',
+    message => message.ruleId === 'spudly/no-page-styling',
   );
   assert.deepEqual(ruleReports, []);
 });
@@ -160,7 +154,7 @@ test('no-page-styling: shipped severity is warn, with no baked-in file globs', (
   const [block] = noPageStyling;
   assert.ok(block);
   assert.ok(!('files' in block), 'the fragment must not bake in file globs');
-  assert.deepEqual(block.rules, {'no-page-styling/no-page-styling': 'warn'});
+  assert.deepEqual(block.rules, {'spudly/no-page-styling': 'warn'});
   // Linting through the shipped fragment requires a consumer's
   // `files:` glob before ESLint matches .tsx files (the `node`
   // export's rules-only shape has the same property).

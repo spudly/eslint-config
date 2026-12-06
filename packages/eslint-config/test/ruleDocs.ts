@@ -1,42 +1,13 @@
-// Parser for the per-rule markdown fixtures in test/rules/ — the
-// files that are documentation and behavior tests at the same time
-// (Stephen's design, 2026-10-24). The format is deliberately small
-// and strict:
-//
-//   # Rule: <ruleId>
-//
-//   ## Rule Description
-//   <one or two plain sentences>
-//
-//   ## Configuration
-//   ```js
-//   { // ... '<ruleId>': '<severity>', ... }
-//   ```
-//
-//   ## Test setup
-//   - Export: <export the snippets run under>
-//   - File: <virtual filename the snippets are linted as>
-//
-//   ## Bad
-//   ```js
-//   <snippet that must trigger the rule>
-//   ```
-//
-//   ## Good
-//   ```js
-//   <snippet that must not trigger the rule>
-//   ```
-//
-// A rule that no snippet can trigger (it needs real files on disk,
-// module resolution, or a real filename) replaces Bad/Good with:
-//
-//   ## Not snippet-testable
-//   <the concrete reason>
-//
-// Anything malformed — a missing section, a missing or unterminated
-// code fence, an empty description — throws an error naming the file,
-// so a broken fixture fails the suite with a readable message instead
-// of silently testing nothing.
+// Parser for the per-rule markdown fixtures in test/rules/ — files
+// that are documentation and behavior tests at the same time. The
+// format is deliberately small and strict: `# Rule: <ruleId>`, then
+// `## Rule Description` (one or two plain sentences), `## Configuration`
+// (a js fence holding the rule's severity entry), `## Test setup`
+// (Export and File lines), and `## Bad` / `## Good` js fences whose
+// snippets must / must not trigger the rule. A rule no snippet can
+// trigger replaces Bad/Good with `## Not snippet-testable` plus the
+// concrete reason. Anything malformed throws an error naming the
+// file, so a broken fixture fails loudly instead of testing nothing.
 
 const SECTION_ORDER = ['Rule Description', 'Configuration', 'Test setup'];
 const FENCE = /^```(\w*)$/;
@@ -95,13 +66,12 @@ function parseTestSetup(lines: string[], fileLabel: string) {
     const entry = /^- (Export|File): (.+)$/.exec(line.trim());
     if (entry?.[1] && entry[2]) setup.set(entry[1], entry[2].trim());
   }
-  if (!setup.has('Export') || !setup.has('File')) {
+  const exportName = setup.get('Export');
+  const fileName = setup.get('File');
+  if (exportName === undefined || fileName === undefined) {
     fail(fileLabel, 'Test setup needs "- Export: ..." and "- File: ..."');
   }
-  return {
-    exportName: setup.get('Export') as string,
-    fileName: setup.get('File') as string,
-  };
+  return {exportName, fileName};
 }
 
 type RuleDocBase = {
@@ -144,14 +114,18 @@ function finishDoc(
   return {...base, bad, good};
 }
 
-export function parseRuleDoc(source: string, fileLabel: string): RuleDoc {
-  const lines = source.split('\n');
+function readRuleId(lines: string[], fileLabel: string): string {
   const title = lines.find(line => line.trim() !== '');
-  const titleMatch = /^# Rule: (\S+)$/.exec(title?.trim() ?? '');
-  if (!titleMatch) {
+  const ruleId = /^# Rule: (\S+)$/.exec(title?.trim() ?? '')?.[1];
+  if (ruleId === undefined) {
     fail(fileLabel, 'first line must be "# Rule: <ruleId>"');
   }
-  const ruleId = titleMatch[1] as string;
+  return ruleId;
+}
+
+export function parseRuleDoc(source: string, fileLabel: string): RuleDoc {
+  const lines = source.split('\n');
+  const ruleId = readRuleId(lines, fileLabel);
   const sections = readSections(lines.slice(1), fileLabel);
   const description = sectionText(sections.get('Rule Description') ?? []);
   if (description === '') {

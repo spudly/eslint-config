@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
 
-import coverageIgnorePlugin from '../dist/coverage-ignore-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import coverageIgnoreSubpath from '../dist/coverage-ignore.js';
 import {base, coverageIgnore} from '../dist/index.js';
+
+import {test} from './nodeTest.ts';
 
 // Ported from Eciperay's eslint-rules/coverage-ignore-require-description
 // .test.ts, adapted to this package's node:test harness: the rule is
@@ -15,13 +16,16 @@ type TestComment = {value: string; loc?: {start: {line: number}}};
 
 const runRuleOnComments = (comments: TestComment[]) => {
   const reports: {messageId: string | undefined}[] = [];
-  const rule = coverageIgnorePlugin.rules?.['require-description'];
+  const rule = spudlyPlugin.rules?.['require-description'];
   if (!rule) throw new Error('coverage-ignore rule missing');
-  const listeners = rule.create({
+  const context = {
     report: (descriptor: {messageId?: string}) => {
       reports.push({messageId: descriptor.messageId});
     },
-  } as never);
+  };
+  const listeners = rule.create(
+    context as unknown as Parameters<typeof rule.create>[0],
+  );
   const program = listeners.Program as unknown as (node: {
     comments: unknown[];
   }) => void;
@@ -78,21 +82,21 @@ test('coverageIgnore (in base): istanbul ignore without a reason fires', () => {
     '/* istanbul ignore next */\nconst x = 1;\nexport default x;\n',
   );
   assert.ok(
-    ids.includes('coverage-ignore/require-description'),
+    ids.includes('spudly/require-description'),
     `got: ${ids.join(', ')}`,
   );
 });
 
 test('coverageIgnore (in base): c8 ignore line comment without a reason fires', () => {
   const ids = ruleIds('// c8 ignore next\nconst x = 1;\nexport default x;\n');
-  assert.ok(ids.includes('coverage-ignore/require-description'));
+  assert.ok(ids.includes('spudly/require-description'));
 });
 
 test('coverageIgnore (in base): ignore comments with a `-- reason` pass', () => {
   const ids = ruleIds(
     '/* istanbul ignore next -- branch is defensive */\nconst x = 1;\nexport default x;\n',
   );
-  assert.ok(!ids.includes('coverage-ignore/require-description'));
+  assert.ok(!ids.includes('spudly/require-description'));
 });
 
 // Standalone-export tests (issue #92): Eciperay consumes this rule as
@@ -111,14 +115,12 @@ test('coverageIgnore (standalone): fires without base composed', () => {
       {filename: 'x.js'},
     )
     .map(m => m.ruleId);
-  assert.ok(ids.includes('coverage-ignore/require-description'));
+  assert.ok(ids.includes('spudly/require-description'));
 });
 
 test('coverageIgnore (standalone): is set at error, matching Eciperay section 10', () => {
   assert.deepEqual(
-    coverageIgnore.map(
-      block => block.rules?.['coverage-ignore/require-description'],
-    ),
+    coverageIgnore.map(block => block.rules?.['spudly/require-description']),
     ['error'],
   );
 });

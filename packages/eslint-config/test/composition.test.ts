@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
+
+import type {Linter} from 'eslint';
 
 import {
   base,
   coverageIgnore,
   jest,
   node,
+  noClassnameOutsideComponents,
   noDirectStacks,
   noMarginSpacing,
-  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -18,6 +19,8 @@ import {
 } from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
 
+import {test} from './nodeTest.ts';
+
 // Composition assertions (issue #3, Option A): targeted, load-bearing
 // facts about how each export is assembled — the plugin registrations,
 // the groups folded into `base`, and the ordering those folds depend
@@ -26,8 +29,6 @@ import reactPending from '../dist/react-pending.js';
 // while these assertions change only when the composition itself
 // changes. Rule presence per se is covered by the behavior fixtures
 // and by check-rules; base.test.ts asserts the folded rule ids.
-
-import type {Linter} from 'eslint';
 
 type ConfigBlock = Linter.Config;
 
@@ -42,7 +43,7 @@ function pluginNamespaces(blocks: readonly ConfigBlock[]) {
 }
 
 function severityOf(entry: unknown) {
-  const severity = Array.isArray(entry) ? entry[0] : entry;
+  const severity = Array.isArray(entry) ? (entry as unknown[])[0] : entry;
   if (severity === 2 || severity === 'error') return 'error';
   if (severity === 1 || severity === 'warn') return 'warn';
   return 'off';
@@ -72,29 +73,15 @@ function firstIndexWithSeverity(
 
 test('composition: each export registers the plugins its rules need', () => {
   const expected = {
-    base: [
-      'coverage-ignore',
-      'eslint-comments',
-      'import-x',
-      'max-comment-lines',
-      'max-ternary-depth',
-      'unicorn',
-    ],
-    coverageIgnore: ['coverage-ignore'],
-    jest: ['jest', 'no-source-reads-in-tests'],
+    base: ['eslint-comments', 'import-x', 'spudly', 'unicorn'],
+    coverageIgnore: ['spudly'],
+    jest: ['jest', 'spudly'],
     node: ['n'],
-    noDirectStacks: ['no-direct-stacks'],
-    noMarginSpacing: ['no-margin-spacing'],
-    noClassnameOutsideComponents: ['no-classname-outside-components'],
-    noPageStyling: ['no-page-styling'],
-    react: [
-      'component-declaration',
-      'component-props-tsdoc',
-      'jsx-no-literals',
-      'no-create-element',
-      'one-component-per-module',
-      'react-hooks',
-    ],
+    noClassnameOutsideComponents: ['spudly'],
+    noDirectStacks: ['spudly'],
+    noMarginSpacing: ['spudly'],
+    noPageStyling: ['spudly'],
+    react: ['react-hooks', 'spudly'],
     reactNative: ['react-native'],
     reactPending: ['@eslint-react'],
     tailwind: ['better-tailwindcss'],
@@ -105,9 +92,9 @@ test('composition: each export registers the plugins its rules need', () => {
     coverageIgnore,
     jest,
     node,
+    noClassnameOutsideComponents,
     noDirectStacks,
     noMarginSpacing,
-    noClassnameOutsideComponents,
     noPageStyling,
     react,
     reactNative,
@@ -125,16 +112,7 @@ test('composition: each export registers the plugins its rules need', () => {
 
 test('composition: base does not absorb the opt-in or scoped groups', () => {
   const namespaces = pluginNamespaces(base);
-  for (const plugin of [
-    'jest',
-    'n',
-    'no-direct-stacks',
-    'no-margin-spacing',
-    'no-classname-outside-components',
-    'no-page-styling',
-    'react-hooks',
-    'react-native',
-  ]) {
+  for (const plugin of ['jest', 'n', 'react-hooks', 'react-native']) {
     assert.ok(!namespaces.has(plugin), `base must not register ${plugin}`);
   }
 });
@@ -164,7 +142,7 @@ test('composition: base enables core new-cap at warn (issue #82)', () => {
 
 test('composition: noDirectStacks enables no-direct-stacks at warn (issue #89)', () => {
   assert.equal(
-    effectiveSeverity(noDirectStacks, 'no-direct-stacks/no-direct-stacks'),
+    effectiveSeverity(noDirectStacks, 'spudly/no-direct-stacks'),
     'warn',
     'no-direct-stacks starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
   );
@@ -172,7 +150,7 @@ test('composition: noDirectStacks enables no-direct-stacks at warn (issue #89)',
 
 test('composition: noMarginSpacing enables no-margin-spacing at warn (issue #90)', () => {
   assert.equal(
-    effectiveSeverity(noMarginSpacing, 'no-margin-spacing/no-margin-spacing'),
+    effectiveSeverity(noMarginSpacing, 'spudly/no-margin-spacing'),
     'warn',
     'no-margin-spacing starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
   );
@@ -182,7 +160,7 @@ test('composition: noClassnameOutsideComponents enables its rule at warn (issue 
   assert.equal(
     effectiveSeverity(
       noClassnameOutsideComponents,
-      'no-classname-outside-components/no-classname-outside-components',
+      'spudly/no-classname-outside-components',
     ),
     'warn',
     'no-classname-outside-components starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-05)',
@@ -191,7 +169,7 @@ test('composition: noClassnameOutsideComponents enables its rule at warn (issue 
 
 test('composition: base enables max-comment-lines at warn (issue #84)', () => {
   assert.equal(
-    effectiveSeverity(base, 'max-comment-lines/max-comment-lines'),
+    effectiveSeverity(base, 'spudly/max-comment-lines'),
     'warn',
     'max-comment-lines starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
   );
@@ -207,7 +185,7 @@ test('composition: base enables core no-void at warn (issue #86)', () => {
 
 test('composition: base enables max-ternary-depth at warn (issue #100)', () => {
   assert.equal(
-    effectiveSeverity(base, 'max-ternary-depth/max-ternary-depth'),
+    effectiveSeverity(base, 'spudly/max-ternary-depth'),
     'warn',
     'max-ternary-depth starts at warn per the issue #27 severity policy (promotes to error on/after 2027-01-04)',
   );
@@ -216,7 +194,7 @@ test('composition: base enables max-ternary-depth at warn (issue #100)', () => {
 test('composition: typescript is a real typescript-eslint section (issue #67)', () => {
   assert.ok(typescript.length > 0);
   const [block] = typescript;
-  assert.ok(block && block.plugins && '@typescript-eslint' in block.plugins);
+  assert.ok(block?.plugins && '@typescript-eslint' in block.plugins);
   assert.ok(
     block.languageOptions?.parser,
     'typescript section sets the parser',

@@ -1,25 +1,13 @@
-// Enumerates the rules each export of this package actually enables,
-// by composing every export exactly as it ships and asking ESLint for
-// the effective config of probe filenames covering each export's
-// `files` globs. A rule counts as enabled in an export when some
-// filename the export applies to gets it at 'warn' or 'error'.
-//
-// Judging by the composed config (not by source entries) matters:
-// the eslint-config-prettier block inside `base` switches four
-// unicorn rules off (unicorn/empty-brace-spaces,
-// unicorn/no-nested-ternary, unicorn/number-literal-case,
-// unicorn/template-indent) even though src/unicorn.ts sets them to
-// 'error' — as shipped, no consumer ever sees them fire, so they need
-// no fixture. If a future composition change makes them effective,
-// this enumeration starts counting them and the coverage test in
-// ruleFixtures.test.ts demands their fixtures.
-// The restored `typescript` export (issue #67) is deliberately NOT
-// enumerated here: its type-aware rules need a real on-disk project
-// (projectService), which this probe harness cannot provide — a
-// snippet/virtual-file enumeration would report parse fatals, not
-// rule coverage. Its coverage lives in test/ts7Consumer.test.ts
-// (a real consumer project on disk) and in `npm run check-rules`,
-// which audits every @typescript-eslint rule for an explicit entry.
+// Enumerates the rules each export actually enables, by composing
+// every export as it ships and asking ESLint for the effective
+// config of probe filenames. Judging by the composed config matters:
+// the prettier block inside `base` switches four unicorn rules off
+// even though src/unicorn.ts sets them 'error', so as shipped they
+// need no fixture — if a composition change makes them effective,
+// this enumeration counts them and ruleFixtures.test.ts demands
+// fixtures. The `typescript` export is NOT enumerated here: its
+// type-aware rules need a real on-disk project (projectService);
+// its coverage lives in ts7Consumer.test.ts and `npm run check-rules`.
 import {ESLint} from 'eslint';
 
 import {
@@ -27,9 +15,9 @@ import {
   coverageIgnore,
   jest,
   node,
+  noClassnameOutsideComponents,
   noDirectStacks,
   noMarginSpacing,
-  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -42,9 +30,9 @@ export const EXPORTS = {
   coverageIgnore,
   jest,
   node,
+  noClassnameOutsideComponents,
   noDirectStacks,
   noMarginSpacing,
-  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -85,9 +73,9 @@ const PROBES = {
   // globs, so only ESLint's default-matched extensions enumerate it;
   // consumers attach their own page/view globs (see the README).
   // Same rules-only shape as noPageStyling below.
+  noClassnameOutsideComponents: ['fixture.js'],
   noDirectStacks: ['fixture.js'],
   noMarginSpacing: ['fixture.js'],
-  noClassnameOutsideComponents: ['fixture.js'],
   noPageStyling: ['fixture.js'],
   react: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],
   reactNative: ['fixture.ts', 'fixture.tsx', 'fixture.jsx'],
@@ -96,7 +84,7 @@ const PROBES = {
 };
 
 function severityOf(value: unknown) {
-  const severity = Array.isArray(value) ? value[0] : value;
+  const severity = Array.isArray(value) ? (value as unknown[])[0] : value;
   const byNumber: Record<number, string> = {0: 'off', 1: 'warn', 2: 'error'};
   return (
     (typeof severity === 'number' ? byNumber[severity] : undefined) ?? severity
@@ -112,7 +100,8 @@ export async function loadEnabledRules() {
       overrideConfigFile: true,
     });
     for (const probe of PROBES[exportName as keyof typeof PROBES]) {
-      const config = await eslint.calculateConfigForFile(probe);
+      const config = (await eslint.calculateConfigForFile(probe)) as
+        {rules?: Record<string, unknown>} | undefined;
       for (const [ruleId, value] of Object.entries(config?.rules ?? {})) {
         if (severityOf(value) === 'off') continue;
         if (!enabled.has(ruleId)) enabled.set(ruleId, new Set<string>());

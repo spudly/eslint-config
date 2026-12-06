@@ -4,50 +4,46 @@
  * @fileoverview Detects inline styles
  * @author Aaron Greenwald
  */
-import {inspect} from 'node:util';
 import type {Rule} from 'eslint';
 
+import {type AstNode, unknownProp} from '../../ast-node.js';
 import {Components} from '../util/Components.js';
-import {StyleSheets, astHelpers} from '../util/stylesheet.js';
+import {
+  astHelpers,
+  createStyleSheets,
+  type StyleSheets,
+} from '../util/stylesheet.js';
 
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-type AstNode = any;
+import {reportStyles} from './report-styles.js';
+
+function onJSXAttribute(
+  context: Rule.RuleContext,
+  styleSheets: StyleSheets,
+  node: AstNode,
+): void {
+  if (astHelpers.isStyleAttribute(node)) {
+    const styles = astHelpers.collectStyleObjectExpressions(
+      unknownProp(node, 'value'),
+      context,
+    );
+    styleSheets.addObjectExpressions(styles);
+  }
+}
 
 const create = Components.detect(context => {
-  const styleSheets = new StyleSheets();
-
-  function reportInlineStyles(
-    inlineStyles: {expression: unknown; node: AstNode}[] | undefined,
-  ): void {
-    if (inlineStyles) {
-      inlineStyles.forEach(style => {
-        if (style) {
-          const expression = inspect(style.expression);
-          context.report({
-            data: {expression},
-            message: 'Inline style: {{expression}}',
-            node: style.node,
-          });
-        }
-      });
-    }
-  }
-
+  const styleSheets = createStyleSheets();
   return {
     'JSXAttribute': (node: AstNode) => {
-      if (astHelpers.isStyleAttribute(node)) {
-        const styles = astHelpers.collectStyleObjectExpressions(
-          node.value,
-          context,
-        );
-        styleSheets.addObjectExpressions(styles);
-      }
+      onJSXAttribute(context, styleSheets, node);
     },
-
-    'Program:exit': () =>
-      reportInlineStyles(styleSheets.getObjectExpressions()),
-  };
+    'Program:exit': () => {
+      reportStyles(
+        context,
+        styleSheets.getObjectExpressions(),
+        'Inline style: {{expression}}',
+      );
+    },
+  } as unknown as Rule.RuleListener;
 });
 
 const rule: Rule.RuleModule = {

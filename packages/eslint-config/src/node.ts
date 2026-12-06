@@ -4,23 +4,10 @@ import type {Linter} from 'eslint';
 /**
  * Node.js rules (eslint-plugin-n) for server code — RULES ONLY.
  *
- * Ported from section 6 of Eciperay's eslint.config.ts, plus the n
- * entries from section 12 (rules added by the Oct 2026 plugin bump,
- * disabled pending individual evaluation).
- *
- * This export deliberately carries NO `files:` globs (Stephen,
- * 2026-10-24: the shared config must not bake in any repo's directory
- * layout). Spreading it bare would apply the server rules everywhere —
- * including the core-rule overrides in the first block (max-lines 220,
- * classes allowed for Error subclasses) — so always attach your own
- * paths. In Eciperay:
- *
- * ```ts
- * ...node.map(block => ({
- *   ...block,
- *   files: ['packages/server/**', 'packages/mcp-server/**'],
- * })),
- * ```
+ * This export deliberately carries NO `files:` globs: spreading it
+ * bare would apply the server rules (and their core-rule overrides)
+ * everywhere, so consumers always attach their own paths. See
+ * docs/config-rationale.md, "Scoped groups", for the worked example.
  */
 const node: Linter.Config[] = [
   {
@@ -31,7 +18,7 @@ const node: Linter.Config[] = [
         {max: 220, skipBlankLines: true, skipComments: true},
       ],
       'max-lines-per-function': 'off', // route factories register many handlers in one function
-      'max-lines-per-function/max-lines-per-function': 'off', // same route-factory exemption for the custom replacement (issue #97)
+      'spudly/max-lines-per-function': 'off', // same route-factory exemption for the custom replacement (issue #97)
       'no-restricted-syntax': [
         'error',
         {

@@ -5,8 +5,20 @@
       "project": ["*.ts", "*.cjs"]
     },
     "packages/eslint-config": {
-      "entry": ["scripts/*.ts", "test/*.test.ts"],
-      "ignore": ["src/react-native-plugin/util/variable.ts"],
+      "entry": [
+        "src/index.ts",
+        "src/base.ts",
+        "src/jest.ts",
+        "src/node.ts",
+        "src/no-page-styling.ts",
+        "src/react.ts",
+        "src/react-pending.ts",
+        "src/react-native.ts",
+        "src/tailwind.ts",
+        "src/typescript.ts",
+        "scripts/*.ts",
+        "test/*.test.ts"
+      ],
       "project": ["src/**", "test/**", "scripts/**"]
     },
     "packages/commitlint-config": {

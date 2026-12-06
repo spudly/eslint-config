@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {
   base,
   coverageIgnore,
   jest,
   node,
+  noClassnameOutsideComponents,
   noDirectStacks,
   noMarginSpacing,
-  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -18,18 +17,17 @@ import {
 } from '../dist/index.js';
 import reactPending from '../dist/react-pending.js';
 
-// Stephen (2026-10-24): the shared config must not bake in any repo's
-// directory layout. Extension/language scoping is intrinsic to the
-// rules and may stay; directory-layout scoping moves to consumers.
+import {test} from './nodeTest.ts';
+
+// The shared config must not bake in any repo's directory layout:
+// extension/language scoping is intrinsic to the rules and may
+// stay; directory-layout scoping moves to consumers.
 //
-// A glob segment counts as directory layout when it is a bare literal
-// name — no wildcard, no extension dot: `packages`, `src`, `server`,
-// `{server,mcp-server}`, ... A segment carrying a wildcard or a dot
-// is a filename/extension pattern (`*.{ts,tsx}`, `jest.setup.{ts,js}`,
-// `*.test.ts`): a language/tooling convention, and allowed.
-//
-// Sole exception: `__tests__` is part of Jest's default testMatch —
-// a Jest-ecosystem convention, not one repo's layout.
+// A glob segment counts as directory layout when it is a bare
+// literal name — no wildcard, no extension dot (`packages`, `src`,
+// `server`). A segment with a wildcard or a dot is a filename
+// pattern: a language/tooling convention, and allowed. Sole
+// exception: `__tests__`, part of Jest's default testMatch.
 const ALLOWED_LITERAL_SEGMENTS = new Set(['__tests__']);
 
 function layoutSegments(pattern: string) {
@@ -52,9 +50,9 @@ const allExports = {
   coverageIgnore,
   jest,
   node,
+  noClassnameOutsideComponents,
   noDirectStacks,
   noMarginSpacing,
-  noClassnameOutsideComponents,
   noPageStyling,
   react,
   reactNative,
@@ -70,8 +68,11 @@ test('no export carries a directory-layout files/ignores glob', () => {
     for (const block of blocks) {
       for (const key of ['files', 'ignores'] as const) {
         for (const pattern of block[key] ?? []) {
-          for (const seg of layoutSegments(pattern as string)) {
-            violations.push(`${name}: ${key} "${pattern}" (segment "${seg}")`);
+          const patternText = pattern as string;
+          for (const seg of layoutSegments(patternText)) {
+            violations.push(
+              `${name}: ${key} "${patternText}" (segment "${seg}")`,
+            );
           }
         }
       }

@@ -4,105 +4,142 @@
  * @fileoverview Android and IOS components should be
  * used in platform specific React Native components.
  * @author Tom Hastjarjanto
- *
- * ESLint 10 adaptation: `context.getFilename()` became
- * `context.filename`.
+ * The filename comes from `context.filename`; the removed
+ * `context.getFilename()` is not used.
  */
 import type {Rule} from 'eslint';
 
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-type AstNode = any;
+import {
+  isAstNode,
+  nameProp,
+  nodeChild,
+  nodeChildren,
+  stringProp,
+  type AstNode,
+} from '../../ast-node.js';
 
-interface SplitPlatformOptions {
+type SplitPlatformOptions = {
   androidPathRegex?: string;
   iosPathRegex?: string;
+};
+
+type PlatformState = {
+  androidPathRegex: RegExp;
+  iosPathRegex: RegExp;
+  reactComponents: AstNode[];
+};
+
+const ANDROID_MESSAGE = 'Android components should be placed in android files';
+const IOS_MESSAGE = 'IOS components should be placed in ios files';
+const CONFLICT_MESSAGE = "IOS and Android components can't be mixed";
+
+function getName(node: AstNode): string | undefined {
+  if (node.type === 'Property') {
+    const key = nodeChild(node, 'key') ?? nodeChild(node, 'argument');
+    if (!key) return undefined;
+    return key.type === 'Identifier' ? nameProp(key) : stringProp(key, 'value');
+  }
+  if (node.type === 'Identifier') {
+    return nameProp(node);
+  }
+  return undefined;
+}
+
+function hasNodeWithName(nodes: AstNode[], name: string): boolean {
+  return nodes.some(node => {
+    const nodeName = getName(node);
+    return nodeName?.includes(name);
+  });
+}
+
+function reportComponent(
+  context: Rule.RuleContext,
+  state: PlatformState,
+  node: AstNode,
+  conflict: boolean,
+): void {
+  const propName = getName(node);
+  if (propName === undefined) return;
+  const filename = context.filename;
+  if (propName.includes('IOS') && !state.iosPathRegex.test(filename)) {
+    context.report({
+      message: conflict ? CONFLICT_MESSAGE : IOS_MESSAGE,
+      node,
+    });
+  }
+  if (propName.includes('Android') && !state.androidPathRegex.test(filename)) {
+    context.report({
+      message: conflict ? CONFLICT_MESSAGE : ANDROID_MESSAGE,
+      node,
+    });
+  }
+}
+
+function reportErrors(context: Rule.RuleContext, state: PlatformState): void {
+  const components = state.reactComponents;
+  const conflict =
+    hasNodeWithName(components, 'IOS') &&
+    hasNodeWithName(components, 'Android');
+  for (const node of components) {
+    reportComponent(context, state, node, conflict);
+  }
+}
+
+function onImportDeclaration(state: PlatformState, node: AstNode): void {
+  const source = nodeChild(node, 'source');
+  if (!source || stringProp(source, 'value') !== 'react-native') return;
+  for (const importSpecifier of nodeChildren(node, 'specifiers')) {
+    if (importSpecifier.type !== 'ImportSpecifier') continue;
+    const imported = nodeChild(importSpecifier, 'imported');
+    if (imported) {
+      state.reactComponents = [...state.reactComponents, imported];
+    }
+  }
+}
+
+function onVariableDeclarator(state: PlatformState, node: AstNode): void {
+  const id = nodeChild(node, 'id');
+  const init = nodeChild(node, 'init');
+  if (id?.type !== 'ObjectPattern' || !init) return;
+  if (nameProp(init) !== 'React') return;
+  state.reactComponents = [
+    ...state.reactComponents,
+    ...nodeChildren(id, 'properties'),
+  ];
+}
+
+function createState(context: Rule.RuleContext): PlatformState {
+  const options = context.options[0] as SplitPlatformOptions | undefined;
+  return {
+    androidPathRegex: options?.androidPathRegex
+      ? new RegExp(options.androidPathRegex)
+      : /\.android\.[j|t]sx?$/,
+    iosPathRegex: options?.iosPathRegex
+      ? new RegExp(options.iosPathRegex)
+      : /\.ios\.[j|t]sx?$/,
+    reactComponents: [],
+  };
+}
+
+type Handler = (state: PlatformState, node: AstNode) => void;
+
+function guarded(state: PlatformState, handler: Handler) {
+  // Listener nodes arrive as the parser's concrete node types; this
+  // guard is the boundary where they become the structural AstNode.
+  return (node: unknown) => {
+    if (isAstNode(node)) handler(state, node);
+  };
 }
 
 const rule: Rule.RuleModule = {
   create(context) {
-    let reactComponents: AstNode[] = [];
-    const androidMessage =
-      'Android components should be placed in android files';
-    const iosMessage = 'IOS components should be placed in ios files';
-    const conflictMessage = "IOS and Android components can't be mixed";
-    const options = context.options[0] as SplitPlatformOptions | undefined;
-    const iosPathRegex =
-      options && options.iosPathRegex
-        ? new RegExp(options.iosPathRegex)
-        : /\.ios\.[j|t]sx?$/;
-    const androidPathRegex =
-      options && options.androidPathRegex
-        ? new RegExp(options.androidPathRegex)
-        : /\.android\.[j|t]sx?$/;
-
-    function getName(node: AstNode): string | undefined {
-      if (node.type === 'Property') {
-        const key = node.key || node.argument;
-        return key.type === 'Identifier' ? key.name : key.value;
-      }
-      if (node.type === 'Identifier') {
-        return node.name;
-      }
-      return undefined;
-    }
-
-    function hasNodeWithName(nodes: AstNode[], name: string): boolean {
-      return nodes.some(node => {
-        const nodeName = getName(node);
-        return nodeName && nodeName.includes(name);
-      });
-    }
-
-    function reportErrors(components: AstNode[], filename: string): void {
-      const containsAndroidAndIOS =
-        hasNodeWithName(components, 'IOS') &&
-        hasNodeWithName(components, 'Android');
-
-      components.forEach(node => {
-        const propName = getName(node) as string;
-
-        if (propName.includes('IOS') && !filename.match(iosPathRegex)) {
-          context.report({
-            message: containsAndroidAndIOS ? conflictMessage : iosMessage,
-            node,
-          });
-        }
-
-        if (propName.includes('Android') && !filename.match(androidPathRegex)) {
-          context.report({
-            message: containsAndroidAndIOS ? conflictMessage : androidMessage,
-            node,
-          });
-        }
-      });
-    }
-
+    const state = createState(context);
     return {
-      'ImportDeclaration'(node: AstNode) {
-        if (node.source.value === 'react-native') {
-          node.specifiers.forEach((importSpecifier: AstNode) => {
-            if (importSpecifier.type === 'ImportSpecifier') {
-              reactComponents = reactComponents.concat(
-                importSpecifier.imported,
-              );
-            }
-          });
-        }
+      'ImportDeclaration': guarded(state, onImportDeclaration),
+      'Program:exit': () => {
+        reportErrors(context, state);
       },
-      'Program:exit'() {
-        const filename = context.filename;
-        reportErrors(reactComponents, filename);
-      },
-      'VariableDeclarator'(node: AstNode) {
-        const destructuring =
-          node.init && node.id && node.id.type === 'ObjectPattern';
-        const statelessDestructuring =
-          destructuring && node.init.name === 'React';
-        if (destructuring && statelessDestructuring) {
-          reactComponents = reactComponents.concat(node.id.properties);
-        }
-      },
+      'VariableDeclarator': guarded(state, onVariableDeclarator),
     };
   },
   meta: {

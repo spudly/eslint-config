@@ -1,29 +1,23 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint, Linter as LinterTypes} from 'eslint';
+import type {Linter as LinterTypes} from 'eslint';
 import tseslint from 'typescript-eslint';
 
 import {react} from '../dist/index.js';
-import noCreateElementPlugin from '../dist/no-create-element-plugin.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 
-// Behavior tests for the no-create-element rule (issue #75;
-// Stephen's directive, 2026-12-04): component code is written in
-// JSX, not assembled with React.createElement / createElement
-// calls and not invoked as plain functions. For createElement,
-// only callees provably bound to React's createElement are
+import {test} from './nodeTest.ts';
+
+// Behavior tests for the no-create-element rule (issue #75):
+// component code is written in JSX, not assembled with
+// React.createElement calls and not invoked as plain functions.
+// Only callees provably bound to React's createElement are
 // flagged; for direct invocation, imported PascalCase bindings
-// are treated as components, while local PascalCase bindings
-// must be components per the shared detection (returns JSX or
-// FC-typed). The false-positive guards (unrelated createElement
-// identifiers, other objects' createElement methods, shadowed
-// React bindings, lowercase helpers, hooks, PascalCase
-// factories/classes) are tested as first-class cases.
-//
-// Driven through ESLint's Linter on plain-JS snippets, except
-// the FC-annotation cases, which need the typescript-eslint
-// parser (mirroring componentDeclaration.test.ts).
+// are components, and local ones must be components per the
+// shared detection. The false-positive guards are first-class
+// cases. Driven through the Linter on plain-JS snippets, except
+// the FC-annotation cases, which need the typescript-eslint parser.
 const linter = new Linter();
 
 type RuleOptions = {allowFiles?: string[]; allowFunctions?: string[]};
@@ -34,7 +28,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'no-create-element': noCreateElementPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin,
       },
       languageOptions: {
         parserOptions: {
@@ -43,7 +37,7 @@ function configWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
           ecmaFeatures: {jsx: true},
         },
       },
-      rules: {'no-create-element/no-create-element': ruleEntry},
+      rules: {'spudly/no-create-element': ruleEntry},
     },
   ];
 }
@@ -63,7 +57,7 @@ function tsConfigWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
     {
       files: ['**/*.{ts,tsx,jsx}'],
       plugins: {
-        'no-create-element': noCreateElementPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin,
       },
       languageOptions: {
         parser: tseslint.parser as unknown as LinterTypes.Parser,
@@ -73,7 +67,7 @@ function tsConfigWith(ruleEntry: RuleEntry): LinterTypes.Config[] {
           ecmaFeatures: {jsx: true},
         },
       },
-      rules: {'no-create-element/no-create-element': ruleEntry},
+      rules: {'spudly/no-create-element': ruleEntry},
     },
   ];
 }
@@ -86,7 +80,7 @@ function tsMessageIds(
     .verify(code, tsConfigWith(ruleEntry), {
       filename: 'src/widgets/Example.tsx',
     })
-    .filter(message => message.ruleId === 'no-create-element/no-create-element')
+    .filter(message => message.ruleId === 'spudly/no-create-element')
     .map(message => message.messageId);
 }
 
@@ -445,14 +439,13 @@ test('no-create-element: allowFunctions and allowFiles exempt direct component c
 
 test('no-create-element: shipped react export registers the rule at warn and it fires', () => {
   const blocks = react.filter(
-    block =>
-      block.rules && 'no-create-element/no-create-element' in block.rules,
+    block => block.rules && 'spudly/no-create-element' in block.rules,
   );
   assert.equal(blocks.length, 1);
   const [block] = blocks;
   assert.ok(block);
-  assert.equal(block.rules?.['no-create-element/no-create-element'], 'warn');
-  assert.ok(block.plugins?.['no-create-element']);
+  assert.equal(block.rules?.['spudly/no-create-element'], 'warn');
+  assert.ok(block.plugins?.spudly);
   const messages = linter.verify(
     `import React from 'react';\nexport const el = React.createElement('div', null);`,
     [
@@ -468,7 +461,7 @@ test('no-create-element: shipped react export registers the rule at warn and it 
   assert.ok(
     messages.some(
       m =>
-        m.ruleId === 'no-create-element/no-create-element' &&
+        m.ruleId === 'spudly/no-create-element' &&
         m.messageId === 'createElement',
     ),
   );

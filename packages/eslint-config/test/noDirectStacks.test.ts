@@ -2,11 +2,9 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {Linter} from 'eslint';
-import type {ESLint} from 'eslint';
 
-import noDirectStacksPlugin, {
-  stackNames,
-} from '../dist/no-direct-stacks-plugin.js';
+import {stackNames} from '../dist/no-direct-stacks-rule.js';
+import spudlyPlugin from '../dist/spudly-plugin.js';
 import {noDirectStacks} from '../dist/index.js';
 
 // Behavior tests for the ported no-direct-stacks rule (issue #89),
@@ -50,9 +48,9 @@ function withSeverity(severity: 'error' | 'warn'): Linter.Config[] {
       // a `files:` glob before ESLint matches .tsx files at all.
       files: ['**/*.tsx'],
       plugins: {
-        'no-direct-stacks': noDirectStacksPlugin as unknown as ESLint.Plugin,
+        spudly: spudlyPlugin,
       },
-      rules: {'no-direct-stacks/no-direct-stacks': severity},
+      rules: {'spudly/no-direct-stacks': severity},
     },
   ];
 }
@@ -142,7 +140,7 @@ test('no-direct-stacks: the rule only applies where the consumer scopes it', () 
       filename,
     });
     const ruleReports = messages.filter(
-      message => message.ruleId === 'no-direct-stacks/no-direct-stacks',
+      message => message.ruleId === 'spudly/no-direct-stacks',
     );
     assert.deepEqual(ruleReports, []);
   }
@@ -159,7 +157,7 @@ test('no-direct-stacks: a consumer allowlist off block wins over the shipped fra
     })),
     {
       files: ['src/widgets/layout/Row.tsx', 'src/widgets/form/SearchField.tsx'],
-      rules: {'no-direct-stacks/no-direct-stacks': 'off'},
+      rules: {'spudly/no-direct-stacks': 'off'},
     },
   ];
   assert.deepEqual(messageIds(`<XStack />`, consumed), ['stackElement']);
@@ -182,7 +180,7 @@ test('no-direct-stacks: shipped severity is warn, with no baked-in file globs', 
   const [block] = noDirectStacks;
   assert.ok(block);
   assert.ok(!('files' in block), 'the fragment must not bake in file globs');
-  assert.deepEqual(block.rules, {'no-direct-stacks/no-direct-stacks': 'warn'});
+  assert.deepEqual(block.rules, {'spudly/no-direct-stacks': 'warn'});
   // Linting through the shipped fragment requires a consumer's
   // `files:` glob before ESLint matches .tsx files (the `node`
   // export's rules-only shape has the same property).
