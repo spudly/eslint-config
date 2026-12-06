@@ -69,6 +69,7 @@ async function installSideBySide(consumer: string, tarball: string) {
       '--ignore-scripts',
       '--loglevel=error',
       `file:${tarball}`,
+      '@types/node',
       'eslint@^10.0.0',
       'typescript@npm:@typescript/typescript6@^6.0.2',
       'typescript7@npm:typescript@^7.0.2',
@@ -110,10 +111,12 @@ console.log('SECTION_FLOATING', JSON.stringify(section.flatMap(b => Object.entri
 console.log('LEGACY_IGNORES_OK', Array.isArray(sub.typescriptPendingIgnores) && Array.isArray(root.typescriptPendingIgnores));
 const {ESLint} = await import('eslint');
 const eslint = new ESLint({overrideConfigFile: true, overrideConfig: [...section]});
-const results = await eslint.lintFiles(['src/sample.ts', 'src/sample.tsx']);
+const results = await eslint.lintFiles(['src/sample.ts', 'src/sample.tsx', 'src/sample.test.ts']);
 for (const r of results) {
   console.log('FILE', r.filePath.split('/').pop(), 'FATAL', r.messages.filter(m => m.fatal).length, 'RULES', [...new Set(r.messages.map(m => m.ruleId))].sort().join(','), 'MSGS', r.messages.map(m => m.message).join(' | '));
 }
+const testFile = results.find(r => r.filePath.endsWith('sample.test.ts'));
+console.log('TESTFILE_FLOATING_LINES', testFile.messages.filter(m => m.ruleId === '@typescript-eslint/no-floating-promises').map(m => m.line).join(','));
 `;
 
 const SAMPLE_TS = `
@@ -133,6 +136,26 @@ export function run(): void {
 const SAMPLE_TSX = `
 export const anything: any = 1;
 export const label = String(anything);
+`;
+
+// Issue #114: the node:test entry points are exempt from
+// no-floating-promises (the runner owns their promises), while a
+// genuinely floating promise in the same file still warns. The
+// bare loadValue() call is on line 14 of this sample.
+const SAMPLE_TEST_TS = `
+import {describe, test} from 'node:test';
+
+export async function loadValue(): Promise<number> {
+  return 42;
+}
+
+describe('sample suite', () => {
+  test('loads a value', async () => {
+    await loadValue();
+  });
+});
+
+loadValue();
 `;
 
 test(
@@ -166,12 +189,16 @@ test(
             jsx: 'react-jsx',
             noEmit: true,
           },
-          files: ['src/sample.ts', 'src/sample.tsx'],
+          files: ['src/sample.ts', 'src/sample.tsx', 'src/sample.test.ts'],
         }),
       );
       await mkdir(path.join(consumer, 'src'));
       await writeFile(path.join(consumer, 'src/sample.ts'), SAMPLE_TS);
       await writeFile(path.join(consumer, 'src/sample.tsx'), SAMPLE_TSX);
+      await writeFile(
+        path.join(consumer, 'src/sample.test.ts'),
+        SAMPLE_TEST_TS,
+      );
       await writeFile(path.join(consumer, 'runner.mjs'), TYPESCRIPT_RUNNER);
       const {stdout} = await run('node', ['runner.mjs'], {
         cwd: consumer,
@@ -193,8 +220,20 @@ test(
       assert.equal(line('SECTION_HAS_PLUGIN'), 'true', stdout);
       assert.equal(
         line('SECTION_FLOATING'),
-        '["warn",{"ignoreVoid":false}]',
-        `typescript section must carry no-floating-promises at its #86 ramp severity (warn, ignoreVoid: false):\n${stdout}`,
+        '["warn",{"ignoreVoid":false,"allowForKnownSafeCalls":[{"from":"package","package":"node:test","name":["describe","suite","test","it","before","after","beforeEach","afterEach"]}]}]',
+        `typescript section must carry no-floating-promises at its #86 ramp severity (warn, ignoreVoid: false) with the #114 node:test exemption:\n${stdout}`,
+      );
+      const testFile = stdout
+        .split('\n')
+        .find(l => l.startsWith('FILE sample.test.ts'));
+      assert.ok(
+        testFile?.includes('FATAL 0'),
+        `sample.test.ts fatals:\n${stdout}`,
+      );
+      assert.equal(
+        line('TESTFILE_FLOATING_LINES'),
+        '14',
+        `node:test entry points must stay silent while the bare loadValue() call (line 14) still warns:\n${stdout}`,
       );
       assert.equal(line('LEGACY_IGNORES_OK'), 'true', stdout);
       const tsFile = stdout
