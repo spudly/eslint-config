@@ -29,8 +29,9 @@ import jsxNoLiteralsPlugin from './jsx-no-literals-plugin.js';
  * Stories and test files are exempt (issue #117, Stephen
  * 2026-12-05): they are development fixtures, not shipped UI, so
  * their literal copy does not need to flow through i18n. The second
- * config block below turns the rule off for `**/*.stories.*` and
- * `**/*.test.*`; it comes after the enabling block so it wins under
+ * config block below turns the rule off for story files (the
+ * `.stories.` glob) and test files (the `.test.` glob); it comes
+ * after the enabling block so it wins under
  * flat-config ordering, and consumers no longer need their own
  * `ignores` carve-out for stories.
  *
