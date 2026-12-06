@@ -65,13 +65,13 @@ const materializedByRule = new Map<string, MaterializedFixture>(
 );
 process.on('exit', removeRealFileFixtures);
 
+const EXPORT_BLOCKS = {...EXPORTS, ...REAL_FILE_EXPORTS};
+
 const eslintByExport = new Map<string, ESLint>();
 function eslintFor(exportName: string) {
   const cached = eslintByExport.get(exportName);
   if (cached) return cached;
-  const blocks =
-    EXPORTS[exportName as keyof typeof EXPORTS] ??
-    REAL_FILE_EXPORTS[exportName as keyof typeof REAL_FILE_EXPORTS];
+  const blocks = EXPORT_BLOCKS[exportName as keyof typeof EXPORT_BLOCKS];
   const config: Linter.Config[] = [jsxScaffold, ...blocks];
   // This repo does not install jest itself, so the version is
   // pinned via settings (consumers with jest installed get

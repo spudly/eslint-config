@@ -32,27 +32,21 @@ function slugFor(ruleId: string) {
   return ruleId.replace(/^@/, '').replaceAll('/', '-');
 }
 
-export function materializeRealFileFixtures(
-  fixtures: RuleDoc[],
-): MaterializedFixture[] {
-  // Wipe any stale folder from an interrupted run first.
-  fs.rmSync(realFileDir, {recursive: true, force: true});
-  const tagged = fixtures.filter(
-    fixture => fixture.realFile && fixture.bad !== undefined,
-  );
-  if (tagged.length === 0) return [];
-  fs.mkdirSync(realFileDir, {recursive: true});
-  const files: string[] = [];
-  const materialized = tagged.map(fixture => {
-    const extension = path.extname(fixture.fileName);
-    const slug = slugFor(fixture.ruleId);
-    const badPath = path.join(realFileDir, `${slug}.bad${extension}`);
-    const goodPath = path.join(realFileDir, `${slug}.good${extension}`);
-    fs.writeFileSync(badPath, `${fixture.bad ?? ''}\n`);
-    fs.writeFileSync(goodPath, `${fixture.good ?? ''}\n`);
-    files.push(path.basename(badPath), path.basename(goodPath));
-    return {fixture, badPath, goodPath};
-  });
+function materializeFixture(
+  fixture: RuleDoc,
+  files: string[],
+): MaterializedFixture {
+  const extension = path.extname(fixture.fileName);
+  const slug = slugFor(fixture.ruleId);
+  const badPath = path.join(realFileDir, `${slug}.bad${extension}`);
+  const goodPath = path.join(realFileDir, `${slug}.good${extension}`);
+  fs.writeFileSync(badPath, `${fixture.bad ?? ''}\n`);
+  fs.writeFileSync(goodPath, `${fixture.good ?? ''}\n`);
+  files.push(path.basename(badPath), path.basename(goodPath));
+  return {fixture, badPath, goodPath};
+}
+
+function writeRealFileTsConfig(files: string[]) {
   // The samples are enumerated in `files`, not `include`:
   // @typescript/typescript6's project service does not surface files
   // through include-glob expansion reliably (see ts7Consumer.test.ts).
@@ -75,6 +69,23 @@ export function materializeRealFileFixtures(
       2,
     )}\n`,
   );
+}
+
+export function materializeRealFileFixtures(
+  fixtures: RuleDoc[],
+): MaterializedFixture[] {
+  // Wipe any stale folder from an interrupted run first.
+  fs.rmSync(realFileDir, {recursive: true, force: true});
+  const tagged = fixtures.filter(
+    fixture => fixture.realFile && fixture.bad !== undefined,
+  );
+  if (tagged.length === 0) return [];
+  fs.mkdirSync(realFileDir, {recursive: true});
+  const files: string[] = [];
+  const materialized = tagged.map(fixture =>
+    materializeFixture(fixture, files),
+  );
+  writeRealFileTsConfig(files);
   return materialized;
 }
 
