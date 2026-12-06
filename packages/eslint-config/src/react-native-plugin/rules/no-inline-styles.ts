@@ -6,6 +6,7 @@
  */
 import type {Rule} from 'eslint';
 
+import {type AstNode, unknownProp} from '../../ast-node.js';
 import {Components} from '../util/Components.js';
 import {
   astHelpers,
@@ -15,10 +16,6 @@ import {
 
 import {reportStyles} from './report-styles.js';
 
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-type AstNode = any;
-
 function onJSXAttribute(
   context: Rule.RuleContext,
   styleSheets: StyleSheets,
@@ -26,7 +23,7 @@ function onJSXAttribute(
 ): void {
   if (astHelpers.isStyleAttribute(node)) {
     const styles = astHelpers.collectStyleObjectExpressions(
-      node.value,
+      unknownProp(node, 'value'),
       context,
     );
     styleSheets.addObjectExpressions(styles);
@@ -46,7 +43,7 @@ const create = Components.detect(context => {
         'Inline style: {{expression}}',
       );
     },
-  };
+  } as unknown as Rule.RuleListener;
 });
 
 const rule: Rule.RuleModule = {

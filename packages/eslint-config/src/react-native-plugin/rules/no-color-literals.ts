@@ -6,6 +6,7 @@
  */
 import type {Rule} from 'eslint';
 
+import {type AstNode, unknownProp} from '../../ast-node.js';
 import {Components} from '../util/Components.js';
 import {
   astHelpers,
@@ -15,10 +16,6 @@ import {
 
 import {reportStyles} from './report-styles.js';
 
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-type AstNode = any;
-
 function onCallExpression(
   context: Rule.RuleContext,
   styleSheets: StyleSheets,
@@ -27,7 +24,10 @@ function onCallExpression(
   if (!astHelpers.isStyleSheetDeclaration(node, context.settings)) return;
   const styles = astHelpers.getStyleDeclarations(node);
   for (const style of styles) {
-    const literals = astHelpers.collectColorLiterals(style.value, context);
+    const literals = astHelpers.collectColorLiterals(
+      unknownProp(style, 'value'),
+      context,
+    );
     styleSheets.addColorLiterals(literals);
   }
 }
@@ -38,7 +38,10 @@ function onJSXAttribute(
   node: AstNode,
 ): void {
   if (astHelpers.isStyleAttribute(node)) {
-    const literals = astHelpers.collectColorLiterals(node.value, context);
+    const literals = astHelpers.collectColorLiterals(
+      unknownProp(node, 'value'),
+      context,
+    );
     styleSheets.addColorLiterals(literals);
   }
 }
@@ -59,7 +62,7 @@ const create = Components.detect(context => {
         'Color literal: {{expression}}',
       );
     },
-  };
+  } as unknown as Rule.RuleListener;
 });
 
 const rule: Rule.RuleModule = {

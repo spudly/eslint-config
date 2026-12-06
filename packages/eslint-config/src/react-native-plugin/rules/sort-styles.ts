@@ -8,13 +8,10 @@
  */
 import type {Rule} from 'eslint';
 
+import {type AstNode} from '../../ast-node.js';
 import {astHelpers} from '../util/stylesheet.js';
 
 import {checkCallExpression, type SortContext} from './sort-styles-helpers.js';
-
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-type AstNode = any;
 
 const {isStyleSheetDeclaration} = astHelpers;
 
@@ -43,7 +40,7 @@ const rule: Rule.RuleModule = {
         }
         checkCallExpression(ctx, node);
       },
-    };
+    } as unknown as Rule.RuleListener;
   },
   meta: {
     fixable: 'code',

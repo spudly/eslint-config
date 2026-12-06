@@ -6,6 +6,7 @@
  */
 import type {Rule} from 'eslint';
 
+import {nameProp, nodeChild, type AstNode} from '../../ast-node.js';
 import {Components} from '../util/Components.js';
 import {
   astHelpers,
@@ -13,20 +14,21 @@ import {
   type StyleSheets,
 } from '../util/stylesheet.js';
 
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-type AstNode = any;
-
 function reportUnusedStyles(
   context: Rule.RuleContext,
   unusedStyles: Record<string, AstNode[]>,
 ): void {
   for (const key of Object.keys(unusedStyles)) {
-    const styles = unusedStyles[key]!;
+    const styles = unusedStyles[key];
+    if (!styles) continue;
     for (const node of styles) {
-      const message = ['Unused style detected: ', key, '.', node.key.name].join(
-        '',
-      );
+      const keyNode = nodeChild(node, 'key');
+      const message = [
+        'Unused style detected: ',
+        key,
+        '.',
+        keyNode ? nameProp(keyNode) : undefined,
+      ].join('');
       context.report({message, node});
     }
   }
@@ -82,7 +84,7 @@ const create = Components.detect((context, components) => {
     'Program:exit': () => {
       onProgramExit(context, state, components);
     },
-  };
+  } as unknown as Rule.RuleListener;
 });
 
 const rule: Rule.RuleModule = {

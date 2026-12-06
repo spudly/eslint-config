@@ -2,9 +2,7 @@ import {inspect} from 'node:util';
 
 import type {Rule} from 'eslint';
 
-// AST nodes are handled structurally in the vendored code, so this
-// alias is intentionally `any` (same as the untyped upstream source).
-type AstNode = any;
+import {type AstNode} from '../../ast-node.js';
 
 type StyleList = {expression: unknown; node: AstNode}[] | undefined;
 
