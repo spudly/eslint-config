@@ -188,6 +188,9 @@ test(
             moduleResolution: 'bundler',
             jsx: 'react-jsx',
             noEmit: true,
+            // The TS 7 compiler does not auto-include @types/node
+            // for the node:test sample (issue #114); name it.
+            types: ['node'],
           },
           files: ['src/sample.ts', 'src/sample.tsx', 'src/sample.test.ts'],
         }),
