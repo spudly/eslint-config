@@ -82,9 +82,14 @@ function outputLine(stdout: string, prefix: string) {
 
 // The typescript proof (issue #67): in the side-by-side shape the
 // restored `typescript` section composes, ESLint lints real .ts and
-// .tsx files on disk (projectService needs a real project), the
-// type-aware signature rules fire, and the consumer's typecheck
-// still runs the TypeScript 7 compiler from its alias.
+// .tsx files on disk (projectService needs a real project) without
+// fatals, and the consumer's typecheck still runs the TypeScript 7
+// compiler from its alias. Per-rule behavior for the type-aware
+// rules lives in the tagged real-file fixtures (issue #124), so
+// the bespoke no-floating-promises / require-await firing
+// assertions on sample.ts were retired (issue #134). The
+// no-explicit-any assertion on sample.tsx stays: no fixture covers
+// that non-type-aware rule, and it alone proves rules fire on .tsx.
 const TYPESCRIPT_RUNNER = `
 import ts from 'typescript';
 console.log('TS_VERSION', ts.version);
@@ -233,14 +238,6 @@ test(
         .split('\n')
         .find(l => l.startsWith('FILE sample.tsx'));
       assert.ok(tsFile?.includes('FATAL 0'), `sample.ts fatals:\n${stdout}`);
-      assert.ok(
-        tsFile?.includes('@typescript-eslint/no-floating-promises'),
-        `type-aware no-floating-promises must fire on .ts:\n${stdout}`,
-      );
-      assert.ok(
-        tsFile?.includes('@typescript-eslint/require-await'),
-        `type-aware require-await must fire on .ts:\n${stdout}`,
-      );
       assert.ok(tsxFile?.includes('FATAL 0'), `sample.tsx fatals:\n${stdout}`);
       assert.ok(
         tsxFile?.includes('@typescript-eslint/no-explicit-any'),
