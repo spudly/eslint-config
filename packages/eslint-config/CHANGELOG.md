@@ -1,5 +1,47 @@
 # @spudly/eslint-config
 
+## 1.0.1
+
+### Patch Changes
+
+- 0a78322: Move the long header explanations of the component-props-tsdoc,
+  no-classname-outside-components, no-direct-stacks, and
+  no-margin-spacing rules (and the coverage-ignore wrapper) out of
+  the source files into `docs/plugin-rationale.md` and
+  `docs/config-rationale.md`, leaving short headers with pointers.
+  No rule or config behavior changes — this clears every
+  `spudly/max-comment-lines` warning in the repo (issue #98,
+  tranche 5).
+- cc7c1fd: Add real-file behavior fixtures for the promise family of
+  type-aware rules — `@typescript-eslint/await-thenable`,
+  `@typescript-eslint/no-misused-promises`, and
+  `@typescript-eslint/no-misused-spread` — following the tagged
+  markdown fixture pattern from #116 (issue #124, tranche 2).
+  No rule or config behavior changes.
+- 3ac6cfc: Test harness: fixtures tagged `- Real file: yes` in their markdown
+  `## Test setup` section now have their Bad/Good snippets materialized
+  as real files in a temporary, gitignored in-package project and are
+  linted via their real on-disk paths, so type-aware rules can carry
+  behavior fixtures (issue #116). The pilot fixture covers
+  `@typescript-eslint/no-floating-promises`, including the node:test
+  exemption from issue #114; untagged fixtures keep the existing
+  virtual-file path untouched.
+- 083a31f: Clear the last three lint warnings when this repo lints its own
+  TypeScript sources (issue #98, residual burn-down): use nullish
+  coalescing (`??`) instead of logical or (`||`) for the
+  `sort-styles` rule's option defaults, and use
+  `String#includes()` instead of a literal `RegExp#test()` in the
+  max-ternary-depth test. No rule or config behavior changes for
+  valid inputs — this brings the repo's own lint to zero warnings.
+- d744dba: Test coverage: tranche 1 of the type-aware fixture burn-down (issue
+  #124) migrates the `@typescript-eslint` no-unsafe family — eleven
+  rules from no-unsafe-argument through no-unsafe-unary-minus — to
+  tagged markdown fixtures (`- Real file: yes`), following the #116
+  pilot's shape: each fixture's Bad snippet triggers its rule and its
+  Good snippet does not, linted against the materialized real file in
+  the shared on-disk project. `@typescript-eslint/no-unsafe-type-assertion`
+  is 'off' in the typescript export, so it carries no fixture.
+
 ## 1.0.0
 
 ### Major Changes
