@@ -2,7 +2,7 @@
 
 ## Rule Description
 
-Forbids spreading values that are not safely spreadable — such as promises, which spread into an empty result instead of their resolved value — so a missing `await` cannot silently produce empty data.
+Forbids spreading values into an object literal where the spread silently loses data — such as a promise, which spreads as an empty object instead of its resolved value — so a missing `await` cannot go unnoticed.
 
 ## Configuration
 
@@ -28,7 +28,7 @@ export async function loadValues() {
 }
 
 export function run() {
-  const values = [...loadValues()];
+  const values = {...loadValues()};
   return values;
 }
 ```
