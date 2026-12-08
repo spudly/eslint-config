@@ -27,10 +27,23 @@ export function sourceBaseOf(fileName: string): string | null {
   return fileName.slice(0, fileName.length - extensionOf(fileName).length - 1);
 }
 
+/**
+ * Base a non-lintable companion file claims to test, or null when
+ * the file is not one. Only `*.test.steps.md` files qualify:
+ * ESLint never lints them, so a directory scan from a linted
+ * sibling is the only way they can be reported. Lintable
+ * companions (`.test.*`, `.test.e2e.*`, `.stories.*`) report
+ * themselves via `companionBaseOf` when they are linted.
+ */
+export function nonLintableCompanionBaseOf(fileName: string): string | null {
+  const steps = STEPS_FILE.exec(fileName);
+  return steps?.[1] ?? null;
+}
+
 /** Base a companion file claims to test, or null when it is not a companion. */
 export function companionBaseOf(fileName: string): string | null {
-  const steps = STEPS_FILE.exec(fileName);
-  if (steps?.[1] !== undefined) return steps[1];
+  const steps = nonLintableCompanionBaseOf(fileName);
+  if (steps !== null) return steps;
   const test = TEST_FILE.exec(fileName);
   if (test?.[1] !== undefined && SOURCE_EXTENSIONS.has(test[2] ?? '')) {
     return test[1];

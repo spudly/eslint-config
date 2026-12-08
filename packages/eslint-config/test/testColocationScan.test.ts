@@ -6,8 +6,10 @@ import {SOURCE, colocationMessages} from './testColocationHarness.ts';
 // Integration tests for spudly/exact-base-name (issue #37):
 // the source-sibling scan — the never-linted companions (manual test
 // steps, snapshot images) enforced from a linted source file, the
-// single-reporter rule, and the exemptions. Tests of the linted test
-// file itself live in testColocation.test.ts.
+// single-reporter rule, and the exemptions. Lintable companions
+// (.test.*, .test.e2e.*, .stories.*) are NOT reported from a sibling
+// (issue #136) — they report themselves when linted. Tests of the
+// linted test file itself live in testColocation.test.ts.
 
 test('test-colocation: misnamed manual test steps fail from the source sibling', async () => {
   const messages = await colocationMessages(
@@ -45,6 +47,31 @@ test('test-colocation: snapshot not starting with a sibling base fails', async (
   );
   assert.equal(messages.length, 1);
   assert.match(messages[0]?.message ?? '', /Other--variant\.png/u);
+});
+
+test('test-colocation: an orphan test file is not reported from a sibling source file', async () => {
+  const messages = await colocationMessages(
+    {
+      'Apple.tsx': SOURCE,
+      'BananaMan.tsx': SOURCE,
+      'Orphan.test.tsx': SOURCE,
+      'Orphan.test.e2e.tsx': SOURCE,
+    },
+    ['Apple.tsx', 'BananaMan.tsx'],
+  );
+  assert.deepEqual(messages, []);
+});
+
+test('test-colocation: an orphan stories file is not reported from a sibling source file', async () => {
+  const messages = await colocationMessages(
+    {
+      'Apple.tsx': SOURCE,
+      'BananaMan.tsx': SOURCE,
+      'Orphan.stories.tsx': SOURCE,
+    },
+    ['Apple.tsx', 'BananaMan.tsx'],
+  );
+  assert.deepEqual(messages, []);
 });
 
 test('test-colocation: a source file without tests is not flagged', async () => {
