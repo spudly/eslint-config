@@ -2,7 +2,7 @@
 
 ## Rule Description
 
-Requires test files to be colocated with the file they test and to share its exact base name — case unchanged, with no underscores or hyphens added to split words — covering unit tests (`.test.<ext>`), e2e tests (`.test.e2e.<ext>`), manual test steps (`.test.steps.md`), stories (`.stories.<ext>`), and snapshot files in a colocated `__snapshots__/` directory whose names start with the tested file's base name.
+Requires test files to be colocated with the file they test and to share its exact base name — case unchanged, with no underscores or hyphens added to split words — covering unit tests (`.test.<ext>`), e2e tests (`.test.e2e.<ext>`), manual test steps (`.test.steps.md`), stories (`.stories.<ext>`), and snapshot files in a colocated `__snapshots__/` directory whose names start with the tested file's base name. Lintable companions (`.test.<ext>`, `.test.e2e.<ext>`, `.stories.<ext>`) are reported only on the orphan file itself when it is linted; the directory scan from a source file reports only the companions ESLint never lints — `.test.steps.md` files and snapshots — from the alphabetically first source file in the directory.
 
 ## Configuration
 

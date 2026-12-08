@@ -5,6 +5,7 @@ import type {ESLint} from 'eslint';
 import type {AstNode} from './ast-node.js';
 import {
   companionBaseOf,
+  nonLintableCompanionBaseOf,
   readListing,
   snapshotMatches,
   sourceBaseOf,
@@ -16,8 +17,15 @@ import type {DirectoryListing} from './test-colocation-listing.js';
  * its exact base name, case unchanged. Companions include
  * `.test.*`, `.test.e2e.*`, `.test.steps.md`, and `.stories.*`
  * files, plus snapshots starting with the source base name.
- * Files under a dedicated `test/` directory are exempt, because
- * shared helpers live there by design. See docs/plugin-rationale.md.
+ * Lintable companions (`.test.*`, `.test.e2e.*`, `.stories.*`)
+ * are reported only on the orphan file itself when it is linted;
+ * the directory scan from a source file reports only the
+ * companions ESLint never lints — `*.test.steps.md` files and
+ * snapshots — so unrelated source files do not carry reports
+ * (and `eslint-disable` comments) for orphans they have nothing
+ * to do with. Files under a dedicated `test/` directory are
+ * exempt, because shared helpers live there by design. See
+ * docs/plugin-rationale.md.
  */
 
 type RuleContext = {
@@ -43,7 +51,7 @@ function reportCompanions(check: CompanionCheck): void {
   const {context, node, listing, ownName, sourceBases} = check;
   for (const file of listing.files) {
     if (file === ownName) continue;
-    const base = companionBaseOf(file);
+    const base = nonLintableCompanionBaseOf(file);
     if (base !== null && !sourceBases.has(base)) {
       context.report({node, messageId: 'orphanCompanion', data: {file, base}});
     }
@@ -59,7 +67,9 @@ function checkSourceCompanions(check: CompanionCheck): void {
   const {listing, ownName} = check;
   if (sourceBaseOf(ownName) === null) return;
   // One deterministic reporter per directory — the alphabetically
-  // first source file — so an orphan is reported only once.
+  // first source file — so a non-lintable orphan (a steps file or
+  // a snapshot, which ESLint never lints itself) is reported only
+  // once.
   const [firstSource] = listing.files
     .filter(file => sourceBaseOf(file) !== null)
     .sort();

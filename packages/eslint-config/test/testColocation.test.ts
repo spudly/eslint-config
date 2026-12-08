@@ -51,6 +51,24 @@ test('test-colocation: orphan test file fails', async () => {
   assert.equal(messages.length, 1);
 });
 
+test('test-colocation: orphan e2e test file fails when linted itself', async () => {
+  const messages = await colocationMessages(
+    {'Other.tsx': SOURCE, 'BananaMan.test.e2e.tsx': SOURCE},
+    ['BananaMan.test.e2e.tsx'],
+  );
+  assert.equal(messages.length, 1);
+  assert.match(messages[0]?.message ?? '', /BananaMan\.test\.e2e\.tsx/u);
+});
+
+test('test-colocation: orphan stories file fails when linted itself', async () => {
+  const messages = await colocationMessages(
+    {'Other.tsx': SOURCE, 'BananaMan.stories.tsx': SOURCE},
+    ['BananaMan.stories.tsx'],
+  );
+  assert.equal(messages.length, 1);
+  assert.match(messages[0]?.message ?? '', /BananaMan\.stories\.tsx/u);
+});
+
 test('test-colocation: a parent directory named test above the cwd does not exempt', async () => {
   const messages = await colocationMessages(
     {
