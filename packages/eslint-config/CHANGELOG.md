@@ -1,5 +1,73 @@
 # @spudly/eslint-config
 
+## 1.0.2
+
+### Patch Changes
+
+- ab63222: Add real-file behavior fixtures for the next alphabetical group of
+  type-aware rules after tranche 5 — `@typescript-eslint/no-meaningless-void-operator`,
+  `@typescript-eslint/no-mixed-enums`,
+  `@typescript-eslint/no-redundant-type-constituents`,
+  `@typescript-eslint/no-useless-default-assignment`,
+  `@typescript-eslint/non-nullable-type-assertion-style`,
+  `@typescript-eslint/only-throw-error`,
+  `@typescript-eslint/prefer-promise-reject-errors`, and
+  `@typescript-eslint/related-getter-setter-pairs` — following the tagged
+  markdown fixture pattern from #116 (issue #124, tranche 6). No
+  rule or config behavior changes.
+- 4cfd7b7: Narrow `spudly/exact-base-name`'s directory scan: a source file now
+  reports only non-lintable orphan companions — snapshots under
+  `__snapshots__/` and `*.test.steps.md` files — keeping the
+  one-reporter-per-directory dedup (the alphabetically first source
+  file) for that narrower scan. Lintable companions (`.test.*`,
+  `.test.e2e.*`, `.stories.*`) are no longer reported from sibling
+  source files; they are reported only on the orphan file itself,
+  via the existing `orphanTest` path, when that file is linted.
+- cc20532: Add real-file behavior fixtures for the final group of type-aware
+  rules — `@typescript-eslint/dot-notation`,
+  `@typescript-eslint/require-await`,
+  `@typescript-eslint/restrict-plus-operands`,
+  `@typescript-eslint/restrict-template-expressions`,
+  `@typescript-eslint/unbound-method`, and
+  `@typescript-eslint/use-unknown-in-catch-callback-variable` —
+  following the tagged markdown fixture pattern from #116 (issue
+  #124, final tranche). No enabled type-aware rule remains without a
+  real-file fixture after this tranche. No rule or config behavior
+  changes.
+- 37b8eb4: Add real-file behavior fixtures for the next alphabetical group of
+  type-aware `no-*` rules — `@typescript-eslint/no-array-delete`,
+  `@typescript-eslint/no-base-to-string`,
+  `@typescript-eslint/no-confusing-void-expression`,
+  `@typescript-eslint/no-deprecated`,
+  `@typescript-eslint/no-duplicate-type-constituents`,
+  `@typescript-eslint/no-for-in-array`,
+  `@typescript-eslint/no-generated-empty-object-type`, and
+  `@typescript-eslint/no-implied-eval` — following the tagged
+  markdown fixture pattern from #116 (issue #124, tranche 5). No
+  rule or config behavior changes.
+- fe04689: Add real-file behavior fixtures for the type-aware prefer-* family
+  of rules — `@typescript-eslint/prefer-find`,
+  `@typescript-eslint/prefer-includes`,
+  `@typescript-eslint/prefer-nullish-coalescing`,
+  `@typescript-eslint/prefer-optional-chain`,
+  `@typescript-eslint/prefer-reduce-type-parameter`,
+  `@typescript-eslint/prefer-regexp-exec`,
+  `@typescript-eslint/prefer-return-this-type`, and
+  `@typescript-eslint/prefer-string-starts-ends-with` — following
+  the tagged markdown fixture pattern from #116 (issue #124,
+  tranche 4). No rule or config behavior changes.
+- d3d14eb: Add real-file behavior fixtures for the no-unnecessary family of
+  type-aware rules — `@typescript-eslint/no-unnecessary-boolean-literal-compare`,
+  `@typescript-eslint/no-unnecessary-condition`,
+  `@typescript-eslint/no-unnecessary-template-expression`,
+  `@typescript-eslint/no-unnecessary-type-arguments`,
+  `@typescript-eslint/no-unnecessary-type-assertion`,
+  `@typescript-eslint/no-unnecessary-type-constraint`,
+  `@typescript-eslint/no-unnecessary-type-conversion`, and
+  `@typescript-eslint/no-unnecessary-type-parameters` — following
+  the tagged markdown fixture pattern from #116 (issue #124,
+  tranche 3). No rule or config behavior changes.
+
 ## 1.0.1
 
 ### Patch Changes
