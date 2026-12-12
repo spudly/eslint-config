@@ -11,6 +11,7 @@ import importX from './import-x.js';
 import maxCommentLines from './max-comment-lines.js';
 import maxLinesPerFunction from './max-lines-per-function.js';
 import maxTernaryDepth from './max-ternary-depth.js';
+import requireColocatedFiles from './require-colocated-files.js';
 import testColocation from './test-colocation.js';
 import unicorn from './unicorn.js';
 
@@ -135,6 +136,7 @@ const base: Linter.Config[] = [
   ...eslintComments,
   ...coverageIgnore,
   ...testColocation,
+  ...requireColocatedFiles,
   ...maxCommentLines,
   ...maxLinesPerFunction,
   ...maxTernaryDepth,

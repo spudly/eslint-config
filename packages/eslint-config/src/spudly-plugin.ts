@@ -14,6 +14,7 @@ import noMarginSpacingRule from './no-margin-spacing-rule.js';
 import noPageStylingRule from './no-page-styling-rule.js';
 import noSourceReadsInTestsRule from './no-source-reads-in-tests-rule.js';
 import oneComponentPerModuleRule from './one-component-per-module-rule.js';
+import requireColocatedFilesRule from './require-colocated-files-rule.js';
 import coverageIgnoreRule from './require-description-rule.js';
 
 /**
@@ -39,6 +40,7 @@ const spudlyPlugin: ESLint.Plugin = {
     'no-page-styling': noPageStylingRule,
     'no-source-reads-in-tests': noSourceReadsInTestsRule,
     'one-component-per-module': oneComponentPerModuleRule,
+    'require-colocated-files': requireColocatedFilesRule,
     'require-description': coverageIgnoreRule,
   },
 };

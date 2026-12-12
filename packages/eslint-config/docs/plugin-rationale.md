@@ -124,6 +124,53 @@ named `test` must not disable the rule.
 
 The config wrapper is folded into the `base` export at 'warn'.
 
+## `require-colocated-files`
+
+Every non-test module must have a colocated unit test, and every
+React component module must additionally have a colocated Storybook
+story (issue #144; Stephen's directive, 2026-12-12). This shared
+rule replaces the per-repo CI inventory checks (design-system
+#1032 and its siblings): every repo inherits the enforcement by
+version bump, and gaps surface in the editor at edit time instead
+of as a CI inventory failure.
+
+For each linted source file, the rule checks the filesystem for
+the expected siblings and reports on the module when one is
+missing: `<name>.test.<ext>` for the test (the established
+`.test.e2e.<ext>` and `.spec.<ext>` conventions also count) and,
+for component modules only, `<name>.stories.<ext>` for the story.
+
+Exempt by design, mirroring the #1032 inventory rules:
+
+- test files, story files, and other non-source fixtures
+  themselves, plus declaration files and files under a dedicated
+  `test/` directory;
+- pure type-only modules (every statement is a type import,
+  export, alias, or interface) and pure re-export modules (every
+  statement only forwards another module's exports);
+- platform-specific modules follow the #1032 native rule: a
+  `Foo.native.tsx` (likewise `.ios.` / `.android.` / `.web.`)
+  shares the base module's siblings — `Foo.test.tsx` covers it,
+  and so does its own `Foo.native.test.tsx` — so a native test is
+  expected only where the inventory required one for the base
+  module, never as a second, platform-only test on top of it.
+
+Component detection is single-file: the shared component
+heuristic (a PascalCase function whose own body returns JSX, or
+a PascalCase declarator annotated `FC<...>` / `React.FC<...>`,
+in `src/react-component-detection.ts`), plus an anonymous
+default-exported function returning JSX.
+
+Options: `tests` (default on) and `stories` (default on for
+component modules) toggles, so a host can adopt one half first,
+and `ignore`, an array of path globs holding the adopting repo's
+current gap list — gaps are per-repo by definition, burning the
+list down is the tranche work, and an empty list is the finished
+state.
+
+The config wrapper is folded into the `base` export at 'warn'
+(issue #27 severity policy; promote on/after 2027-01-12).
+
 ## `max-comment-lines`
 
 Long comment blocks belong in markdown documentation, not in code,
