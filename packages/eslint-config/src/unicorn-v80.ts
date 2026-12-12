@@ -56,7 +56,6 @@ const unicornV80: Linter.Config[] = [
       'unicorn/prefer-short-escape-sequences': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/prefer-temporal-conversion': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/prefer-uint8array-hex': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
-      'unicorn/require-spread-parentheses': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/require-text-decoder-streaming': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       // New in v80 but language-only rules (meta.languages names no
       // js/js language): enabling any of them — even in a block

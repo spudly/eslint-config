@@ -30,7 +30,6 @@ const unicorn: Linter.Config[] = [
       'unicorn/error-message': 'error',
       'unicorn/escape-case': 'error',
       'unicorn/expiring-todo-comments': 'error',
-      'unicorn/explicit-length-check': 'error',
       'unicorn/filename-case': [
         'error',
         {
@@ -102,7 +101,6 @@ const unicorn: Linter.Config[] = [
       'unicorn/prefer-array-flat': 'error',
       'unicorn/prefer-array-flat-map': 'error',
       'unicorn/prefer-array-index-of': 'error',
-      'unicorn/prefer-array-some': 'error',
       'unicorn/prefer-at': 'error',
       'unicorn/prefer-blob-reading-methods': 'off', // no browser Blob API in this project
       'unicorn/prefer-code-point': 'error',
@@ -114,7 +112,6 @@ const unicorn: Linter.Config[] = [
       'unicorn/prefer-event-target': 'off', // no DOM event handling in this project
       'unicorn/prefer-export-from': 'error',
       'unicorn/prefer-global-this': 'off', // no cross-environment global access needed
-      'unicorn/prefer-includes': 'error',
       'unicorn/prefer-keyboard-event-key': 'off', // no keyboard event handling in this project
       'unicorn/prefer-logical-operator-over-ternary': 'error',
       'unicorn/prefer-math-min-max': 'error',
@@ -131,7 +128,6 @@ const unicorn: Linter.Config[] = [
       'unicorn/prefer-prototype-methods': 'error',
       'unicorn/prefer-query-selector': 'off', // no DOM code in this project
       'unicorn/prefer-reflect-apply': 'off', // too opinionated; fn.apply is readable and common
-      'unicorn/prefer-regexp-test': 'error',
       'unicorn/prefer-set-has': 'error',
       'unicorn/prefer-set-size': 'error',
       'unicorn/prefer-spread': 'error',

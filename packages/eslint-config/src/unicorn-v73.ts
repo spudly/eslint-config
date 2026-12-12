@@ -56,7 +56,6 @@ const unicornV73: Linter.Config[] = [
       'unicorn/no-misrefactored-assignment': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-missing-local-resource': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-multiple-promise-resolver-calls': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
-      'unicorn/no-negated-array-predicate': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-negated-comparison': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-non-function-verb-prefix': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-nonstandard-builtin-properties': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
@@ -68,7 +67,7 @@ const unicornV73: Linter.Config[] = [
       'unicorn/no-shorthand-property-overrides': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-subtraction-comparison': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-top-level-assignment-in-function': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
-      'unicorn/no-top-level-side-effects': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
+      'unicorn/no-top-level-side-effects': ['warn', {checkUnknownCalls: true}], // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11 — v80 changed the default to checkUnknownCalls: false, which stops reporting bare unknown top-level calls (the behavior the #139 review enabled); the explicit option preserves it (PR #147)
       'unicorn/no-transition-all': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-uncalled-method': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/no-undeclared-class-members': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11

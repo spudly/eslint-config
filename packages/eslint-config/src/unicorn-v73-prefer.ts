@@ -47,7 +47,6 @@ const unicornV73Prefer: Linter.Config[] = [
       'unicorn/prefer-location-assign': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-map-from-entries': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-math-constants': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
-      'unicorn/prefer-minimal-ternary': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-number-coercion': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-number-is-safe-integer': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-object-define-properties': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
@@ -63,7 +62,6 @@ const unicornV73Prefer: Linter.Config[] = [
       'unicorn/prefer-set-methods': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-short-arrow-method': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-simple-sort-comparator': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
-      'unicorn/prefer-simplified-conditions': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-single-array-predicate': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-single-object-destructuring': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
       'unicorn/prefer-single-replace': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11

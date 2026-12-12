@@ -9,7 +9,10 @@ Forbids side effects at the top level of a module that has exports, so importing
 ```js
 {
   // ...
-  'unicorn/no-top-level-side-effects': 'warn',
+  'unicorn/no-top-level-side-effects': [
+    'warn',
+    {checkUnknownCalls: true},
+  ],
   // ...
 }
 ```
