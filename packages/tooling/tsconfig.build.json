@@ -6,7 +6,7 @@
     "outDir": "dist",
     "rootDir": "."
   },
-  "exclude": ["dist", "node_modules", "test"],
+  "exclude": ["dist", "node_modules", "test", "**/*.test.ts"],
   "extends": "./tsconfig.json",
   "include": ["cli.ts", "index.ts"]
 }

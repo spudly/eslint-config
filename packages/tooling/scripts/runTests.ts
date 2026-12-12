@@ -17,10 +17,18 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const testFiles = readdirSync(path.join(root, 'test'))
-  .filter(name => name.endsWith('.test.ts'))
-  .sort()
-  .map(name => path.join('test', name));
+// Test files live in test/ and colocated beside their module at the
+// package root (the spudly/require-colocated-files convention).
+const byName = (a: string, b: string): number => a.localeCompare(b);
+const testFiles = [
+  ...readdirSync(root)
+    .filter(name => name.endsWith('.test.ts'))
+    .sort(byName),
+  ...readdirSync(path.join(root, 'test'))
+    .filter(name => name.endsWith('.test.ts'))
+    .sort(byName)
+    .map(name => path.join('test', name)),
+].sort(byName);
 if (testFiles.length === 0) {
   process.stderr.write('runTests: no test/*.test.ts files found.\n');
   process.exit(1);

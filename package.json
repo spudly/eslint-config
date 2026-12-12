@@ -26,6 +26,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "precommit:affected-tests": "tsx packages/tooling/cli.ts affected-tests --staged",
     "check-drift": "tsx packages/tooling/cli.ts check-drift",
+    "check-new-warnings": "tsx packages/tooling/cli.ts check-new-warnings",
     "lint:workflows": "tsx packages/tooling/cli.ts actionlint --staged",
     "jscpd": "jscpd",
     "knip": "knip"

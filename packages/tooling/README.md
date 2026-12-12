@@ -23,6 +23,11 @@ to execute.
   the standards drift check: the named list of contract pieces a repo
   is missing (required scripts, hook stages, the actionlint stage),
   empty when the repo carries the full contract.
+- `parseAddedLines(diff)` / `findNewWarnings(results, added, root)` /
+  `formatNewWarning(hit)` — the no-new-warnings gate (#138): parse a
+  unified diff into each file's added/changed line numbers, keep
+  only the ESLint warnings (severity 1) that fall on those lines,
+  and format each hit as `file:line:col warning … (rule)`.
 
 ## CLI (`spudly-tooling`)
 
@@ -30,12 +35,15 @@ to execute.
 spudly-tooling affected-tests --staged   # print affected test files
 spudly-tooling actionlint --staged       # lint staged workflow files
 spudly-tooling check-drift               # fail on standards drift
+spudly-tooling check-new-warnings        # fail on warnings on changed lines
 ```
 
 The contract every consumer carries:
 
 - a `precommit:affected-tests` script backed by the discovery
   primitive,
+- a `check-new-warnings` script backed by the diff-line gate, run in
+  CI on pull requests,
 - a lint-staged stage running the actionlint invocation for workflow
   files,
 - a husky `pre-commit` hook running lint-staged and a `commit-msg`

@@ -11,11 +11,26 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 
+export {
+  findNewWarnings,
+  formatNewWarning,
+  parseAddedLines,
+  parseEslintResults,
+} from './checkNewWarnings.js';
+export type {
+  EslintFileResult,
+  EslintMessage,
+  NewWarning,
+} from './checkNewWarnings.js';
+
 const TEST_FILE_PATTERN = /\.(?:test|spec)\.[^.]+$/;
 const WORKFLOW_PATTERN = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 
 /** Scripts every consumer repo must expose under the common contract. */
-export const REQUIRED_SCRIPTS: string[] = ['precommit:affected-tests'];
+export const REQUIRED_SCRIPTS: string[] = [
+  'precommit:affected-tests',
+  'check-new-warnings',
+];
 
 /** Hook stages every consumer repo must carry, by hook file name. */
 export const REQUIRED_HOOK_STAGES: Record<string, string[]> = {

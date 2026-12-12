@@ -6,8 +6,8 @@
  * - `actionlint [files...]` — lint the workflow files among the
  *   given (or staged) files; warn and succeed if actionlint is
  *   not installed, so a hook never blocks on a missing binary.
- * - `check-drift [root]` — verify a repo carries the common check
- *   contract; exit 1 with the named missing pieces when it does not.
+ * - `check-drift [root]` — verify the common check contract.
+ * - `check-new-warnings [--base <ref>]` — see the case below.
  */
 import {spawnSync} from 'node:child_process';
 
@@ -15,11 +15,23 @@ import {
   actionlintInvocation,
   checkDriftForRepo,
   findAffectedTests,
+  findNewWarnings,
+  formatNewWarning,
+  parseAddedLines,
+  parseEslintResults,
 } from './index.js';
 
 function git(args: string[]): string[] {
   const result = spawnSync('git', args, {encoding: 'utf8'});
   return result.status === 0 ? result.stdout.split('\n').filter(Boolean) : [];
+}
+
+function gitText(args: string[]): string | null {
+  const result = spawnSync('git', args, {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  return result.status === 0 ? result.stdout : null;
 }
 
 const [command, ...rest] = process.argv.slice(2);
@@ -75,9 +87,63 @@ switch (command) {
 
     break;
   }
+  // check-new-warnings (issue #138): run ESLint with the JSON
+  // formatter and fail on any warning that falls on a line the
+  // diff against the PR's merge base added or changed; warnings
+  // on untouched lines are ignored. The base ref defaults to
+  // $GITHUB_BASE_REF's origin branch, else origin/main.
+  case 'check-new-warnings': {
+    const baseIndex = rest.indexOf('--base');
+    const baseRef =
+      (baseIndex === -1 ? undefined : rest[baseIndex + 1]) ??
+      (process.env.GITHUB_BASE_REF
+        ? `origin/${process.env.GITHUB_BASE_REF}`
+        : 'origin/main');
+    const mergeBase = gitText(['merge-base', baseRef, 'HEAD'])?.trim();
+    const diff = mergeBase ? gitText(['diff', mergeBase, 'HEAD']) : null;
+    if (!mergeBase || diff === null) {
+      console.error(
+        `check-new-warnings: could not diff HEAD against ${baseRef} (no merge base, or git diff failed).`,
+      );
+      process.exitCode = 2;
+      break;
+    }
+    const eslint = spawnSync('npx', ['eslint', '.', '--format', 'json'], {
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    });
+    // ESLint exits 1 when it reports errors; its JSON is still the
+    // input this gate needs. Anything above 1 is a failed run.
+    if (eslint.error || eslint.status === null || eslint.status > 1) {
+      console.error(
+        `check-new-warnings: ESLint failed to run (${eslint.error?.message ?? `exit ${eslint.status}`}).`,
+      );
+      if (eslint.stderr) {
+        console.error(eslint.stderr);
+      }
+      process.exitCode = 2;
+      break;
+    }
+    const hits = findNewWarnings(
+      parseEslintResults(eslint.stdout),
+      parseAddedLines(diff),
+      process.cwd(),
+    );
+    if (hits.length > 0) {
+      console.error('New ESLint warnings on changed lines:');
+      for (const hit of hits) {
+        console.error(formatNewWarning(hit));
+      }
+      process.exitCode = 1;
+    } else {
+      console.log('No new ESLint warnings on changed lines.');
+    }
+
+    break;
+  }
   default: {
     console.error(
-      'Usage: spudly-tooling <affected-tests|actionlint|check-drift> [--staged] [files...]',
+      'Usage: spudly-tooling <affected-tests|actionlint|check-drift|check-new-warnings> [--staged] [files...]',
     );
     process.exit(2);
   }

@@ -31,7 +31,11 @@ jobs:
       # (the lockfile has no GitHub Packages resolutions and no @spudly/*
       # dependencies), so no package read is needed.
     steps:
+      # fetch-depth 0: check-new-warnings needs the PR's merge base
+      # against its target branch, which a shallow checkout lacks.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -44,6 +48,12 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run check-drift
+      # No new ESLint warnings on changed lines (#138): warnings on
+      # untouched lines are ignored; the plain lint step below still
+      # reports everything and gates errors.
+      - name: Check for new ESLint warnings on changed lines
+        if: github.event_name == 'pull_request'
+        run: npm run check-new-warnings
       - run: npm run typecheck
       - run: npm run build
       - run: npm test

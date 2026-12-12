@@ -13,5 +13,12 @@
     "types": ["node"]
   },
   "exclude": ["node_modules"],
-  "include": ["cli.ts", "index.ts", "test", "scripts"]
+  "include": [
+    "cli.ts",
+    "index.ts",
+    "checkNewWarnings.ts",
+    "checkNewWarnings.test.ts",
+    "test",
+    "scripts"
+  ]
 }
