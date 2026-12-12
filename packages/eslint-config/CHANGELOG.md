@@ -1,5 +1,24 @@
 # @spudly/eslint-config
 
+## 1.1.0
+
+### Minor Changes
+
+- 06444eb: Add `spudly/require-colocated-files`, folded into the `base`
+  export at `'warn'`: every non-test source module must have a
+  colocated unit test (`<name>.test.<ext>`, with the established
+  `.test.e2e.<ext>` and `.spec.<ext>` conventions counting), and
+  every component module must additionally have a colocated
+  Storybook story (`<name>.stories.<ext>`). Test/story files,
+  pure type-only modules, and pure re-export modules are exempt;
+  platform-specific modules share the base module's siblings.
+  Options are the `tests` and `stories` toggles and an `ignore`
+  array of path globs for a host's current gap list.
+
+### Patch Changes
+
+- c19a89c: Ship the `jsx-no-literals` stories/tests exclusion in the shared config (issue #143, promoting eciperay#1125): the `react` export now turns `spudly/no-literals` off for `**/*.stories.{ts,tsx,jsx}`, `**/*.test.{ts,tsx,js,jsx}`, `**/*.spec.{ts,tsx,js,jsx}`, and `**/__tests__/**/*.{ts,tsx,js,jsx}`, so consuming repos inherit the exclusion by version bump instead of wiring it locally. Source files are unaffected — the same literals still warn there.
+
 ## 1.0.2
 
 ### Patch Changes
