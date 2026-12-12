@@ -1,4 +1,4 @@
-# Rule: unicorn/no-array-for-each
+# Rule: unicorn/no-for-each
 
 ## Rule Description
 
@@ -9,7 +9,7 @@ Forbids Array#forEach in favor of for...of, which supports break/continue/await 
 ```js
 {
   // ...
-  'unicorn/no-array-for-each': 'error',
+  'unicorn/no-for-each': 'error',
   // ...
 }
 ```

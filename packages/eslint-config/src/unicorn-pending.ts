@@ -16,18 +16,24 @@ const unicornPending: Linter.Config[] = [
     rules: {
       // eslint-plugin-unicorn 65 additions
       'unicorn/better-dom-traversing': 'off',
+      'unicorn/comment-content': 'off', // polices comment prose; not in unicorn's recommended set — comment discipline here is owned by spudly/max-comment-lines (length), not content
+      'unicorn/consistent-arrow-return-style': 'off', // pure return-style formatting, not in unicorn's recommended set; 2,272 existing hits of churn for no correctness gain
       'unicorn/consistent-assert': 'off',
       'unicorn/consistent-compound-words': 'off',
       'unicorn/consistent-date-clone': 'off',
+      'unicorn/consistent-function-style': 'off', // overlaps spudly/component-declaration, which already governs component function style where it matters
       'unicorn/consistent-json-file-read': 'off',
       'unicorn/consistent-template-literal-escape': 'off',
       'unicorn/dom-node-dataset': 'off',
+      'unicorn/id-match': 'off', // identifier naming is deliberately unpoliced in this config (filename-case covers file names instead)
       'unicorn/isolated-functions': 'off',
+      'unicorn/iteration-fallback-style': 'off', // niche loop-source style, not in unicorn's recommended set; not worth policing how optional loop sources are written
       'unicorn/no-accessor-recursion': 'off',
       'unicorn/no-array-fill-with-reference-type': 'off',
       'unicorn/no-array-from-fill': 'off',
       'unicorn/no-array-reverse': 'off',
       'unicorn/no-array-sort': 'off',
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off', // comment formatting, not in unicorn's recommended set; 2,976 existing hits would be a formatting migration, and comment discipline here is owned by spudly/max-comment-lines
       'unicorn/no-blob-to-file': 'off',
       'unicorn/no-canvas-to-image': 'off',
       'unicorn/no-confusing-array-splice': 'off',
@@ -36,6 +42,7 @@ const unicornPending: Linter.Config[] = [
       'unicorn/no-immediate-mutation': 'off',
       'unicorn/no-incorrect-query-selector': 'off',
       'unicorn/no-instanceof-builtins': 'error', // successor to 'unicorn/no-instanceof-array' (deprecated in unicorn 65; covers more cases) — kept at 'error' to preserve its enforcement
+      'unicorn/no-invalid-argument-count': 'off', // TypeScript enforces this for us (Stephen, 2026-12-11 #139 review)
       'unicorn/no-invalid-file-input-accept': 'off',
       'unicorn/no-late-current-target-access': 'off',
       'unicorn/no-manually-wrapped-comments': 'off',
@@ -49,10 +56,12 @@ const unicornPending: Linter.Config[] = [
       'unicorn/no-useless-collection-argument': 'off',
       'unicorn/no-useless-error-capture-stack-trace': 'off',
       'unicorn/no-useless-iterator-to-array': 'off',
+      'unicorn/no-useless-recursion': 'off', // added in v73 but not covered by Stephen's 2026-12-11 #139 review — off pending individual evaluation
       'unicorn/prefer-array-last-methods': 'off',
       'unicorn/prefer-bigint-literals': 'off',
       'unicorn/prefer-class-fields': 'off',
       'unicorn/prefer-classlist-toggle': 'off',
+      'unicorn/prefer-else-if': 'off', // style only: forcing adjacent ifs into else-if chains gives no correctness gain, and separate ifs often read clearer
       'unicorn/prefer-get-or-insert-computed': 'off',
       'unicorn/prefer-https': 'off',
       'unicorn/prefer-import-meta-properties': 'off',
@@ -69,6 +78,7 @@ const unicornPending: Linter.Config[] = [
       'unicorn/prefer-string-pad-start-end': 'off',
       'unicorn/prefer-string-repeat': 'off',
       'unicorn/require-css-escape': 'off',
+      'unicorn/require-frontmatter-fields': 'off', // YAML frontmatter requirements are outside this config's JS/TS scope; nothing here lints content markdown
       'unicorn/require-module-attributes': 'off',
       'unicorn/require-module-specifiers': 'off',
       'unicorn/require-passive-events': 'off',
