@@ -93,15 +93,16 @@ test('no-classname-outside-components: other attributes are untouched', () => {
 // Eciperay's section 10a block shape, sourcing the rule from the
 // shared export: app/web TSX files, components and test files
 // carved out by `ignores:`, severity overridden to 'error'.
-const eciperayConsumed: LinterTypes.Config[] =
-  noClassnameOutsideComponents.map(block => ({
+const eciperayConsumed: LinterTypes.Config[] = noClassnameOutsideComponents.map(
+  block => ({
     ...block,
     files: ['packages/app/src/**/*.tsx', 'packages/web/src/**/*.tsx'],
     ignores: ['**/src/components/**', '**/*.test.tsx'],
     rules: {
       'spudly/no-classname-outside-components': 'error' as const,
     },
-  }));
+  }),
+);
 
 test('no-classname-outside-components: forbids className in pages and screens (Eciperay cases)', () => {
   assert.deepEqual(messageIds(`<div className="x" />`, eciperayConsumed), [
