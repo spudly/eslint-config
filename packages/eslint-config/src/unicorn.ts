@@ -109,7 +109,7 @@ const unicorn: Linter.Config[] = [
       'unicorn/prefer-export-from': 'error',
       'unicorn/prefer-global-this': 'off', // no cross-environment global access needed
       'unicorn/prefer-keyboard-event-key': 'off', // no keyboard event handling in this project
-      'unicorn/prefer-logical-operator-over-ternary': 'error',
+      'unicorn/prefer-logical-operator-over-ternary': 'off', // disabled by Stephen 2026-12-12 (v80 review): ternary form stays acceptable; flagged sites are not rewritten
       'unicorn/prefer-math-min-max': 'error',
       'unicorn/prefer-math-trunc': 'error',
       'unicorn/prefer-modern-dom-apis': 'off', // no DOM code in this project
@@ -149,13 +149,13 @@ const unicorn: Linter.Config[] = [
     },
   },
 
-/**
- * Unicorn rules enabled by the v73 bump review (issue #139), A–N.
- *
- * Every rule here was decided individually by Stephen on 2026-12-11
- * (issue #139): enabled at 'warn', auto-upgrading to 'error' on
- * 2027-01-11. See each entry's inline comment.
- */
+  /**
+   * Unicorn rules enabled by the v73 bump review (issue #139), A–N.
+   *
+   * Every rule here was decided individually by Stephen on 2026-12-11
+   * (issue #139): enabled at 'warn', auto-upgrading to 'error' on
+   * 2027-01-11. See each entry's inline comment.
+   */
   {
     files: ['**/*.{ts,tsx,js,jsx,cjs,mjs}'],
     plugins: {unicorn: unicornPlugin},
@@ -256,13 +256,13 @@ const unicorn: Linter.Config[] = [
     rules: {'unicorn/max-nested-calls': 'off'},
   },
 
-/**
- * Unicorn rules enabled by the v73 bump review (issue #139), O–S.
- *
- * Every rule here was decided individually by Stephen on 2026-12-11
- * (issue #139): enabled at 'warn', auto-upgrading to 'error' on
- * 2027-01-11. See each entry's inline comment.
- */
+  /**
+   * Unicorn rules enabled by the v73 bump review (issue #139), O–S.
+   *
+   * Every rule here was decided individually by Stephen on 2026-12-11
+   * (issue #139): enabled at 'warn', auto-upgrading to 'error' on
+   * 2027-01-11. See each entry's inline comment.
+   */
   {
     files: ['**/*.{ts,tsx,js,jsx,cjs,mjs}'],
     plugins: {unicorn: unicornPlugin},
@@ -342,20 +342,20 @@ const unicorn: Linter.Config[] = [
   // check-rules deprecated policy (Stephen's 2026-12-12
   // rule-reconciliation directive for the v80 bump, PR #147).
 
-/**
- * Unicorn rules added by eslint-plugin-unicorn v80 (the v73 -> v80
- * Dependabot bump, PR #147), reconciled per Stephen's 2026-12-12
- * rule-reconciliation directive: every new rule gets an explicit
- * entry, new JS rules start at 'warn' (auto-upgrade to 'error' on
- * 2027-01-12, a month out, per the new-rule severity process), and
- * deprecated rules are carried to their replacements at the old
- * severity (see the pending section below for
- * no-unused-array-method-return -> no-unused-builtin-method-return)
- * or removed when they moved out of the plugin
- * (prefer-explicit-viewport-units moved to eslint-cssicorn, which
- * this package does not compose — its CSS-scoped block is gone from
- * the v73 prefer section above).
- */
+  /**
+   * Unicorn rules added by eslint-plugin-unicorn v80 (the v73 -> v80
+   * Dependabot bump, PR #147), reconciled per Stephen's 2026-12-12
+   * rule-reconciliation directive: every new rule gets an explicit
+   * entry, new JS rules start at 'warn' (auto-upgrade to 'error' on
+   * 2027-01-12, a month out, per the new-rule severity process), and
+   * deprecated rules are carried to their replacements at the old
+   * severity (see the pending section below for
+   * no-unused-array-method-return -> no-unused-builtin-method-return)
+   * or removed when they moved out of the plugin
+   * (prefer-explicit-viewport-units moved to eslint-cssicorn, which
+   * this package does not compose — its CSS-scoped block is gone from
+   * the v73 prefer section above).
+   */
   {
     files: ['**/*.{ts,tsx,js,jsx,cjs,mjs}'],
     plugins: {unicorn: unicornPlugin},
@@ -373,7 +373,7 @@ const unicorn: Linter.Config[] = [
       'unicorn/no-invalid-style-set-property': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/no-invalid-temporal-arithmetic': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/no-invalid-url-protocol-comparison': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
-      'unicorn/no-leading-empty-lines': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
+      'unicorn/no-leading-empty-lines': 'off', // left off by Stephen's 2026-12-12 v80 rule review: redundant with Prettier
       'unicorn/no-prevent-default-in-passive-listener': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/no-repeated-call-wrappers': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/no-unnecessary-default-arguments': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
@@ -388,7 +388,7 @@ const unicorn: Linter.Config[] = [
       'unicorn/prefer-iterator-zip': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/prefer-json-import': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/prefer-literal-ascii': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
-      'unicorn/prefer-options-parameter': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
+      'unicorn/prefer-options-parameter': 'off', // left off by Stephen's 2026-12-12 v80 rule review
       'unicorn/prefer-promise-static-methods': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/prefer-regexp-exec': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
       'unicorn/prefer-short-escape-sequences': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-12
@@ -412,35 +412,35 @@ const unicorn: Linter.Config[] = [
     },
   },
 
-/**
- * Unicorn rules added by the Oct 2026 dependency updates.
- *
- * Disabled pending individual evaluation, which preserves prior
- * lint behavior exactly (none of them were applied before).
- *
- * This block also holds the nine previously enabled rules that
- * eslint-plugin-unicorn v80 wraps in `checkVueTemplate` (PR #147,
- * verified 2026-12-12): explicit-length-check,
- * no-instanceof-builtins, no-negated-array-predicate,
- * prefer-array-some, prefer-includes, prefer-minimal-ternary,
- * prefer-regexp-test, prefer-simplified-conditions, and
- * require-spread-parentheses. In v80 those are the only
- * checkVueTemplate rules this config enabled (the tenth,
- * number-literal-case, is already 'off' in the main block above),
- * and every one of them crashes on load under ESLint 10.16 in this
- * repo's test/CI environment: the wrapper's `create` returns
- * listeners, and when the plugin is loaded through the tsx loader
- * (which gives unicorn's internal create-conversion a second module
- * instance, so its already-wrapped marker is not seen) that return
- * trips unicorn's own assertion — "Rule `create` function should
- * return `undefined`, please use `context.on()` instead of return
- * listeners" — failing every test that lints with the base config.
- * They are 'off' pending an upstream fix for the wrapper; each
- * entry records the severity to restore when that lands. Their
- * per-rule fixtures under test/rules/unicorn/ were removed with
- * them (fixtures exist only for enabled rules) and return with
- * the restore.
- */
+  /**
+   * Unicorn rules added by the Oct 2026 dependency updates.
+   *
+   * Disabled pending individual evaluation, which preserves prior
+   * lint behavior exactly (none of them were applied before).
+   *
+   * This block also holds the nine previously enabled rules that
+   * eslint-plugin-unicorn v80 wraps in `checkVueTemplate` (PR #147,
+   * verified 2026-12-12): explicit-length-check,
+   * no-instanceof-builtins, no-negated-array-predicate,
+   * prefer-array-some, prefer-includes, prefer-minimal-ternary,
+   * prefer-regexp-test, prefer-simplified-conditions, and
+   * require-spread-parentheses. In v80 those are the only
+   * checkVueTemplate rules this config enabled (the tenth,
+   * number-literal-case, is already 'off' in the main block above),
+   * and every one of them crashes on load under ESLint 10.16 in this
+   * repo's test/CI environment: the wrapper's `create` returns
+   * listeners, and when the plugin is loaded through the tsx loader
+   * (which gives unicorn's internal create-conversion a second module
+   * instance, so its already-wrapped marker is not seen) that return
+   * trips unicorn's own assertion — "Rule `create` function should
+   * return `undefined`, please use `context.on()` instead of return
+   * listeners" — failing every test that lints with the base config.
+   * They are 'off' pending an upstream fix for the wrapper; each
+   * entry records the severity to restore when that lands. Their
+   * per-rule fixtures under test/rules/unicorn/ were removed with
+   * them (fixtures exist only for enabled rules) and return with
+   * the restore.
+   */
   {
     files: ['**/*.{ts,tsx,js,jsx,cjs,mjs}'],
     plugins: {unicorn: unicornPlugin},

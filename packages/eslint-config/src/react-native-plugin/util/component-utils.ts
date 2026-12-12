@@ -140,17 +140,19 @@ function predicateUtils(sourceCode: SourceCode): Partial<ComponentUtils> {
     isES5Component(node) {
       if (!node.parent) return false;
       const callee = nodeChild(node.parent, 'callee');
-      if (!callee) return false;
-      return /^(React\.)?createClass$/.test(
-        sourceCode.getText(toEslintNode(callee)),
-      );
+      return callee
+        ? /^(React\.)?createClass$/.test(
+            sourceCode.getText(toEslintNode(callee)),
+          )
+        : false;
     },
     isES6Component(node) {
       const superClass = nodeChild(node, 'superClass');
-      if (!superClass) return false;
-      return /^(React\.)?(Pure)?Component$/.test(
-        sourceCode.getText(toEslintNode(superClass)),
-      );
+      return superClass
+        ? /^(React\.)?(Pure)?Component$/.test(
+            sourceCode.getText(toEslintNode(superClass)),
+          )
+        : false;
     },
     isReturningJSX,
   };

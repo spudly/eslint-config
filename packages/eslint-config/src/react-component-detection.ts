@@ -85,16 +85,16 @@ export function annotationPath(annotation: AstNode): string[] | undefined {
 
 export function isFcAnnotation(annotation: AstNode): boolean {
   const path = annotationPath(annotation);
-  if (!path) return false;
-  return (
-    (path.length === 1 && path[0] === 'FC') ||
-    (path.length === 2 && path[0] === 'React' && path[1] === 'FC')
-  );
+  return path
+    ? (path.length === 1 && path[0] === 'FC') ||
+        (path.length === 2 && path[0] === 'React' && path[1] === 'FC')
+    : false;
 }
 
 export function hasTypeParameters(fn: AstNode): boolean {
-  if (!isAstNode(fn)) return false;
-  return hasProp(fn, 'typeParameters') || hasProp(fn, 'typeParams');
+  return isAstNode(fn)
+    ? hasProp(fn, 'typeParameters') || hasProp(fn, 'typeParams')
+    : false;
 }
 
 /**
@@ -117,13 +117,11 @@ export function isComponentFunction(fn: AstNode): boolean {
       return false;
     }
     const annotation = nodeChild(id, 'typeAnnotation');
-    if (annotation && isFcAnnotation(annotation)) return true;
-    return returnsJsx(fn);
+    return annotation && isFcAnnotation(annotation) ? true : returnsJsx(fn);
   }
   const id = nodeChild(fn, 'id');
   const name = id ? stringProp(id, 'name') : undefined;
-  if (!name || !isPascalCase(name)) return false;
-  return returnsJsx(fn);
+  return name && isPascalCase(name) ? returnsJsx(fn) : false;
 }
 
 /**
@@ -139,15 +137,12 @@ export function isExportedDeclaration(
 ): boolean {
   const parent = node.parent;
   const grandparent = parent?.parent;
-  if (
-    parent?.type === 'ExportNamedDeclaration' ||
+  return parent?.type === 'ExportNamedDeclaration' ||
     parent?.type === 'ExportDefaultDeclaration' ||
     grandparent?.type === 'ExportNamedDeclaration' ||
     grandparent?.type === 'ExportDefaultDeclaration'
-  ) {
-    return true;
-  }
-  return exportedNames.has(name);
+    ? true
+    : exportedNames.has(name);
 }
 
 /** Collect the local names a statement exports through a specifier list. */

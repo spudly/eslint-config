@@ -49,10 +49,9 @@ export function companionBaseOf(fileName: string): string | null {
     return test[1];
   }
   const stories = STORIES_FILE.exec(fileName);
-  if (stories?.[1] !== undefined && SOURCE_EXTENSIONS.has(stories[2] ?? '')) {
-    return stories[1];
-  }
-  return null;
+  return stories?.[1] !== undefined && SOURCE_EXTENSIONS.has(stories[2] ?? '')
+    ? stories[1]
+    : null;
 }
 
 function readSnapshotFiles(directory: string): string[] {

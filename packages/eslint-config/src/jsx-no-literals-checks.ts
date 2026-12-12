@@ -63,8 +63,9 @@ export function isViableTextNode(
   }
   const parent = getParentIgnoringBinaryExpressions(node);
   const standard = isStandardJSXNode(node, resolvedConfig, parent);
-  if (resolvedConfig.noStrings) return standard;
-  return standard && parent.type !== 'JSXExpressionContainer';
+  return resolvedConfig.noStrings
+    ? standard
+    : standard && parent.type !== 'JSXExpressionContainer';
 }
 
 function overrideForAncestor(
@@ -79,13 +80,10 @@ function overrideForAncestor(
   const ancestorConfig = ancestor.compoundName
     ? (config.elementOverrides[ancestor.compoundName] ?? ancestorElements)
     : ancestorElements;
-  if (
-    ancestorConfig &&
+  return ancestorConfig &&
     (isClosestJSXAncestor || ancestorConfig.applyToNestedElements)
-  ) {
-    return ancestorConfig;
-  }
-  return undefined;
+    ? ancestorConfig
+    : undefined;
 }
 
 /**

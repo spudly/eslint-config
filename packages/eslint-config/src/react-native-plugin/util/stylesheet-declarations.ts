@@ -123,8 +123,9 @@ function getStyleSheetName(node: unknown): string | undefined {
 }
 
 function getStyleDeclarations(node: unknown): AstNode[] {
-  if (!isAstNode(node)) return [];
-  return firstArgumentProperties(node).filter(p => p.type === 'Property');
+  return isAstNode(node)
+    ? firstArgumentProperties(node).filter(p => p.type === 'Property')
+    : [];
 }
 
 function getPropertiesChunks(properties: unknown): AstNode[][] {

@@ -51,15 +51,14 @@ export function derivesFromReaddir(
       ? derivesFromReaddir(init, variables, enumeratorHelpers, depth + 1)
       : false;
   }
-  if (node.type === 'MemberExpression') {
-    return derivesFromReaddir(
-      nodeChild(node, 'object'),
-      variables,
-      enumeratorHelpers,
-      depth + 1,
-    );
-  }
-  return false;
+  return node.type === 'MemberExpression'
+    ? derivesFromReaddir(
+        nodeChild(node, 'object'),
+        variables,
+        enumeratorHelpers,
+        depth + 1,
+      )
+    : false;
 }
 
 export function isLegitTarget(fragments: string[]): boolean {

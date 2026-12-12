@@ -64,14 +64,11 @@ export function arrowName(node: AstNode): string | undefined {
 function forLoopRight(node: AstNode): AstNode | undefined {
   const parent = node.parent;
   const grandparent = parent?.parent;
-  if (
-    grandparent &&
+  return grandparent &&
     (grandparent.type === 'ForOfStatement' ||
       grandparent.type === 'ForInStatement')
-  ) {
-    return nodeChild(grandparent, 'right');
-  }
-  return undefined;
+    ? nodeChild(grandparent, 'right')
+    : undefined;
 }
 
 function patternInit(node: AstNode): AstNode | undefined {

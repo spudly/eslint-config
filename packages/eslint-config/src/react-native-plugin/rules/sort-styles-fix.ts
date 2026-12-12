@@ -43,13 +43,12 @@ function buildFix(ctx: SortContext, array: AstNode[]) {
     return array
       .map((item, i) => {
         const sortedItem = sortedArray[i];
-        if (sortedItem && item !== sortedItem) {
-          return fixer.replaceText(
-            toEslintNode(item),
-            ctx.sourceCode.getText(toEslintNode(sortedItem)),
-          );
-        }
-        return null;
+        return sortedItem && item !== sortedItem
+          ? fixer.replaceText(
+              toEslintNode(item),
+              ctx.sourceCode.getText(toEslintNode(sortedItem)),
+            )
+          : null;
       })
       .filter(Boolean) as ReturnType<typeof fixer.replaceText>[];
   };

@@ -71,14 +71,11 @@ export function requireSource(node: AstNode | undefined): string | undefined {
   if (node?.type !== 'CallExpression') return undefined;
   const callee = nodeChild(node, 'callee');
   const firstArg = nodeChildren(node, 'arguments')[0];
-  if (
-    callee?.type === 'Identifier' &&
+  return callee?.type === 'Identifier' &&
     stringProp(callee, 'name') === 'require' &&
     firstArg?.type === 'Literal'
-  ) {
-    return stringProp(firstArg, 'value');
-  }
-  return undefined;
+    ? stringProp(firstArg, 'value')
+    : undefined;
 }
 
 /** The property name a member expression accesses, if static. */

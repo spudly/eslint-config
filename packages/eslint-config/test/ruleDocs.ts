@@ -165,6 +165,7 @@ export function ruleIdForPath(relativePath: string) {
   // segment and the rule is the rest.
   const parts = relativePath.split('/');
   const file = (parts.at(-1) ?? '').replace(/\.md$/, '');
-  if (parts.at(-2) === 'core') return file;
-  return `${parts[0] ?? ''}/${[...parts.slice(1, -1), file].join('/')}`;
+  return parts.at(-2) === 'core'
+    ? file
+    : `${parts[0] ?? ''}/${[...parts.slice(1, -1), file].join('/')}`;
 }

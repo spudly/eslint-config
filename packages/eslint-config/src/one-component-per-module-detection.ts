@@ -82,8 +82,7 @@ function componentOfVariable(node: AstNode): {name?: string} | null {
     const declared = annotation ? isFcAnnotation(annotation) : false;
     return declared || returnsJsx(init) ? {name} : null;
   }
-  if (wrapsComponent(init)) return {name};
-  return null;
+  return wrapsComponent(init) ? {name} : null;
 }
 
 /**

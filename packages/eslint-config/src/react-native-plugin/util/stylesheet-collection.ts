@@ -97,8 +97,7 @@ function collectColorLiterals(
   node: unknown,
   context: Rule.RuleContext,
 ): StyleExpression[] {
-  if (!isAstNode(node)) return [];
-  return collectColorLiteralsInNode(node, context);
+  return isAstNode(node) ? collectColorLiteralsInNode(node, context) : [];
 }
 
 export const collectionHelpers = {
