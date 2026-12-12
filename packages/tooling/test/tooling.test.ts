@@ -64,6 +64,7 @@ const COMPLETE = {
   packageJson: {
     'lint-staged': {'*.{yml,yaml}': ['spudly-tooling actionlint']},
     'scripts': {
+      'check-new-warnings': 'spudly-tooling check-new-warnings',
       'precommit:affected-tests': 'spudly-tooling affected-tests --staged',
     },
   },
@@ -76,6 +77,7 @@ test('a repo carrying the full contract has no drift', () => {
 test('drift names each missing piece', () => {
   const missing = checkDrift({hooks: {}, packageJson: {}});
   assert.ok(missing.some(entry => entry.includes('precommit:affected-tests')));
+  assert.ok(missing.some(entry => entry.includes('check-new-warnings')));
   assert.ok(missing.some(entry => entry.includes('actionlint')));
   assert.ok(missing.some(entry => entry.includes('.husky/pre-commit')));
   assert.ok(missing.some(entry => entry.includes('.husky/commit-msg')));
