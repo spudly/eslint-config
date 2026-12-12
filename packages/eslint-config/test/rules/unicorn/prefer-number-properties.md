@@ -25,11 +25,11 @@ Prefers Number.* properties (parseInt, isNaN, MAX_VALUE, ...) over the global eq
 ## Bad
 
 ```js
-const count = parseInt(text, 10);
+const nan = isNaN(value);
 ```
 
 ## Good
 
 ```js
-const count = Number.parseInt(text, 10);
+const nan = Number.isNaN(value);
 ```

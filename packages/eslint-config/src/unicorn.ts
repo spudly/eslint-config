@@ -2,6 +2,8 @@ import unicornPlugin from 'eslint-plugin-unicorn';
 import type {Linter} from 'eslint';
 
 import unicornPending from './unicorn-pending.js';
+import unicornV73 from './unicorn-v73.js';
+import unicornV73Prefer from './unicorn-v73-prefer.js';
 
 /**
  * unicorn rules for all packages.
@@ -47,20 +49,21 @@ const unicorn: Linter.Config[] = [
         },
       ],
       'unicorn/import-style': 'off', // too opinionated about named vs default vs namespace imports
+      'unicorn/name-replacements': 'off', // renamed from 'unicorn/prevent-abbreviations' in eslint-plugin-unicorn v73 (issue #139) — carried over at 'off': too aggressive; blocks common patterns like req, res, params, fn, i
       'unicorn/new-for-builtins': 'error',
       'unicorn/no-abusive-eslint-disable': 'error',
       'unicorn/no-anonymous-default-export': 'off', // React components often use anonymous arrow functions
       'unicorn/no-array-callback-reference': 'off', // too strict; point-free style is valid functional programming
-      'unicorn/no-array-for-each': 'error',
       'unicorn/no-array-method-this-argument': 'error',
       'unicorn/no-array-reduce': 'off', // reduce is valid functional programming; we allow it
       'unicorn/no-await-expression-member': 'error',
       'unicorn/no-await-in-promise-methods': 'error',
+      'unicorn/no-barrel-files': 'warn', // warn-first per Stephen's 2026-12-11 directive; promotion to 'error' is a later decision (max-comment-lines pattern)
       'unicorn/no-console-spaces': 'error',
       'unicorn/no-document-cookie': 'off', // no browser/DOM code in this project
       'unicorn/no-empty-file': 'error',
+      'unicorn/no-for-each': 'error', // renamed from 'unicorn/no-array-for-each' in eslint-plugin-unicorn v73 (issue #139) — carried over at 'error'
       'unicorn/no-for-loop': 'error',
-      'unicorn/no-hex-escape': 'error',
       'unicorn/no-invalid-fetch-options': 'off', // no browser fetch API usage in this project
       'unicorn/no-invalid-remove-event-listener': 'off', // no DOM event listener code in this project
       'unicorn/no-keyword-prefix': 'off', // too opinionated; `newItem` and `classNames` are valid names
@@ -141,7 +144,6 @@ const unicorn: Linter.Config[] = [
       'unicorn/prefer-ternary': 'error',
       'unicorn/prefer-top-level-await': 'off', // not compatible with Jest test environment and some RN bootstrap patterns
       'unicorn/prefer-type-error': 'error',
-      'unicorn/prevent-abbreviations': 'off', // too aggressive; blocks common patterns like req, res, params, fn, i
       'unicorn/relative-url-style': 'error',
       'unicorn/require-array-join-separator': 'error',
       'unicorn/require-number-to-fixed-digits-argument': 'error',
@@ -154,6 +156,8 @@ const unicorn: Linter.Config[] = [
     },
   },
 
+  ...unicornV73,
+  ...unicornV73Prefer,
   ...unicornPending,
 ];
 
