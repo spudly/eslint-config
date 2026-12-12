@@ -22,6 +22,40 @@ export type ColocatedOptions = {
   ignore?: string[];
 };
 
+async function writeFixtureFiles(
+  root: string,
+  files: Record<string, string>,
+) {
+  for (const [relative, content] of Object.entries(files)) {
+    const full = path.join(root, relative);
+    await mkdir(path.dirname(full), {recursive: true});
+    await writeFile(full, content);
+  }
+}
+
+function createEslint(root: string, options: ColocatedOptions) {
+  const ruleEntry: Linter.RuleEntry = ['warn', options];
+  return new ESLint({
+    cwd: root,
+    overrideConfigFile: true,
+    overrideConfig: [
+      {
+        files: ['**/*.{ts,tsx,js,jsx}'],
+        plugins: {spudly: spudlyPlugin},
+        languageOptions: {
+          parser: tseslint.parser as unknown as Linter.Parser,
+          parserOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            ecmaFeatures: {jsx: true},
+          },
+        },
+        rules: {[RULE]: ruleEntry},
+      },
+    ],
+  });
+}
+
 export async function colocatedMessages(
   files: Record<string, string>,
   targets: string[],
@@ -29,31 +63,8 @@ export async function colocatedMessages(
 ) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'require-colocated-'));
   try {
-    for (const [relative, content] of Object.entries(files)) {
-      const full = path.join(root, relative);
-      await mkdir(path.dirname(full), {recursive: true});
-      await writeFile(full, content);
-    }
-    const ruleEntry: Linter.RuleEntry = ['warn', options];
-    const eslint = new ESLint({
-      cwd: root,
-      overrideConfigFile: true,
-      overrideConfig: [
-        {
-          files: ['**/*.{ts,tsx,js,jsx}'],
-          plugins: {spudly: spudlyPlugin},
-          languageOptions: {
-            parser: tseslint.parser as unknown as Linter.Parser,
-            parserOptions: {
-              ecmaVersion: 2022,
-              sourceType: 'module',
-              ecmaFeatures: {jsx: true},
-            },
-          },
-          rules: {[RULE]: ruleEntry},
-        },
-      ],
-    });
+    await writeFixtureFiles(root, files);
+    const eslint = createEslint(root, options);
     const results = await eslint.lintFiles(
       targets.map(target => path.join(root, target)),
     );

@@ -53,10 +53,10 @@ function siblingExists(
   bases: string[],
   kind: 'test' | 'stories',
 ): boolean {
-  const middle = kind === 'test' ? String.raw`(?:test|spec)` : 'stories';
+  const middle = kind === 'test' ? '(?:test|spec)' : 'stories';
   return bases.some(base => {
     const pattern = new RegExp(
-      `^${escapeRegExp(base)}\\.${middle}(?:\\.e2e)?\\.[^.]+$`,
+      String.raw`^${escapeRegExp(base)}\.${middle}(?:\.e2e)?\.[^.]+$`,
       'u',
     );
     return files.some(file => pattern.test(file));
@@ -93,8 +93,10 @@ function prepare(
   const options = (context.options[0] ?? {}) as RuleOptions;
   if (isAllowedFile(options.ignore ?? [], filename)) return null;
   const directory = path.dirname(filename);
-  const segments = path.relative(context.cwd, directory).split(path.sep);
-  if (segments.includes('test') || segments.includes('__tests__')) {
+  const segments = new Set(
+    path.relative(context.cwd, directory).split(path.sep),
+  );
+  if (segments.has('test') || segments.has('__tests__')) {
     return null;
   }
   if (isTypeOnlyModule(node) || isReExportModule(node)) return null;
@@ -157,7 +159,7 @@ const requireColocatedFilesRule: NonNullable<
   create(context) {
     return {
       Program(node: AstNode) {
-        checkProgram(context as RuleContext, node);
+        checkProgram(context, node);
       },
     };
   },

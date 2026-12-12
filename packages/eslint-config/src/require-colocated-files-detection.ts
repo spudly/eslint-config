@@ -72,7 +72,6 @@ function isReExportStatement(statement: AstNode): boolean {
 export function isReExportModule(program: AstNode): boolean {
   const body = nodeChildren(program, 'body');
   return (
-    body.length > 0 &&
     body.some(
       statement =>
         statement.type === 'ExportAllDeclaration' ||
