@@ -190,6 +190,76 @@ test('jsx-no-literals (in react): test files are exempt (issue #117)', () => {
   }
 });
 
+test('jsx-no-literals (in react): spec files are exempt (issue #143)', () => {
+  for (const filename of [
+    'Comp.spec.tsx',
+    'src/Comp.spec.jsx',
+    'src/Comp.spec.ts',
+    'src/Comp.spec.js',
+  ]) {
+    const ids = ruleIds(
+      'export const C = () => <div>Hello</div>;\n',
+      react,
+      filename,
+    );
+    assert.ok(
+      !ids.includes('spudly/no-literals'),
+      `${filename} got: ${ids.join(', ')}`,
+    );
+  }
+});
+
+test('jsx-no-literals (in react): files under __tests__ are exempt (issue #143)', () => {
+  for (const filename of [
+    'src/__tests__/Comp.tsx',
+    '__tests__/Comp.jsx',
+    'src/features/__tests__/helpers.ts',
+  ]) {
+    const ids = ruleIds(
+      'export const C = () => <div>Hello</div>;\n',
+      react,
+      filename,
+    );
+    assert.ok(
+      !ids.includes('spudly/no-literals'),
+      `${filename} got: ${ids.join(', ')}`,
+    );
+  }
+});
+
+test('jsx-no-literals (in react): story and test files lint clean under the promoted patterns (issue #143)', () => {
+  for (const filename of [
+    'Comp.stories.ts',
+    'Comp.stories.tsx',
+    'src/Comp.test.js',
+    'src/Comp.test.ts',
+  ]) {
+    const ids = ruleIds(
+      'export const C = () => <div>Hello</div>;\n',
+      react,
+      filename,
+    );
+    assert.ok(
+      !ids.includes('spudly/no-literals'),
+      `${filename} got: ${ids.join(', ')}`,
+    );
+  }
+});
+
+test('jsx-no-literals (in react): a source file with the same literal still errors (issue #143)', () => {
+  for (const filename of ['src/Comp.tsx', 'src/__tests__helpers/Comp.tsx']) {
+    const ids = ruleIds(
+      'export const C = () => <div>Hello</div>;\n',
+      react,
+      filename,
+    );
+    assert.ok(
+      ids.includes('spudly/no-literals'),
+      `${filename} got: ${ids.join(', ')}`,
+    );
+  }
+});
+
 test('jsx-no-literals (in react): non-story, non-test files still warn with the same literals (issue #117)', () => {
   const ids = ruleIds(
     'export const C = () => <div>Hello</div>;\n',
