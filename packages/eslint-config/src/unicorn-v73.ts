@@ -107,10 +107,7 @@ const unicornV73: Linter.Config[] = [
     // source files, 'off' for test files — follows the test-file block
     // pattern in base.ts (issue #29), with the *.test.* / *.spec.*
     // globs the decision names.
-    files: [
-      '**/*.test.{ts,js,tsx,jsx,cjs}',
-      '**/*.spec.{ts,js}',
-    ],
+    files: ['**/*.test.{ts,js,tsx,jsx,cjs}', '**/*.spec.{ts,js}'],
     plugins: {unicorn: unicornPlugin},
     rules: {'unicorn/max-nested-calls': 'off'},
   },

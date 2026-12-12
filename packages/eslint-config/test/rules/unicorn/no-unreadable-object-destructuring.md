@@ -22,7 +22,11 @@ Forbids object destructuring patterns so nested or renamed that the source of ea
 ## Bad
 
 ```js
-const {a: {b: {c: value}}} = source;
+const {
+  a: {
+    b: {c: value},
+  },
+} = source;
 ```
 
 ## Good
