@@ -261,6 +261,31 @@ Hand-written rules live in this package:
   folder (shared test helpers) are exempt. Because `.test.steps.md`
   files and snapshot images are never linted, they are enforced from
   a linted source sibling.
+- **`spudly/require-colocated-files`** (part of `base`, source
+  `src/require-colocated-files-rule.ts`, at `warn`) — every
+  non-test source module must have a colocated unit test
+  (`<name>.test.<ext>` beside the module; the established
+  `.test.e2e.<ext>` and `.spec.<ext>` conventions also count),
+  and every component module must additionally have a colocated
+  Storybook story (`<name>.stories.<ext>`) (issue #144). The
+  rule checks the filesystem for the expected siblings and
+  reports on the module when one is missing. Test files, story
+  files, and other non-source fixtures are exempt, as are pure
+  type-only modules, pure re-export modules, declaration files,
+  and files under a dedicated `test/` folder; a
+  platform-specific module (`Foo.native.tsx`, `.ios.`,
+  `.android.`, `.web.`) shares the base module's siblings, so
+  no separate native test is required beyond the base module's.
+  Component detection is single-file — the shared heuristic in
+  `src/react-component-detection.ts` (a PascalCase function
+  whose own body returns JSX, or a declarator annotated
+  `FC<...>` / `React.FC<...>`), plus an anonymous
+  default-exported function returning JSX. Options: `tests`
+  and `stories` toggles (both default on, stories for
+  component modules) and `ignore`, an array of path globs for
+  a host's current gap list. Per the severity policy the rule
+  starts at `warn` and promotes to `error` on/after
+  2027-01-12.
 - **`spudly/no-literals`** (part of `react`, source
   `src/no-literals-rule.ts`, at `warn`) — bans hard-coded
   user-facing string literals in JSX so copy flows through each
@@ -731,6 +756,7 @@ by the monthly promotion run. The rules still at `'warn'`:
 | Rule                                      | Export                         | Warn since | Promote on/after |
 | ----------------------------------------- | ------------------------------ | ---------- | ---------------- |
 | `spudly/exact-base-name`                  | `base`                         | 2026-11-07 | 2026-12-07       |
+| `spudly/require-colocated-files`          | `base`                         | 2026-12-12 | 2027-01-12       |
 | `spudly/no-literals`                      | `react`                        | 2026-11-07 | 2026-12-07       |
 | `spudly/no-page-styling`                  | `noPageStyling`                | 2026-11-21 | 2026-12-21       |
 | `spudly/no-direct-stacks`                 | `noDirectStacks`               | 2026-12-05 | 2027-01-05       |
