@@ -39,10 +39,7 @@ function getName(node: AstNode): string | undefined {
     if (!key) return undefined;
     return key.type === 'Identifier' ? nameProp(key) : stringProp(key, 'value');
   }
-  if (node.type === 'Identifier') {
-    return nameProp(node);
-  }
-  return undefined;
+  return node.type === 'Identifier' ? nameProp(node) : undefined;
 }
 
 function hasNodeWithName(nodes: AstNode[], name: string): boolean {

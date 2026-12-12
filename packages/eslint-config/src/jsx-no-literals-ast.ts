@@ -72,13 +72,13 @@ export function getJSXElementName(
     : undefined;
   if (nameNode?.type === 'JSXIdentifier') {
     const name = stringProp(nameNode, 'name');
-    if (!name) return undefined;
-    return {name: renamedImportMap.get(name) ?? name, compoundName: undefined};
+    return name
+      ? {name: renamedImportMap.get(name) ?? name, compoundName: undefined}
+      : undefined;
   }
-  if (nameNode?.type === 'JSXMemberExpression') {
-    return getMemberElementName(node, renamedImportMap);
-  }
-  return undefined;
+  return nameNode?.type === 'JSXMemberExpression'
+    ? getMemberElementName(node, renamedImportMap)
+    : undefined;
 }
 
 /** Gets all JSXElement ancestor nodes for the given node. */

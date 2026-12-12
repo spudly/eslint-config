@@ -22,11 +22,15 @@ Prefers Math.min/Math.max over a ternary that picks the smaller or larger of two
 ## Bad
 
 ```js
+const first = 1;
+const second = 2;
 const smaller = first < second ? first : second;
 ```
 
 ## Good
 
 ```js
+const first = 1;
+const second = 2;
 const smaller = Math.min(first, second);
 ```

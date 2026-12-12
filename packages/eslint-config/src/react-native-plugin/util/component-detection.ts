@@ -65,11 +65,10 @@ function functionInstructions(
     ArrowFunctionExpression(node: AstNode) {
       const componentNode = utils.getParentComponent(node);
       if (!componentNode) return;
-      if (componentNode.expression && utils.isReturningJSX(componentNode)) {
-        components.add(componentNode, 2);
-      } else {
-        components.add(componentNode, 1);
-      }
+      components.add(
+        componentNode,
+        componentNode.expression && utils.isReturningJSX(componentNode) ? 2 : 1,
+      );
     },
     FunctionDeclaration(node: AstNode) {
       addParentComponent(utils, components, node, 1);

@@ -17,8 +17,7 @@ import {getSourceCodeText, type StyleExpression} from './stylesheet-context.js';
  */
 function propertyKeyName(p: AstNode): string | undefined {
   const key = nodeChild(p, 'key');
-  if (!key) return undefined;
-  return nameProp(key) ?? stringProp(key, 'value');
+  return key ? (nameProp(key) ?? stringProp(key, 'value')) : undefined;
 }
 
 function styleValueFromProperty(

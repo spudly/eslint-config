@@ -81,13 +81,12 @@ export function isReExportModule(program: AstNode): boolean {
 function isDefaultExportedComponent(statement: AstNode): boolean {
   if (statement.type !== 'ExportDefaultDeclaration') return false;
   const declaration = nodeChild(statement, 'declaration');
-  if (!declaration) return false;
-  return (
-    (declaration.type === 'FunctionDeclaration' ||
-      declaration.type === 'ArrowFunctionExpression' ||
-      declaration.type === 'FunctionExpression') &&
-    returnsJsx(declaration)
-  );
+  return declaration
+    ? (declaration.type === 'FunctionDeclaration' ||
+        declaration.type === 'ArrowFunctionExpression' ||
+        declaration.type === 'FunctionExpression') &&
+        returnsJsx(declaration)
+    : false;
 }
 
 /**

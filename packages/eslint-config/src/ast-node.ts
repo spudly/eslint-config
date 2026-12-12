@@ -35,8 +35,9 @@ export function nodeChild(node: AstNode, key: string): AstNode | undefined {
 /** The named field as a node list; non-node entries are dropped. */
 export function nodeChildren(node: AstNode, key: string): AstNode[] {
   const value: unknown = node[key];
-  if (!isUnknownArray(value)) return [];
-  return value.filter((item): item is AstNode => isAstNode(item));
+  return isUnknownArray(value)
+    ? value.filter((item): item is AstNode => isAstNode(item))
+    : [];
 }
 
 /** Whether the named field holds a value (not `null`/`undefined`). */

@@ -46,13 +46,10 @@ function getStyleObjectExpressionFromNodeInNode(
     const result = getStyleObjectFromExpression(node);
     return result ? [result] : [];
   }
-  if (
-    node.type === 'LogicalExpression' ||
+  return node.type === 'LogicalExpression' ||
     node.type === 'ConditionalExpression'
-  ) {
-    return collectFromBranches(node, getStyleObjectExpressionFromNodeInNode);
-  }
-  return [];
+    ? collectFromBranches(node, getStyleObjectExpressionFromNodeInNode)
+    : [];
 }
 
 function getColorLiteralsFromNodeInNode(node: AstNode): StyleExpression[] {
@@ -60,13 +57,10 @@ function getColorLiteralsFromNodeInNode(node: AstNode): StyleExpression[] {
     const result = getColorLiteralsFromExpression(node);
     return result ? [result] : [];
   }
-  if (
-    node.type === 'LogicalExpression' ||
+  return node.type === 'LogicalExpression' ||
     node.type === 'ConditionalExpression'
-  ) {
-    return collectFromBranches(node, getColorLiteralsFromNodeInNode);
-  }
-  return [];
+    ? collectFromBranches(node, getColorLiteralsFromNodeInNode)
+    : [];
 }
 
 function getObjectNameInNode(node: AstNode): string | undefined {
@@ -100,8 +94,9 @@ function getPotentialStyleReferenceFromMemberExpressionInNode(
   const propertyName = nameProp(property);
   if (!propertyName) return undefined;
   const parent = node.parent ?? undefined;
-  if (parent?.type === 'MemberExpression') return undefined;
-  return [objectName, propertyName].join('.');
+  return parent?.type === 'MemberExpression'
+    ? undefined
+    : [objectName, propertyName].join('.');
 }
 
 // Exported helpers accept `unknown` and narrow through `isAstNode`:

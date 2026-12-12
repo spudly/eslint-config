@@ -50,10 +50,11 @@ test('smoke: the list covers every export declared in package.json', () => {
 // carries named exports only. Either way: a list of config arrays.
 async function loadConfigArrays(specifier: string): Promise<Linter.Config[][]> {
   const mod = (await import(specifier)) as Record<string, unknown>;
-  if (Array.isArray(mod.default)) return [mod.default] as Linter.Config[][];
-  return Object.values(mod).filter(value =>
-    Array.isArray(value),
-  ) as Linter.Config[][];
+  return Array.isArray(mod.default)
+    ? ([mod.default] as Linter.Config[][])
+    : (Object.values(mod).filter(value =>
+        Array.isArray(value),
+      ) as Linter.Config[][]);
 }
 
 for (const [subpath, specifier] of Object.entries(EXPORTS)) {

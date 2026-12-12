@@ -41,10 +41,9 @@ export function actionlintInvocation(
   files: string[],
 ): ActionlintInvocation | null {
   const workflows = files.filter(file => isWorkflowFile(file));
-  if (workflows.length === 0) {
-    return null;
-  }
-  return {args: workflows, command: 'actionlint'};
+  return workflows.length === 0
+    ? null
+    : {args: workflows, command: 'actionlint'};
 }
 
 /**

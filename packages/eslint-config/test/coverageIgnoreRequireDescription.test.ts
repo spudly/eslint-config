@@ -31,10 +31,7 @@ const runRuleOnComments = (comments: TestComment[]) => {
   }) => void;
   program({
     comments: comments.map(comment => {
-      if (comment.loc) {
-        return comment;
-      }
-      return {value: comment.value};
+      return comment.loc ? comment : {value: comment.value};
     }),
   });
   return reports;

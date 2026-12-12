@@ -151,8 +151,9 @@ export function normalizeConfig(config: RawConfig): Config {
     normalizedConfig.elementOverrides = Object.fromEntries(
       Object.entries(config.elementOverrides).flatMap(
         ([elementName, rawElementConfig]) => {
-          if (!reOverridableElement.test(elementName)) return [];
-          return [toOverride(elementName, rawElementConfig)];
+          return reOverridableElement.test(elementName)
+            ? [toOverride(elementName, rawElementConfig)]
+            : [];
         },
       ),
     );
