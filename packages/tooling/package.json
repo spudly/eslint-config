@@ -5,7 +5,7 @@
   },
   "description": "Shared developer-tooling primitives and CLI for Spudly repos: affected-test discovery, the standard actionlint invocation, and a standards drift check for the common check contract.",
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   },

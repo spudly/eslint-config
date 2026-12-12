@@ -15,7 +15,7 @@
   },
   "description": "Shared ESLint 10 flat config for Spudly repos: Eciperay, Memorize, and the design system (@spudly/ui). Composable pieces ported from Eciperay's eslint.config.ts, with React rules on @eslint-react and vendored react-native rules.",
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "@types/semver": "^7.8.0",
     "eslint": "^10.12.0",
     "jiti": "^2.7.0",
