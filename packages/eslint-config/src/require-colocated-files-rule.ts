@@ -41,8 +41,7 @@ type RuleContext = {
 };
 
 const PLATFORM_SUFFIX = /\.(native|ios|android|web)$/u;
-const NON_SOURCE_FILE =
-  /\.(?:test|spec|stories)(?:\.e2e)?\.[^.]+$/u;
+const NON_SOURCE_FILE = /\.(?:test|spec|stories)(?:\.e2e)?\.[^.]+$/u;
 
 function escapeRegExp(text: string): string {
   return text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
@@ -78,10 +77,7 @@ type Prepared = {
   base: string;
 };
 
-function prepare(
-  context: RuleContext,
-  node: AstNode,
-): Prepared | null {
+function prepare(context: RuleContext, node: AstNode): Prepared | null {
   const filename = context.physicalFilename ?? context.filename;
   if (!filename || !path.isAbsolute(filename)) return null;
   const ownName = path.basename(filename);
@@ -102,7 +98,13 @@ function prepare(
   if (isTypeOnlyModule(node) || isReExportModule(node)) return null;
   const listing = readListing(directory);
   if (!listing) return null;
-  return {options, bases: candidateBases(base), files: listing.files, ownName, base};
+  return {
+    options,
+    bases: candidateBases(base),
+    files: listing.files,
+    ownName,
+    base,
+  };
 }
 
 function checkProgram(context: RuleContext, node: AstNode): void {
@@ -129,9 +131,7 @@ function checkProgram(context: RuleContext, node: AstNode): void {
   }
 }
 
-const requireColocatedFilesRule: NonNullable<
-  ESLint.Plugin['rules']
->[string] = {
+const requireColocatedFilesRule: NonNullable<ESLint.Plugin['rules']>[string] = {
   meta: {
     type: 'suggestion',
     docs: {

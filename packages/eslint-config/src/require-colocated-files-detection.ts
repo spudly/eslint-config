@@ -1,9 +1,6 @@
 import type {AstNode} from './ast-node.js';
 import {childNodes, nodeChild, nodeChildren, stringProp} from './ast-node.js';
-import {
-  isComponentFunction,
-  returnsJsx,
-} from './react-component-detection.js';
+import {isComponentFunction, returnsJsx} from './react-component-detection.js';
 
 /**
  * Single-file module classification for the
@@ -77,8 +74,7 @@ export function isReExportModule(program: AstNode): boolean {
         statement.type === 'ExportAllDeclaration' ||
         (statement.type === 'ExportNamedDeclaration' &&
           nodeChild(statement, 'declaration') === undefined),
-    ) &&
-    body.every(isReExportStatement)
+    ) && body.every(isReExportStatement)
   );
 }
 

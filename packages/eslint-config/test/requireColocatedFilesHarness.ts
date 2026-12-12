@@ -22,10 +22,7 @@ export type ColocatedOptions = {
   ignore?: string[];
 };
 
-async function writeFixtureFiles(
-  root: string,
-  files: Record<string, string>,
-) {
+async function writeFixtureFiles(root: string, files: Record<string, string>) {
   for (const [relative, content] of Object.entries(files)) {
     const full = path.join(root, relative);
     await mkdir(path.dirname(full), {recursive: true});

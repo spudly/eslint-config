@@ -18,9 +18,7 @@ const COMPONENT = [
 const TEST_FILE = "import {test} from 'node:test';\ntest('x', () => {});\n";
 const STORY_FILE = 'export default {title: "Widget"};\n';
 
-function messageIds(
-  messages: Awaited<ReturnType<typeof colocatedMessages>>,
-) {
+function messageIds(messages: Awaited<ReturnType<typeof colocatedMessages>>) {
   return messages.map(message => message.messageId).sort();
 }
 
@@ -60,10 +58,9 @@ test('require-colocated-files: component missing a story reports', async () => {
 });
 
 test('require-colocated-files: component missing both reports both', async () => {
-  const messages = await colocatedMessages(
-    {'Widget.tsx': COMPONENT},
-    ['Widget.tsx'],
-  );
+  const messages = await colocatedMessages({'Widget.tsx': COMPONENT}, [
+    'Widget.tsx',
+  ]);
   assert.deepEqual(messageIds(messages), ['missingStory', 'missingTest']);
 });
 
@@ -96,20 +93,16 @@ test('require-colocated-files: pure re-export module passes', async () => {
 });
 
 test('require-colocated-files: ignore-listed module passes', async () => {
-  const messages = await colocatedMessages(
-    {'double.ts': UTIL},
-    ['double.ts'],
-    {ignore: ['**/double.ts']},
-  );
+  const messages = await colocatedMessages({'double.ts': UTIL}, ['double.ts'], {
+    ignore: ['**/double.ts'],
+  });
   assert.deepEqual(messages, []);
 });
 
 test('require-colocated-files: tests toggle off silences the test report', async () => {
-  const messages = await colocatedMessages(
-    {'double.ts': UTIL},
-    ['double.ts'],
-    {tests: false},
-  );
+  const messages = await colocatedMessages({'double.ts': UTIL}, ['double.ts'], {
+    tests: false,
+  });
   assert.deepEqual(messages, []);
 });
 
