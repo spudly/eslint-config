@@ -4,6 +4,7 @@ import type {Linter} from 'eslint';
 import unicornPending from './unicorn-pending.js';
 import unicornV73 from './unicorn-v73.js';
 import unicornV73Prefer from './unicorn-v73-prefer.js';
+import unicornV80 from './unicorn-v80.js';
 
 /**
  * unicorn rules for all packages.
@@ -158,6 +159,7 @@ const unicorn: Linter.Config[] = [
 
   ...unicornV73,
   ...unicornV73Prefer,
+  ...unicornV80,
   ...unicornPending,
 ];
 

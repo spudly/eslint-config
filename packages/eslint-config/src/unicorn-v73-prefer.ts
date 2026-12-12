@@ -84,21 +84,13 @@ const unicornV73Prefer: Linter.Config[] = [
       'unicorn/single-line-block-comment-style': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
     },
   },
-
-  {
-    // unicorn/prefer-explicit-viewport-units is a CSS-language-only
-    // rule in v73 (meta.languages: ['css/css']): putting it in the
-    // JS/TS block above makes ESLint reject the whole config for JS
-    // files. Stephen's #139 decision enables it at 'warn', so it lives
-    // in this CSS-scoped block instead — inert for JS/TS files, and
-    // active for consumers that lint CSS with @eslint/css providing
-    // the css/css language.
-    files: ['**/*.css'],
-    plugins: {unicorn: unicornPlugin},
-    rules: {
-      'unicorn/prefer-explicit-viewport-units': 'warn', // warn-first per Stephen's 2026-12-11 #139 review; auto-upgrade to 'error' 2027-01-11
-    },
-  },
+  // unicorn/prefer-explicit-viewport-units lived in a CSS-scoped
+  // block here in v73, but v80 deprecated it: it moved out of
+  // eslint-plugin-unicorn to eslint-cssicorn as
+  // cssicorn/prefer-explicit-viewport-units, and this package does
+  // not compose that plugin — so the entry is removed, per the
+  // check-rules deprecated policy (Stephen's 2026-12-12
+  // rule-reconciliation directive for the v80 bump, PR #147).
 ];
 
 export default unicornV73Prefer;

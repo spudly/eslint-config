@@ -52,7 +52,7 @@ const unicornPending: Linter.Config[] = [
       'unicorn/no-unnecessary-array-splice-count': 'off',
       'unicorn/no-unnecessary-nested-ternary': 'off',
       'unicorn/no-unnecessary-slice-end': 'error', // successor to 'unicorn/no-length-as-slice-end' (deprecated in unicorn 65; covers more cases) — kept at 'error' to preserve its enforcement
-      'unicorn/no-unused-array-method-return': 'off',
+      'unicorn/no-unused-builtin-method-return': 'off', // successor to 'unicorn/no-unused-array-method-return' (deprecated in unicorn v80; covers more cases) — carried over at 'off' to preserve its predecessor's decision
       'unicorn/no-useless-collection-argument': 'off',
       'unicorn/no-useless-error-capture-stack-trace': 'off',
       'unicorn/no-useless-iterator-to-array': 'off',
