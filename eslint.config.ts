@@ -34,6 +34,15 @@ export default [
     rules: {'unicorn/filename-case': 'off'},
   },
   {
+    // Config files are declarative rule tables — length is data,
+    // not complexity — so max-lines is off for the eslint-config
+    // package's config sources (Stephen's directive, 2026-12-12:
+    // the unicorn rule table lives in a single unicorn.ts again).
+    // Everywhere else in the repo max-lines still runs.
+    files: ['packages/eslint-config/src/**'],
+    rules: {'max-lines': 'off'},
+  },
+  {
     // The tooling package is a Node CLI: `process` and console output
     // are its interface, so the browser-oriented globals and the
     // no-console rule do not apply to its executable file.
