@@ -1,0 +1,5 @@
+---
+'@spudly/eslint-config': minor
+---
+
+Weekly `check-rules` currency run (2026-12-14, issue #2 process): the audit found eight rules with no explicit entry, all from plugin updates since the last run. Six are enabled at `'warn'` per the issue #27 severity policy (promote to `'error'` on/after 2027-01-14): `import-x/avoid-re-export-all`, `import-x/no-self-package-import`, and `import-x/avoid-importing-barrel-files` in `base`, `better-tailwindcss/no-concatenated-classes` in `tailwind`, `n/require-child-process-timeout` in `node`, and `@eslint-react/unstable-exhaustive-deps` in `reactPending`. The last two of these were flagged in the original run and set to `'warn'` by Stephen's decisions during the PR review (2026-12-14). Two are explicitly `'off'` with rationale comments: `import-x/avoid-barrel-files` (already covered by `unicorn/no-barrel-files`; Stephen's decision was to stick with the unicorn rule) and `import-x/avoid-namespace-import` (namespace imports stay acceptable, consistent with `import-x/no-namespace`). No deprecated or removed rules were found.

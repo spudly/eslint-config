@@ -67,6 +67,9 @@ const reactPending: Linter.Config[] = [
       // substantive 'off' rationale is recorded on the entry.
       '@eslint-react/error-boundaries': 'error', // evaluated in #4: validates Error Boundary usage instead of try/catch for child errors; 0 findings in the DS trial
       '@eslint-react/exhaustive-deps': 'off', // hooks rules come from eslint-plugin-react-hooks below, not @eslint-react
+      // warn since 2026-12-14; promotes to 'error' on/after 2027-01-14
+      // (issue #27 severity policy, monthly promotion run)
+      '@eslint-react/unstable-exhaustive-deps': 'warn', // Stephen's decision in the 2026-12-14 weekly check-rules review: trial this deps checker at 'warn' alongside eslint-plugin-react-hooks even though upstream marks the variant unstable
       '@eslint-react/rules-of-hooks': 'off', // hooks rules come from eslint-plugin-react-hooks below, not @eslint-react
       '@eslint-react/globals': 'error', // evaluated in #4: no assignment/mutation of globals during render; 0 findings in the DS trial
       '@eslint-react/immutability': 'error', // evaluated in #4: no mutating props/state/immutable values during render; the DS trial's only findings (4) are one site — MemorizationSessionPage's blankOrdinal counter, tracked for refactor in design-system#135 before this export is restored (#8)
