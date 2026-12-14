@@ -24,6 +24,9 @@ const tailwind: Linter.Config[] = [
       'better-tailwindcss/enforce-consistent-variable-syntax': 'error',
       'better-tailwindcss/enforce-logical-properties': 'error',
       'better-tailwindcss/enforce-shorthand-classes': 'error',
+      // warn since 2026-12-14; promotes to 'error' on/after 2027-01-14
+      // (issue #27 severity policy, monthly promotion run)
+      'better-tailwindcss/no-concatenated-classes': 'warn', // class strings built by concatenation are invisible to Tailwind's scanner, so the classes may never be generated
       'better-tailwindcss/no-conflicting-classes': 'error',
       'better-tailwindcss/no-deprecated-classes': 'error',
       'better-tailwindcss/no-duplicate-classes': 'error',

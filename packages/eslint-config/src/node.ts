@@ -76,6 +76,9 @@ const node: Linter.Config[] = [
   {
     plugins: {n: nPlugin},
     rules: {
+      // warn since 2026-12-14; promotes to 'error' on/after 2027-01-14
+      // (issue #27 severity policy, monthly promotion run)
+      'n/require-child-process-timeout': 'warn', // an unbounded child process can hang a request forever; every spawn/exec needs a timeout or an AbortSignal
       // eslint-plugin-n additions
       'n/prefer-import/assert-strict': 'off',
       'n/prefer-process-get-builtin-module': 'off',

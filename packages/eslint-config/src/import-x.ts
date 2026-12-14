@@ -19,6 +19,12 @@ const importX: Linter.Config[] = [
       'import-x/ignore': [String.raw`node_modules/react-native/.*\.js$`],
     },
     rules: {
+      'import-x/avoid-barrel-files': 'off', // unicorn/no-barrel-files already covers barrel authoring (at 'warn' per Stephen's 2026-12-11 directive); a second barrel rule would double-report the same files — flagged for Stephen's decision in the 2026-12-14 weekly PR
+      'import-x/avoid-importing-barrel-files': 'off', // module-graph-size heuristic (default 20) needs full graph resolution and flags legitimate package entry-point imports; the exports-subpath strategy is the chosen route to direct imports — flagged for Stephen's decision in the 2026-12-14 weekly PR
+      'import-x/avoid-namespace-import': 'off', // namespace imports are acceptable for type-only use; same decision as import-x/no-namespace below
+      // warn since 2026-12-14; promotes to 'error' on/after 2027-01-14
+      // (issue #27 severity policy, monthly promotion run)
+      'import-x/avoid-re-export-all': 'warn', // `export *` hides a module's API surface and defeats the explicit, tree-shakeable named-export style
       'import-x/consistent-type-specifier-style': 'off', // verbatimModuleSyntax in tsconfig handles type imports
       'import-x/default': 'off', // TypeScript checks default export compatibility
       'import-x/dynamic-import-chunkname': 'off', // not using webpack; Metro handles chunks
@@ -56,6 +62,9 @@ const importX: Linter.Config[] = [
       'import-x/no-rename-default': 'off', // renaming default imports is acceptable
       'import-x/no-restricted-paths': 'off', // no cross-package path restrictions needed
       'import-x/no-self-import': 'error',
+      // warn since 2026-12-14; promotes to 'error' on/after 2027-01-14
+      // (issue #27 severity policy, monthly promotion run)
+      'import-x/no-self-package-import': 'warn', // a package importing itself through its own exports map bypasses subpath discipline; mirrors no-self-import for relative self-imports
       'import-x/no-unassigned-import': 'off', // side-effect imports (e.g. dotenv/config) are intentional
       'import-x/no-unresolved': 'off', // TypeScript and Metro handle module resolution
       'import-x/no-unused-modules': 'off', // too noisy with declaration files and re-export barrels

@@ -741,7 +741,7 @@ How additions and promotions work:
   receive at `'warn'` severity (for example the TypeScript 7
   pending sets) do not count as warnings under this policy.
 
-### Current `'warn'` audit (2026-12-01)
+### Current `'warn'` audit (2026-12-14)
 
 Every rule currently shipped at `'warn'` in a composed export,
 with the date it was set to `'warn'` in this repo. The six rules
@@ -753,25 +753,29 @@ files) and `no-empty-function` (JS files) in `base`, plus
 promotion date and were **promoted to `'error'` on 2026-12-01**
 by the monthly promotion run. The rules still at `'warn'`:
 
-| Rule                                      | Export                         | Warn since | Promote on/after |
-| ----------------------------------------- | ------------------------------ | ---------- | ---------------- |
-| `spudly/exact-base-name`                  | `base`                         | 2026-11-07 | 2026-12-07       |
-| `spudly/require-colocated-files`          | `base`                         | 2026-12-12 | 2027-01-12       |
-| `spudly/no-literals`                      | `react`                        | 2026-11-07 | 2026-12-07       |
-| `spudly/no-page-styling`                  | `noPageStyling`                | 2026-11-21 | 2026-12-21       |
-| `spudly/no-direct-stacks`                 | `noDirectStacks`               | 2026-12-05 | 2027-01-05       |
-| `spudly/no-margin-spacing`                | `noMarginSpacing`              | 2026-12-05 | 2027-01-05       |
-| `spudly/no-classname-outside-components`  | `noClassnameOutsideComponents` | 2026-12-05 | 2027-01-05       |
-| `spudly/no-source-reads-in-tests`         | `jest`                         | 2026-11-23 | 2026-12-23       |
-| `spudly/no-create-element`                | `react`                        | 2026-12-04 | 2027-01-04       |
-| `spudly/component-declaration`            | `react`                        | 2026-12-04 | 2027-01-04       |
-| `spudly/one-component-per-module`         | `react`                        | 2026-12-04 | 2027-01-04       |
-| `new-cap`                                 | `base`                         | 2026-12-04 | 2027-01-04       |
-| `spudly/max-comment-lines`                | `base`                         | 2026-12-04 | 2027-01-04       |
-| `spudly/component-props-tsdoc`            | `react`                        | 2026-12-05 | 2027-01-05       |
-| `spudly/max-ternary-depth`                | `base`                         | 2026-12-05 | 2027-01-04       |
-| `no-void`                                 | `base`                         | 2026-12-05 | 2027-01-04       |
-| `@typescript-eslint/no-floating-promises` | `typescript`                   | 2026-12-05 | 2027-01-04       |
+| Rule                                         | Export                         | Warn since | Promote on/after |
+| -------------------------------------------- | ------------------------------ | ---------- | ---------------- |
+| `spudly/exact-base-name`                     | `base`                         | 2026-11-07 | 2026-12-07       |
+| `spudly/require-colocated-files`             | `base`                         | 2026-12-12 | 2027-01-12       |
+| `spudly/no-literals`                         | `react`                        | 2026-11-07 | 2026-12-07       |
+| `spudly/no-page-styling`                     | `noPageStyling`                | 2026-11-21 | 2026-12-21       |
+| `spudly/no-direct-stacks`                    | `noDirectStacks`               | 2026-12-05 | 2027-01-05       |
+| `spudly/no-margin-spacing`                   | `noMarginSpacing`              | 2026-12-05 | 2027-01-05       |
+| `spudly/no-classname-outside-components`     | `noClassnameOutsideComponents` | 2026-12-05 | 2027-01-05       |
+| `spudly/no-source-reads-in-tests`            | `jest`                         | 2026-11-23 | 2026-12-23       |
+| `spudly/no-create-element`                   | `react`                        | 2026-12-04 | 2027-01-04       |
+| `spudly/component-declaration`               | `react`                        | 2026-12-04 | 2027-01-04       |
+| `spudly/one-component-per-module`            | `react`                        | 2026-12-04 | 2027-01-04       |
+| `new-cap`                                    | `base`                         | 2026-12-04 | 2027-01-04       |
+| `spudly/max-comment-lines`                   | `base`                         | 2026-12-04 | 2027-01-04       |
+| `spudly/component-props-tsdoc`               | `react`                        | 2026-12-05 | 2027-01-05       |
+| `spudly/max-ternary-depth`                   | `base`                         | 2026-12-05 | 2027-01-04       |
+| `no-void`                                    | `base`                         | 2026-12-05 | 2027-01-04       |
+| `@typescript-eslint/no-floating-promises`    | `typescript`                   | 2026-12-05 | 2027-01-04       |
+| `import-x/avoid-re-export-all`               | `base`                         | 2026-12-14 | 2027-01-14       |
+| `import-x/no-self-package-import`            | `base`                         | 2026-12-14 | 2027-01-14       |
+| `better-tailwindcss/no-concatenated-classes` | `tailwind`                     | 2026-12-14 | 2027-01-14       |
+| `n/require-child-process-timeout`            | `node`                         | 2026-12-14 | 2027-01-14       |
 
 The `reactPending` export and `typescriptPendingIgnores` were
 checked as part of this audit: neither ships any rule at `'warn'`
