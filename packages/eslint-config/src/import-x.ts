@@ -19,8 +19,10 @@ const importX: Linter.Config[] = [
       'import-x/ignore': [String.raw`node_modules/react-native/.*\.js$`],
     },
     rules: {
-      'import-x/avoid-barrel-files': 'off', // unicorn/no-barrel-files already covers barrel authoring (at 'warn' per Stephen's 2026-12-11 directive); a second barrel rule would double-report the same files — flagged for Stephen's decision in the 2026-12-14 weekly PR
-      'import-x/avoid-importing-barrel-files': 'off', // module-graph-size heuristic (default 20) needs full graph resolution and flags legitimate package entry-point imports; the exports-subpath strategy is the chosen route to direct imports — flagged for Stephen's decision in the 2026-12-14 weekly PR
+      'import-x/avoid-barrel-files': 'off', // unicorn/no-barrel-files already covers barrel authoring (at 'warn' per Stephen's 2026-12-11 directive); a second barrel rule would double-report the same files — Stephen's decision in the 2026-12-14 weekly check-rules review: stick with the unicorn rule
+      // warn since 2026-12-14; promotes to 'error' on/after 2027-01-14
+      // (issue #27 severity policy, monthly promotion run)
+      'import-x/avoid-importing-barrel-files': 'warn', // importing a barrel file drags in its whole module graph (default cap 20 modules); direct subpath imports keep bundles and startup honest — Stephen's decision in the 2026-12-14 weekly check-rules review
       'import-x/avoid-namespace-import': 'off', // namespace imports are acceptable for type-only use; same decision as import-x/no-namespace below
       // warn since 2026-12-14; promotes to 'error' on/after 2027-01-14
       // (issue #27 severity policy, monthly promotion run)

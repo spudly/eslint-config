@@ -776,10 +776,14 @@ by the monthly promotion run. The rules still at `'warn'`:
 | `import-x/no-self-package-import`            | `base`                         | 2026-12-14 | 2027-01-14       |
 | `better-tailwindcss/no-concatenated-classes` | `tailwind`                     | 2026-12-14 | 2027-01-14       |
 | `n/require-child-process-timeout`            | `node`                         | 2026-12-14 | 2027-01-14       |
+| `import-x/avoid-importing-barrel-files`      | `base`                         | 2026-12-14 | 2027-01-14       |
+| `@eslint-react/unstable-exhaustive-deps`     | `reactPending`                 | 2026-12-14 | 2027-01-14       |
 
-The `reactPending` export and `typescriptPendingIgnores` were
-checked as part of this audit: neither ships any rule at `'warn'`
-severity, so neither contributes an entry to the table. (The
-restored `typescript` export, issue #67, ships `'warn'` entries
-ported verbatim from Eciperay's section 2 — those are the source
-config's severities, not new-rule warnings under this policy.)
+The `typescriptPendingIgnores` export was checked as part of
+this audit: it ships no rule at `'warn'` severity, so it
+contributes no entry to the table. The `reactPending` export's
+one `'warn'` entry is `@eslint-react/unstable-exhaustive-deps`,
+added by the 2026-12-14 audit. (The restored `typescript`
+export, issue #67, ships `'warn'` entries ported verbatim from
+Eciperay's section 2 — those are the source config's severities,
+not new-rule warnings under this policy.)
