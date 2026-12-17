@@ -10,7 +10,8 @@ name: merge-guard
 
 on:
   pull_request:
-    branches: [main]
+    # No base-branch filter: stacked PRs (base = parent branch) need the
+    # merge-guard check on their head too (issue #157).
     types: [opened, synchronize, reopened, edited]
 
 # Least-privilege default (#23): no job receives any GITHUB_TOKEN
