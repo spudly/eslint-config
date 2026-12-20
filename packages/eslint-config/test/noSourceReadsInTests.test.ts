@@ -129,14 +129,14 @@ test('no-source-reads-in-tests: non-read calls and reads of runtime values are u
   assert.deepEqual(messageIds(`const text = readFileSync(file, "utf8");`), []);
 });
 
-test('no-source-reads-in-tests: shipped jest export registers the rule at warn for test files', () => {
+test('no-source-reads-in-tests: shipped jest export registers the rule at error for test files', () => {
   const blocks = jest.filter(
     block => block.rules && 'spudly/no-source-reads-in-tests' in block.rules,
   );
   assert.equal(blocks.length, 1);
   const [block] = blocks;
   assert.ok(block);
-  assert.equal(block.rules?.['spudly/no-source-reads-in-tests'], 'warn');
+  assert.equal(block.rules?.['spudly/no-source-reads-in-tests'], 'error');
   assert.ok(block.plugins?.spudly);
   assert.ok((block.files ?? []).some(glob => glob.includes('*.test.')));
   // And it fires through the shipped jest export on a test file.
