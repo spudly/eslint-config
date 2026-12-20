@@ -1,5 +1,11 @@
 # @spudly/eslint-config
 
+## 1.3.0
+
+### Minor Changes
+
+- b4c1a67: Promote `spudly/no-source-reads-in-tests` in the jest preset from 'warn' to 'error' (issue #74). The rule has been at 'warn' since 2026-11-20 under the severity policy (issue #27: new rules warn for one month, then promote); jest-preset consumers eciperay and memorize were verified to report zero warnings for the rule before the flip.
+
 ## 1.2.0
 
 ### Minor Changes
