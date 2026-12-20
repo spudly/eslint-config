@@ -45,8 +45,9 @@ const jest: Linter.Config[] = [
     rules: {
       // local rule (issue #59; design-system #733/#772): test files
       // must not read JS/TS source files — source-string pins protect
-      // spelling, not behavior. At 'warn' per the severity policy.
-      'spudly/no-source-reads-in-tests': 'warn',
+      // spelling, not behavior. Warn since 2026-11-20; promoted to
+      // 'error' 2026-12-20 (issue #27 severity policy, issue #74).
+      'spudly/no-source-reads-in-tests': 'error',
       // relax line-length limits for test files (tests are naturally verbose)
       'max-lines': 'off',
       'max-lines-per-function': 'off',
