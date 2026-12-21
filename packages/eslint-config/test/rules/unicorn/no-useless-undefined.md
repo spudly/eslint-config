@@ -2,7 +2,7 @@
 
 ## Rule Description
 
-Forbids explicitly returning or passing `undefined` where omitting it means the same thing.
+Forbids explicitly returning, yielding, or passing `undefined` where omitting it means the same thing. In eslint-plugin-unicorn v81 a bare `return undefined` is kept in typed code without an explicit `void`/`undefined` return annotation (removing it would change the inferred return type to `void`), so this fixture exercises the still-useless `yield undefined` form instead.
 
 ## Configuration
 
@@ -25,15 +25,15 @@ Forbids explicitly returning or passing `undefined` where omitting it means the 
 ## Bad
 
 ```js
-function reset() {
-  return undefined;
+function* generate() {
+  yield undefined;
 }
 ```
 
 ## Good
 
 ```js
-function reset() {
-  return;
+function* generate() {
+  yield;
 }
 ```

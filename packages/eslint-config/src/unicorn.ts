@@ -5,7 +5,7 @@ import type {Linter} from 'eslint';
  * unicorn rules for all packages — every unicorn block lives in
  * this one file, in composition order: the main block; the v73
  * review additions (issue #139), A–N then O–S; the v80 additions
- * (PR #147); and the pending block (rules disabled pending
+ * (PR #147); the v81 additions (PR #162); and the pending block (rules disabled pending
  * evaluation or an upstream fix). Ported from section 4 of
  * Eciperay's eslint.config.ts, plus the unicorn entries from
  * section 12. Every rule is explicitly configured with its
@@ -409,6 +409,29 @@ const unicorn: Linter.Config[] = [
       'unicorn/no-empty-link-text': 'off', // Markdown-only in v80; no Markdown language plugin is shipped — see the note above
       'unicorn/no-javascript-url': 'off', // Markdown-only in v80; no Markdown language plugin is shipped — see the note above
       'unicorn/no-loss-of-precision': 'off', // CSS/JSON/TOML/SOML-only in v80 (no js/js); no data-file language plugin is shipped — see the note above
+    },
+  },
+
+  /**
+   * Unicorn rules added by eslint-plugin-unicorn v81 (the v80 -> v81
+   * Dependabot bump, PR #162), reconciled per Stephen's 2026-12-12
+   * rule-reconciliation directive: every new rule gets an explicit
+   * entry, and new JS rules start at 'warn' (auto-upgrade to 'error'
+   * on 2027-01-21, a month out, per the new-rule severity process).
+   * The v81 audit found no removed, renamed, or newly deprecated
+   * rules still configured in this package.
+   */
+  {
+    files: ['**/*.{ts,tsx,js,jsx,cjs,mjs}'],
+    plugins: {unicorn: unicornPlugin},
+    rules: {
+      'unicorn/no-adjacent-block-comments': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-21
+      'unicorn/no-caught-error-message-rewrite': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-21
+      'unicorn/no-magic-escape-sequences': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-21
+      'unicorn/no-two-element-array-literal-loop': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-21
+      'unicorn/prefer-map-get': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-21
+      'unicorn/prefer-named-character-references': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-21
+      'unicorn/prefer-string-coercion': 'warn', // warn-first per Stephen's 2026-12-12 reconciliation directive; auto-upgrade to 'error' 2027-01-21
     },
   },
 
