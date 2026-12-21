@@ -9,8 +9,8 @@
     "@commitlint/load": "^21.2.4",
     "@commitlint/types": "^21.2.3",
     "@types/node": "^26.6.12",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=22.12.0"
