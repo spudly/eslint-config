@@ -2,7 +2,7 @@
 
 ## Rule Description
 
-Forbids class method overrides that only call the superclass method with the same arguments, adding no behavior.
+Forbids class method overrides that only forward all arguments to the superclass method, adding no behavior. In eslint-plugin-unicorn v81 the reported form is a single rest parameter forwarded as a spread, and TypeScript files are only reported when type information proves the signatures equivalent, so this fixture lints as JavaScript.
 
 ## Configuration
 
@@ -17,14 +17,14 @@ Forbids class method overrides that only call the superclass method with the sam
 ## Test setup
 
 - Export: base
-- File: fixture.ts
+- File: fixture.js
 
 ## Bad
 
 ```js
 class Child extends Base {
-  render() {
-    return super.render();
+  render(...args) {
+    return super.render(...args);
   }
 }
 ```
@@ -33,8 +33,8 @@ class Child extends Base {
 
 ```js
 class Child extends Base {
-  render() {
-    return super.render() + '!';
+  render(...args) {
+    return super.render(...args) + '!';
   }
 }
 ```
