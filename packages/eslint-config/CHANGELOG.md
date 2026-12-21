@@ -1,5 +1,11 @@
 # @spudly/eslint-config
 
+## 1.4.0
+
+### Minor Changes
+
+- 4246092: Reconcile the shared config for eslint-plugin-unicorn v81 (Dependabot bump from v80, PR #162), per Stephen's 2026-12-12 rule-reconciliation directive. The 7 new rules in v81 (`no-adjacent-block-comments`, `no-caught-error-message-rewrite`, `no-magic-escape-sequences`, `no-two-element-array-literal-loop`, `prefer-map-get`, `prefer-named-character-references`, and `prefer-string-coercion`) are enabled at `'warn'` in a new v81 block in `unicorn.ts` (auto-upgrade to `'error'` on 2027-01-21 per the new-rule severity process). The check-rules audit finds no removed, renamed, or newly deprecated rules still configured. Two existing fixtures are updated for v81 semantics: `no-useless-override` now only reports a single rest parameter forwarded as a spread (and, in TypeScript files, only when type information proves the signatures equivalent), so its fixture lints as JavaScript in that form; and `no-useless-undefined` now keeps a bare `return undefined` in typed code without an explicit return annotation, so its fixture exercises the still-useless `yield undefined` form.
+
 ## 1.3.0
 
 ### Minor Changes
