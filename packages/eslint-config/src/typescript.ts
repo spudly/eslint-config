@@ -25,25 +25,25 @@ const typescript: Linter.Config[] = [
       // @typescript-eslint — every rule in the installed plugin explicitly
       // configured (the port's 134, minus the nine deprecated in 8.74.0,
       // plus the three added since the port source — see the header)
-      '@typescript-eslint/adjacent-overload-signatures': 'warn',
-      '@typescript-eslint/array-type': 'warn',
+      '@typescript-eslint/adjacent-overload-signatures': 'error',
+      '@typescript-eslint/array-type': 'error',
       '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/ban-ts-comment': [
         'error',
         {'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true},
       ],
-      '@typescript-eslint/ban-tslint-comment': 'warn',
-      '@typescript-eslint/class-literal-property-style': 'warn',
+      '@typescript-eslint/ban-tslint-comment': 'error',
+      '@typescript-eslint/class-literal-property-style': 'error',
       '@typescript-eslint/class-methods-use-this': 'off', // no classes in this project
-      '@typescript-eslint/consistent-generic-constructors': 'warn',
-      '@typescript-eslint/consistent-indexed-object-style': 'warn',
+      '@typescript-eslint/consistent-generic-constructors': 'error',
+      '@typescript-eslint/consistent-indexed-object-style': 'error',
       '@typescript-eslint/consistent-return': 'off', // TypeScript return-type inference handles this
-      '@typescript-eslint/consistent-type-assertions': 'warn',
-      '@typescript-eslint/consistent-type-definitions': ['warn', 'type'],
+      '@typescript-eslint/consistent-type-assertions': 'error',
+      '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
       '@typescript-eslint/consistent-type-exports': 'off', // verbatimModuleSyntax in tsconfig handles this
       '@typescript-eslint/consistent-type-imports': 'off', // verbatimModuleSyntax in tsconfig handles this
       '@typescript-eslint/default-param-last': 'off', // we prefer options objects over many params
-      '@typescript-eslint/dot-notation': 'warn',
+      '@typescript-eslint/dot-notation': 'error',
       '@typescript-eslint/explicit-function-return-type': 'off', // TypeScript infers return types; explicit annotation is noisy
       '@typescript-eslint/explicit-member-accessibility': 'off', // no classes in this project
       '@typescript-eslint/explicit-module-boundary-types': 'off', // TypeScript infers types; explicit annotation is noisy
@@ -55,14 +55,14 @@ const typescript: Linter.Config[] = [
       '@typescript-eslint/no-array-constructor': 'error',
       '@typescript-eslint/no-array-delete': 'error',
       '@typescript-eslint/no-base-to-string': 'error',
-      '@typescript-eslint/no-confusing-non-null-assertion': 'warn',
+      '@typescript-eslint/no-confusing-non-null-assertion': 'error',
       '@typescript-eslint/no-confusing-void-expression': 'error',
       '@typescript-eslint/no-deprecated': 'error',
       '@typescript-eslint/no-dupe-class-members': 'off', // no classes in this project
       '@typescript-eslint/no-duplicate-enum-values': 'error',
       '@typescript-eslint/no-duplicate-type-constituents': 'error',
       '@typescript-eslint/no-dynamic-delete': 'error',
-      '@typescript-eslint/no-empty-function': 'warn',
+      '@typescript-eslint/no-empty-function': 'error',
       '@typescript-eslint/no-empty-object-type': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-extra-non-null-assertion': 'error',
@@ -99,7 +99,7 @@ const typescript: Linter.Config[] = [
       '@typescript-eslint/no-generated-empty-object-type': 'error', // added at restoration (#67): type operations resolving to the empty-object type are the no-empty-object-type hazard in computed form; the no-unsafe family is 'error'
       '@typescript-eslint/no-implied-eval': 'error',
       '@typescript-eslint/no-import-type-side-effects': 'off', // verbatimModuleSyntax in tsconfig handles this
-      '@typescript-eslint/no-inferrable-types': 'warn',
+      '@typescript-eslint/no-inferrable-types': 'error',
       '@typescript-eslint/no-invalid-this': 'off', // we don't use `this` (no classes, no OOP)
       '@typescript-eslint/no-invalid-void-type': 'error',
       '@typescript-eslint/no-magic-numbers': 'off', // too noisy in practice; constants are named where it matters
@@ -159,7 +159,7 @@ const typescript: Linter.Config[] = [
       '@typescript-eslint/no-useless-default-assignment': 'error',
       '@typescript-eslint/no-useless-empty-export': 'off', // not needed in ESM with verbatimModuleSyntax
       '@typescript-eslint/no-wrapper-object-types': 'error',
-      '@typescript-eslint/non-nullable-type-assertion-style': 'warn',
+      '@typescript-eslint/non-nullable-type-assertion-style': 'error',
       '@typescript-eslint/only-throw-error': 'error',
       '@typescript-eslint/parameter-properties': 'off', // no classes in this project
     },
