@@ -137,9 +137,11 @@ const typescript: Linter.Config[] = [
       '@typescript-eslint/no-unsafe-enum-comparison': 'error',
       '@typescript-eslint/no-unsafe-function-type': 'error',
       '@typescript-eslint/no-unsafe-member-access': 'error',
+      '@typescript-eslint/no-unsafe-operand': 'warn', // added 2027-01-01 by the monthly check-rules run (issue #2): arithmetic/logical operations on `any` values are the no-unsafe hazard in expression form; starts at 'warn' per the issue #27 severity policy, promotes to 'error' on/after 2027-02-01
       '@typescript-eslint/no-unsafe-return': 'error',
       '@typescript-eslint/no-unsafe-type-assertion': 'off', // covered by no-explicit-any + no-unsafe-assignment
       '@typescript-eslint/no-unsafe-unary-minus': 'error',
+      '@typescript-eslint/no-unused-destructure-type-properties': 'warn', // added 2027-01-01 by the monthly check-rules run (issue #2): destructured properties declared in a type but never used; starts at 'warn' per the issue #27 severity policy, promotes to 'error' on/after 2027-02-01
       '@typescript-eslint/no-unused-expressions': 'error',
       '@typescript-eslint/no-unused-private-class-members': 'off', // no classes in this project
       '@typescript-eslint/no-unused-vars': [
